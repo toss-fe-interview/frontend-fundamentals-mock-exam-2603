@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
-import { Chip, InputBox, LabeledContainer, TextButton } from '@/components';
+import { Chip, ErrorBox, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -183,29 +183,7 @@ export function RoomBookingPage() {
         예약하기
       </Top.Top03>
 
-      {errorMessage && (
-        <div
-          css={css`
-            padding: 0 24px;
-          `}
-        >
-          <Spacing size={12} />
-          <div
-            css={css`
-              padding: 10px 14px;
-              border-radius: 10px;
-              background: ${colors.red50};
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            `}
-          >
-            <Text typography="t7" fontWeight="medium" color={colors.red500}>
-              {errorMessage}
-            </Text>
-          </div>
-        </div>
-      )}
+      {errorMessage && <ErrorBox>{errorMessage}</ErrorBox>}
 
       <Spacing size={24} />
 
@@ -329,24 +307,7 @@ export function RoomBookingPage() {
         </LabeledContainer>
       </div>
 
-      {validationError && (
-        <div
-          css={css`
-            padding: 0 24px;
-          `}
-        >
-          <Spacing size={8} />
-          <span
-            css={css`
-              color: ${colors.red500};
-              font-size: 14px;
-            `}
-            role="alert"
-          >
-            {validationError}
-          </span>
-        </div>
-      )}
+      {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
 
       <Spacing size={24} />
       <Border size={8} />
