@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
-import { Chip, InputBox } from '@/components';
+import { Chip, InputBox, LabeledContainer } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -236,16 +236,7 @@ export function RoomBookingPage() {
         <Spacing size={16} />
 
         {/* 날짜 */}
-        <div
-          css={css`
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-          `}
-        >
-          <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-            날짜
-          </Text>
+        <LabeledContainer label="날짜">
           <InputBox
             type="date"
             value={date}
@@ -256,7 +247,7 @@ export function RoomBookingPage() {
             }}
             aria-label="날짜"
           />
-        </div>
+        </LabeledContainer>
         <Spacing size={14} />
 
         {/* 시간 */}
@@ -266,17 +257,7 @@ export function RoomBookingPage() {
             gap: 12px;
           `}
         >
-          <div
-            css={css`
-              display: flex;
-              flex-direction: column;
-              gap: 6px;
-              flex: 1;
-            `}
-          >
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              시작 시간
-            </Text>
+          <LabeledContainer label="시작 시간">
             <Select
               value={startTime}
               onChange={e => {
@@ -292,18 +273,8 @@ export function RoomBookingPage() {
                 </option>
               ))}
             </Select>
-          </div>
-          <div
-            css={css`
-              display: flex;
-              flex-direction: column;
-              gap: 6px;
-              flex: 1;
-            `}
-          >
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              종료 시간
-            </Text>
+          </LabeledContainer>
+          <LabeledContainer label="종료 시간">
             <Select
               value={endTime}
               onChange={e => {
@@ -319,7 +290,7 @@ export function RoomBookingPage() {
                 </option>
               ))}
             </Select>
-          </div>
+          </LabeledContainer>
         </div>
         <Spacing size={14} />
 
@@ -330,17 +301,7 @@ export function RoomBookingPage() {
             gap: 12px;
           `}
         >
-          <div
-            css={css`
-              display: flex;
-              flex-direction: column;
-              gap: 6px;
-              flex: 1;
-            `}
-          >
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              참석 인원
-            </Text>
+          <LabeledContainer label="참석 인원">
             <InputBox
               type="number"
               min={1}
@@ -351,18 +312,8 @@ export function RoomBookingPage() {
               }}
               aria-label="참석 인원"
             />
-          </div>
-          <div
-            css={css`
-              display: flex;
-              flex-direction: column;
-              gap: 6px;
-              flex: 1;
-            `}
-          >
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              선호 층
-            </Text>
+          </LabeledContainer>
+          <LabeledContainer label="선호 층">
             <Select
               value={preferredFloor ?? ''}
               onChange={e => {
@@ -379,30 +330,18 @@ export function RoomBookingPage() {
                 </option>
               ))}
             </Select>
-          </div>
+          </LabeledContainer>
         </div>
         <Spacing size={14} />
 
         {/* 장비 */}
-        <div>
-          <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-            필요 장비
-          </Text>
-          <Spacing size={8} />
-          <div
-            css={css`
-              display: flex;
-              gap: 8px;
-              flex-wrap: wrap;
-            `}
-          >
-            <Chip
-              selected={equipment}
-              onChange={setEquipment}
-              options={ALL_EQUIPMENT.map(eq => ({ key: eq, label: EQUIPMENT_LABELS[eq] }))}
-            />
-          </div>
-        </div>
+        <LabeledContainer label="필요 장비">
+          <Chip
+            selected={equipment}
+            onChange={setEquipment}
+            options={ALL_EQUIPMENT.map(eq => ({ key: eq, label: EQUIPMENT_LABELS[eq] }))}
+          />
+        </LabeledContainer>
       </div>
 
       {validationError && (
