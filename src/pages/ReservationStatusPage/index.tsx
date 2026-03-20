@@ -1,12 +1,11 @@
-import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
+import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { ReservationStatusMyList, ReservationStatusTimeTable } from '@/domain/reservation';
-import { InputBox, MessageBox, Tooltip } from '@/components';
+import { InputBox, Layout, MessageBox } from '@/components';
 
 function formatDate(date: Date): string {
   const y = date.getFullYear();
@@ -55,29 +54,13 @@ export function ReservationStatusPage() {
   };
 
   return (
-    <div
-      css={css`
-        background: ${colors.white};
-        padding-bottom: 40px;
-      `}
-    >
-      <Top.Top03
-        css={css`
-          padding-left: 24px;
-          padding-right: 24px;
-        `}
-      >
-        회의실 예약
-      </Top.Top03>
+    <Layout>
+      <Layout.Header>회의실 예약</Layout.Header>
 
       <Spacing size={24} />
 
       {/* 날짜 선택 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
+      <Layout.Content>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           날짜 선택
         </Text>
@@ -89,28 +72,20 @@ export function ReservationStatusPage() {
           onChange={e => setDate(e.target.value)}
           aria-label="날짜"
         />
-      </div>
+      </Layout.Content>
 
-      <Spacing size={24} />
-      <Border size={8} />
-      <Spacing size={24} />
+      <Layout.Divider />
 
       {/* 예약 현황 타임라인 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
+      <Layout.Content>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           예약 현황
         </Text>
         <Spacing size={16} />
         <ReservationStatusTimeTable rooms={rooms} reservations={reservations} />
-      </div>
+      </Layout.Content>
 
-      <Spacing size={24} />
-      <Border size={8} />
-      <Spacing size={24} />
+      <Layout.Divider />
 
       {/* 메시지 배너 */}
       {message && (
@@ -121,29 +96,19 @@ export function ReservationStatusPage() {
       )}
 
       {/* 내 예약 목록 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
+      <Layout.Content>
         <ReservationStatusMyList rooms={rooms} reservations={myReservationList} handleCancel={handleCancel} />
-      </div>
+      </Layout.Content>
 
-      <Spacing size={24} />
-      <Border size={8} />
-      <Spacing size={24} />
+      <Layout.Divider />
 
       {/* 예약하기 버튼 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
+      <Layout.Content>
         <Button display="full" onClick={() => navigate('/booking')}>
           예약하기
         </Button>
-      </div>
+      </Layout.Content>
       <Spacing size={24} />
-    </div>
+    </Layout>
   );
 }

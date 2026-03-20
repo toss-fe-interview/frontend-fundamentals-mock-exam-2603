@@ -1,3 +1,4 @@
+export { Layout } from './Layout';
 export { Chip } from './Chip';
 export { InputBox } from './InputBox';
 export { LabeledContainer } from './LabeledContainer';

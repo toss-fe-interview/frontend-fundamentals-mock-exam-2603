@@ -2,12 +2,12 @@ import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
+import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
-import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox } from '@/components';
+import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -159,12 +159,7 @@ export function RoomBookingPage() {
   };
 
   return (
-    <div
-      css={css`
-        background: ${colors.white};
-        padding-bottom: 40px;
-      `}
-    >
+    <Layout>
       <div
         css={css`
           padding: 12px 24px 0;
@@ -174,25 +169,14 @@ export function RoomBookingPage() {
           ← 예약 현황으로
         </TextButton>
       </div>
-      <Top.Top03
-        css={css`
-          padding-left: 24px;
-          padding-right: 24px;
-        `}
-      >
-        예약하기
-      </Top.Top03>
+      <Layout.Header>예약하기</Layout.Header>
 
       {errorMessage && <MessageBox type="error">{errorMessage}</MessageBox>}
 
       <Spacing size={24} />
 
       {/* 예약 조건 입력 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
+      <Layout.Content>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           예약 조건
         </Text>
@@ -305,29 +289,23 @@ export function RoomBookingPage() {
             options={ALL_EQUIPMENT.map(eq => ({ key: eq, label: EQUIPMENT_LABELS[eq] }))}
           />
         </LabeledContainer>
-      </div>
+      </Layout.Content>
 
       {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
 
-      <Spacing size={24} />
-      <Border size={8} />
-      <Spacing size={24} />
+      <Layout.Divider />
 
       {/* 예약 가능 회의실 목록 */}
       {isFilterComplete && (
-        <div
-          css={css`
-            padding: 0 24px;
-          `}
-        >
+        <Layout.Content>
           <RoomBookingList rooms={availableRooms} selectedRoomId={selectedRoomId} onSelect={setSelectedRoomId} />
           <Spacing size={16} />
           <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
             {createMutation.isLoading ? '예약 중...' : '확정'}
           </Button>
-        </div>
+        </Layout.Content>
       )}
       <Spacing size={24} />
-    </div>
+    </Layout>
   );
 }
