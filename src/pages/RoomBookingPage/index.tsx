@@ -76,32 +76,6 @@ export function RoomBookingPage() {
     }
   };
 
-  const bookingFilterProps = {
-    date: booking.date,
-    setDate: booking.setDate,
-    startTime: booking.startTime,
-    setStartTime: booking.setStartTime,
-    endTime: booking.endTime,
-    setEndTime: booking.setEndTime,
-    attendees: booking.attendees,
-    setAttendees: booking.setAttendees,
-    equipment: booking.equipment,
-    setEquipment: booking.setEquipment,
-    preferredFloor: booking.preferredFloor,
-    setPreferredFloor: booking.setPreferredFloor,
-    floors,
-    validationError: booking.validationError,
-    onFilterChange: handleFilterChange,
-  };
-
-  const availableRoomListProps = {
-    rooms: availableRooms,
-    selectedRoomId,
-    onSelect: setSelectedRoomId,
-    onBook: handleBook,
-    isBooking: createMutation.isLoading,
-  };
-
   return (
     <div css={css({ background: colors.white, paddingBottom: 40 })}>
       <div css={css({ padding: '12px 24px 0' })}>
@@ -122,13 +96,37 @@ export function RoomBookingPage() {
 
       <Spacing size={24} />
 
-      <BookingFilterSection {...bookingFilterProps} />
+      <BookingFilterSection
+        date={booking.date}
+        setDate={booking.setDate}
+        startTime={booking.startTime}
+        setStartTime={booking.setStartTime}
+        endTime={booking.endTime}
+        setEndTime={booking.setEndTime}
+        attendees={booking.attendees}
+        setAttendees={booking.setAttendees}
+        equipment={booking.equipment}
+        setEquipment={booking.setEquipment}
+        preferredFloor={booking.preferredFloor}
+        setPreferredFloor={booking.setPreferredFloor}
+        floors={floors}
+        validationError={booking.validationError}
+        onFilterChange={handleFilterChange}
+      />
 
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
 
-      {booking.isFilterComplete && <AvailableRoomList {...availableRoomListProps} />}
+      {booking.isFilterComplete && (
+        <AvailableRoomList
+          rooms={availableRooms}
+          selectedRoomId={selectedRoomId}
+          onSelect={setSelectedRoomId}
+          onBook={handleBook}
+          isBooking={createMutation.isLoading}
+        />
+      )}
 
       <Spacing size={24} />
     </div>
