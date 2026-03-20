@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
-import { Chip, InputBox, LabeledContainer } from '@/components';
+import { Chip, InputBox, LabeledContainer, TextButton } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -170,24 +170,9 @@ export function RoomBookingPage() {
           padding: 12px 24px 0;
         `}
       >
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          aria-label="뒤로가기"
-          css={css`
-            background: none;
-            border: none;
-            padding: 0;
-            cursor: pointer;
-            font-size: 14px;
-            color: ${colors.grey600};
-            &:hover {
-              color: ${colors.grey900};
-            }
-          `}
-        >
+        <TextButton onClick={() => navigate('/')} aria-label="뒤로가기">
           ← 예약 현황으로
-        </button>
+        </TextButton>
       </div>
       <Top.Top03
         css={css`
