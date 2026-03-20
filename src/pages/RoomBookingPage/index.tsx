@@ -7,6 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
+import { Chip } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -431,38 +432,11 @@ export function RoomBookingPage() {
               flex-wrap: wrap;
             `}
           >
-            {ALL_EQUIPMENT.map(eq => {
-              const selected = equipment.includes(eq);
-              return (
-                <button
-                  key={eq}
-                  type="button"
-                  onClick={() => {
-                    const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    setEquipment(next);
-                    handleFilterChange();
-                  }}
-                  aria-label={EQUIPMENT_LABELS[eq]}
-                  aria-pressed={selected}
-                  css={css`
-                    padding: 8px 16px;
-                    border-radius: 20px;
-                    border: 1px solid ${selected ? colors.blue500 : colors.grey200};
-                    background: ${selected ? colors.blue50 : colors.grey50};
-                    color: ${selected ? colors.blue600 : colors.grey700};
-                    font-size: 14px;
-                    font-weight: 500;
-                    cursor: pointer;
-                    transition: all 0.15s;
-                    &:hover {
-                      border-color: ${selected ? colors.blue500 : colors.grey400};
-                    }
-                  `}
-                >
-                  {EQUIPMENT_LABELS[eq]}
-                </button>
-              );
-            })}
+            <Chip
+              selected={equipment}
+              onChange={setEquipment}
+              options={ALL_EQUIPMENT.map(eq => ({ key: eq, label: EQUIPMENT_LABELS[eq] }))}
+            />
           </div>
         </div>
       </div>

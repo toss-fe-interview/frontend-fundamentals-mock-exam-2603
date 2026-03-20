@@ -34,6 +34,7 @@ export default defineConfig({
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
       '@/domain/reservation': path.resolve(__dirname, 'src/domain/reservation'),
+      '@/components': path.resolve(__dirname, 'src/components'),
     },
   },
   server: {

@@ -37,7 +37,8 @@
       "utils/*": ["utils/*"],
       "hooks/*": ["hooks/*"],
       "stores/*": ["stores/*"],
-      "@/domain/reservation": ["domain/reservation"]
+      "@/domain/reservation": ["domain/reservation"],
+      "@/components": ["components"]
     }
   },
   "include": ["src"],

@@ -27,7 +27,7 @@ interface Props
 function Radio(props: Props) {
   const [value, setValue] = useState(props.defaultValue);
 
-  const uncontrolled = props.value == null;
+  const uncontrolled = props.value == null; // TODO: 공부해서 ChipOption에 적용해보기
   const { children, ...otherProps } = props;
 
   return (
