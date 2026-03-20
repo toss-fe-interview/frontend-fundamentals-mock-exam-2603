@@ -2,7 +2,19 @@ import { css } from '@emotion/react';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 
-export function ErrorBox({ children }: { children: React.ReactNode }) {
+const colorMap = {
+  error: {
+    background: colors.red50,
+    color: colors.red500,
+  },
+  success: {
+    background: colors.blue50,
+    color: colors.blue600,
+  },
+};
+
+export function MessageBox({ children, type }: { children: React.ReactNode; type: 'error' | 'success' }) {
+  const { background, color } = colorMap[type];
   return (
     <div
       css={css`
@@ -14,13 +26,13 @@ export function ErrorBox({ children }: { children: React.ReactNode }) {
         css={css`
           padding: 10px 14px;
           border-radius: 10px;
-          background: ${colors.red50};
+          background: ${background};
           display: flex;
           align-items: center;
           gap: 8px;
         `}
       >
-        <Text typography="t7" fontWeight="medium" color={colors.red500}>
+        <Text typography="t7" fontWeight="medium" color={color}>
           {children}
         </Text>
       </div>

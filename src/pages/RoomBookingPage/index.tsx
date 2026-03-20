@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
-import { Chip, ErrorBox, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/components';
+import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -183,7 +183,7 @@ export function RoomBookingPage() {
         예약하기
       </Top.Top03>
 
-      {errorMessage && <ErrorBox>{errorMessage}</ErrorBox>}
+      {errorMessage && <MessageBox type="error">{errorMessage}</MessageBox>}
 
       <Spacing size={24} />
 
