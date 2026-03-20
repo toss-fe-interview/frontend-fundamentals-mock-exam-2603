@@ -32,4 +32,12 @@ yarn test
 
 - 어려운 architecture 대신 MVVM simple layer로 시작
 - 큼직한 UI 디렉토리를 만들고, 그 외에는 디자인 시스템 컴포넌트로 간주
-  - '회의실'이라는 같은 domain data를 가지고, MyRoomBookingList(내 예약)로 혹은 RoomBookingList(예약가능 회의실) 각기 다른 UI로 표현될 수 있다.
+
+  - '회의실'이라는 같은 domain data를 가지고, ReservationStatusMyList(내 예약)로 혹은 RoomBookingList(예약가능 회의실) 각기 다른 UI로 표현될 수 있다.
+
+- 서버(api)로부터 의존성을 끊는 구조로 가고 싶음
+  - useQuery 응답값을 바로 view에 뿌려주고 있는 현재 구조에 layer 추가하기
+  - 각기 view model 정의 필요
+  - model(domain) 부터 정의: `src/pages/remotes` api 명세를 참조해 model 정의
+    - 이는 서버 스펙이 크게 바뀌지 않는한 독립성 유지
+    - api ->(dto)-> model -> (view model) -> view props
