@@ -1,2 +1,3 @@
 export type { Room } from './model/Room';
-export { RoomBookingList, ReservationStatusMyList } from './view';
+export type { Reservation } from './model/Reservation';
+export { RoomBookingList, ReservationStatusMyList, ReservationStatusTimeTable } from './view';
