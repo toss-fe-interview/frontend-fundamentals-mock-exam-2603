@@ -1,12 +1,5 @@
-import { Reservation, Room } from 'domain/reservation/model';
-
-// TODO: 중복 해결
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
+import { Reservation, Room } from '../../model';
+import { equipmentUtils } from '../../lib';
 
 export type ReservationStatusMyItemProps = {
   id: string;
@@ -43,7 +36,7 @@ export function useReservationStatusMyListViewModel(
       title: getRoomName(reservation.roomId),
       subtitle: `${reservation.date} ${reservation.start}~${reservation.end} · ${
         reservation.attendees
-      }명 · ${reservation.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}`,
+      }명 · ${reservation.equipment.map(e => equipmentUtils.EQUIPMENT_LABELS[e]).join(', ')}`,
       handleCancel: () => handleCancel(reservation.id),
     })),
   };

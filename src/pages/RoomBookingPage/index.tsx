@@ -6,39 +6,18 @@ import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
-import { RoomBookingList } from '@/domain/reservation';
+import { RoomBookingList, dateUtils, equipmentUtils } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
 
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-const ALL_EQUIPMENT = ['tv', 'whiteboard', 'video', 'speaker'];
-
-const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
+const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
+  const [date, setDate] = useState(searchParams.get('date') || dateUtils.formatDate(new Date()));
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
   const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
   const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
@@ -187,7 +166,7 @@ export function RoomBookingPage() {
           <InputBox
             type="date"
             value={date}
-            min={formatDate(new Date())}
+            min={dateUtils.formatDate(new Date())}
             onChange={e => {
               setDate(e.target.value);
               handleFilterChange();
@@ -214,7 +193,7 @@ export function RoomBookingPage() {
               aria-label="시작 시간"
             >
               <option value="">선택</option>
-              {TIME_SLOTS.slice(0, -1).map(t => (
+              {TIME_SLOTS.map(t => (
                 <option key={t} value={t}>
                   {t}
                 </option>
@@ -283,11 +262,7 @@ export function RoomBookingPage() {
 
         {/* 장비 */}
         <LabeledContainer label="필요 장비">
-          <Chip
-            selected={equipment}
-            onChange={setEquipment}
-            options={ALL_EQUIPMENT.map(eq => ({ key: eq, label: EQUIPMENT_LABELS[eq] }))}
-          />
+          <Chip selected={equipment} onChange={setEquipment} options={EQUIPMENT_PAIRS} />
         </LabeledContainer>
       </Layout.Content>
 

@@ -4,21 +4,14 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
-import { ReservationStatusMyList, ReservationStatusTimeTable } from '@/domain/reservation';
+import { ReservationStatusMyList, ReservationStatusTimeTable, dateUtils } from '@/domain/reservation';
 import { InputBox, Layout, MessageBox } from '@/components';
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation(); // TODO: 공부하기
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(formatDate(new Date()));
+  const [date, setDate] = useState(dateUtils.formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
@@ -68,7 +61,7 @@ export function ReservationStatusPage() {
         <InputBox
           type="date"
           value={date}
-          min={formatDate(new Date())}
+          min={dateUtils.formatDate(new Date())}
           onChange={e => setDate(e.target.value)}
           aria-label="날짜"
         />
