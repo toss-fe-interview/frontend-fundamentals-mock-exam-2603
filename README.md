@@ -27,3 +27,9 @@ yarn test
 ## 예약하기 페이지
 
 - 예약 조건 - 각종 필터 조건 변동; 시간 범위 변동, 선호층(복수 선택)
+
+# 고민했던 내용
+
+- 어려운 architecture 대신 MVVM simple layer로 시작
+- 큼직한 UI 디렉토리를 만들고, 그 외에는 디자인 시스템 컴포넌트로 간주
+  - '회의실'이라는 같은 domain data를 가지고, MyRoomBookingList(내 예약)로 혹은 RoomBookingList(예약가능 회의실) 각기 다른 UI로 표현될 수 있다.
