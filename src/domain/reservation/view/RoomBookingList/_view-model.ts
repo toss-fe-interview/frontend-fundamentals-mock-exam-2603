@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Room } from '../../model';
 
 // TODO: 더 적합한 곳 고민해보기, 우선 view 책임이라 생각되어 이곳에 정의
@@ -17,25 +16,27 @@ export type RoomBookingItemProps = {
   handleSelect: () => void;
 };
 
-export type RoomBookingListProps = {
+export type RoomBookingListViewModelParams = {
+  rooms: Room[];
+  selectedRoomId: string | null;
+  onSelect: (roomId: string) => void;
+};
+
+type RoomBookingListProps = {
   caption: string;
   rooms: RoomBookingItemProps[];
 };
 
-export function useRoomBookingListViewModel(rooms: Room[]): RoomBookingListProps {
-  const [selected, setSelected] = useState<Room | null>(null);
-  const handleSelect = (room: Room) => {
-    setSelected(room);
-  };
-
+export function useRoomBookingListViewModel(params: RoomBookingListViewModelParams): RoomBookingListProps {
+  const { rooms, selectedRoomId, onSelect } = params;
   return {
     caption: `${rooms.length}개`,
     rooms: rooms.map(room => ({
       id: room.id,
       title: room.name,
       subtitle: `${room.floor}층 · ${room.capacity}명 · ${room.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}`,
-      isSelected: selected?.id === room.id,
-      handleSelect: () => handleSelect(room),
+      isSelected: selectedRoomId === room.id,
+      handleSelect: () => onSelect(room.id),
     })),
   };
 }

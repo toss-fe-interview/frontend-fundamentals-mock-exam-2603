@@ -2,11 +2,12 @@ import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
 import { Text, Spacing } from '_tosslib/components';
 import { RoomBookingItem } from './RoomBookingItem';
-import { useRoomBookingListViewModel } from './_view-model';
-import { Room } from '@/domain/reservation'; // TODO: View 가 여전히 Model을 보고 있는 문제점 해결 필요
+import { useRoomBookingListViewModel, type RoomBookingListViewModelParams } from './_view-model';
 
-export function RoomBookingList({ rooms: modelRooms }: { rooms: Room[] }) {
-  const { caption, rooms } = useRoomBookingListViewModel(modelRooms);
+export function RoomBookingList({ rooms: modelRooms, selectedRoomId, onSelect }: RoomBookingListViewModelParams) {
+  // TODO: model layer를 어디서 끊을지 좀 더 고민해보기
+  // TODO: controlled component 방식에서 벗어날 수 없을지?
+  const { caption, rooms } = useRoomBookingListViewModel({ rooms: modelRooms, selectedRoomId, onSelect });
   return (
     <>
       <div
@@ -47,7 +48,7 @@ export function RoomBookingList({ rooms: modelRooms }: { rooms: Room[] }) {
           `}
         >
           {rooms.map(room => (
-            <RoomBookingItem {...room} />
+            <RoomBookingItem {...room} key={room.id} />
           ))}
         </div>
       )}

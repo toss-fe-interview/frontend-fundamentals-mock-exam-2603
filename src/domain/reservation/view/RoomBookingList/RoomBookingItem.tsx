@@ -4,10 +4,9 @@ import { ListRow, Text } from '_tosslib/components';
 import { RoomBookingItemProps } from './_view-model';
 
 export function RoomBookingItem(props: RoomBookingItemProps & { isSelected: boolean; handleSelect: () => void }) {
-  const { id, title, subtitle, isSelected, handleSelect } = props;
+  const { title, subtitle, isSelected, handleSelect } = props;
   return (
     <div
-      key={id}
       onClick={handleSelect}
       role="button"
       aria-pressed={isSelected}

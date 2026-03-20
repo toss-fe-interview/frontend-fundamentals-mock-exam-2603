@@ -497,7 +497,7 @@ export function RoomBookingPage() {
             padding: 0 24px;
           `}
         >
-          <RoomBookingList rooms={availableRooms} />
+          <RoomBookingList rooms={availableRooms} selectedRoomId={selectedRoomId} onSelect={setSelectedRoomId} />
           <Spacing size={16} />
           <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
             {createMutation.isLoading ? '예약 중...' : '확정'}
