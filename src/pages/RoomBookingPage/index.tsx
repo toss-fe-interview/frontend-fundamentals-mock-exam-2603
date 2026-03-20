@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { RoomBookingList } from '@/domain/reservation';
-import { Chip } from '@/components';
+import { Chip, InputBox } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -246,7 +246,7 @@ export function RoomBookingPage() {
           <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
             날짜
           </Text>
-          <input
+          <InputBox
             type="date"
             value={date}
             min={formatDate(new Date())}
@@ -255,24 +255,6 @@ export function RoomBookingPage() {
               handleFilterChange();
             }}
             aria-label="날짜"
-            css={css`
-              box-sizing: border-box;
-              font-size: 16px;
-              font-weight: 500;
-              line-height: 1.5;
-              height: 48px;
-              background-color: ${colors.grey50};
-              border-radius: 12px;
-              color: ${colors.grey800};
-              width: 100%;
-              border: 1px solid ${colors.grey200};
-              padding: 0 16px;
-              outline: none;
-              transition: border-color 0.15s;
-              &:focus {
-                border-color: ${colors.blue500};
-              }
-            `}
           />
         </div>
         <Spacing size={14} />
@@ -359,7 +341,7 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
               참석 인원
             </Text>
-            <input
+            <InputBox
               type="number"
               min={1}
               value={attendees}
@@ -368,24 +350,6 @@ export function RoomBookingPage() {
                 handleFilterChange();
               }}
               aria-label="참석 인원"
-              css={css`
-                box-sizing: border-box;
-                font-size: 16px;
-                font-weight: 500;
-                line-height: 1.5;
-                height: 48px;
-                background-color: ${colors.grey50};
-                border-radius: 12px;
-                color: ${colors.grey800};
-                width: 100%;
-                border: 1px solid ${colors.grey200};
-                padding: 0 16px;
-                outline: none;
-                transition: border-color 0.15s;
-                &:focus {
-                  border-color: ${colors.blue500};
-                }
-              `}
             />
           </div>
           <div
