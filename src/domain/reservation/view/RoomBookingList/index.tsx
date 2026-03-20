@@ -20,7 +20,9 @@ export function RoomBookingList({ rooms: modelRooms, selectedRoomId, onSelect }:
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           예약 가능 회의실
         </Text>
+
         <Text typography="t7" fontWeight="medium" color={colors.grey500}>
+          {/* TODO: isEmpty 조건 없었는지 확인 필요 */}
           {caption}
         </Text>
       </div>
