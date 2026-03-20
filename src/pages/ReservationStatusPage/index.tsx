@@ -6,7 +6,7 @@ import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { ReservationStatusMyList } from '@/domain/reservation';
-import { InputBox, MessageBox } from '@/components';
+import { InputBox, MessageBox, Tooltip } from '@/components';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -260,25 +260,7 @@ export function ReservationStatusPage() {
                             `}
                           />
                           {isActive && (
-                            <div
-                              role="tooltip"
-                              css={css`
-                                position: absolute;
-                                top: 100%;
-                                left: 50%;
-                                transform: translateX(-50%);
-                                margin-top: 6px;
-                                background: ${colors.grey900};
-                                color: ${colors.white};
-                                padding: 8px 12px;
-                                border-radius: 8px;
-                                font-size: 12px;
-                                white-space: nowrap;
-                                z-index: 10;
-                                box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-                                line-height: 1.6;
-                              `}
-                            >
+                            <Tooltip>
                               <div>
                                 {res.start} ~ {res.end}
                               </div>
@@ -286,7 +268,7 @@ export function ReservationStatusPage() {
                               {res.equipment.length > 0 && (
                                 <div>{res.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ')}</div>
                               )}
-                            </div>
+                            </Tooltip>
                           )}
                         </div>
                       );
