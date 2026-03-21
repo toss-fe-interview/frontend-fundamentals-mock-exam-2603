@@ -1,16 +1,12 @@
-import { http } from 'pages/http';
+import { http } from '@/remotes/http';
 
-export function getRooms() {
-  return http.get<{ id: string; name: string; floor: number; capacity: number; equipment: string[] }[]>('/api/rooms');
-}
-
-export function getReservations(date: string) {
+function getReservations(date: string) {
   return http.get<
     { id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]
   >(`/api/reservations?date=${date}`);
 }
 
-export function createReservation(data: {
+function createReservation(data: {
   roomId: string;
   date: string;
   start: string;
@@ -24,12 +20,19 @@ export function createReservation(data: {
   );
 }
 
-export function getMyReservations() {
+function getMyReservations() {
   return http.get<
     { id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]
   >('/api/my-reservations');
 }
 
-export function cancelReservation(id: string) {
+function cancelReservation(id: string) {
   return http.delete<{ ok: boolean }>(`/api/reservations/${id}`);
 }
+
+export const reservationApi = {
+  getReservations,
+  createReservation,
+  getMyReservations,
+  cancelReservation,
+};

@@ -4,9 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
-import { RoomBookingList, dateUtils, equipmentUtils } from '@/domain/reservation';
+import { RoomBookingList, dateUtils, equipmentUtils, roomApi, reservationApi } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
@@ -42,14 +41,14 @@ export function RoomBookingPage() {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
+  const { data: rooms = [] } = useQuery(['rooms'], roomApi.getRooms);
+  const { data: reservations = [] } = useQuery(['reservations', date], () => reservationApi.getReservations(date), {
     enabled: !!date,
   });
 
   const createMutation = useMutation(
     (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
+      reservationApi.createReservation(data),
     {
       onSuccess: (_data, variables) => {
         queryClient.invalidateQueries(['reservations', variables.date]);

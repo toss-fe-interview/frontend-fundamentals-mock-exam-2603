@@ -3,8 +3,13 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
-import { ReservationStatusMyList, ReservationStatusTimeTable, dateUtils } from '@/domain/reservation';
+import {
+  ReservationStatusMyList,
+  ReservationStatusTimeTable,
+  dateUtils,
+  roomApi,
+  reservationApi,
+} from '@/domain/reservation';
 import { InputBox, Layout, MessageBox } from '@/components';
 
 export function ReservationStatusPage() {
@@ -24,13 +29,13 @@ export function ReservationStatusPage() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
+  const { data: rooms = [] } = useQuery(['rooms'], roomApi.getRooms);
+  const { data: reservations = [] } = useQuery(['reservations', date], () => reservationApi.getReservations(date), {
     enabled: !!date,
   });
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
+  const { data: myReservationList = [] } = useQuery(['myReservations'], reservationApi.getMyReservations);
 
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
+  const cancelMutation = useMutation((id: string) => reservationApi.cancelReservation(id), {
     onSuccess: () => {
       queryClient.invalidateQueries(['reservations']);
       queryClient.invalidateQueries(['myReservations']);
