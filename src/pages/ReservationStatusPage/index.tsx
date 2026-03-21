@@ -15,9 +15,12 @@ import { InputBox } from '@/components';
 import { pages } from '@/constants';
 
 export function ReservationStatusPage() {
-  const [date, setDate] = useState(dateUtils.formatDate(new Date()));
   const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
 
+  // local state
+  const [date, setDate] = useState(dateUtils.formatDate(new Date()));
+
+  // repository
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date });
   const { myReservationList, cancelReservation } = useReservationAuthRepository();

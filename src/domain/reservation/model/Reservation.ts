@@ -34,8 +34,13 @@ export const useReservationAuthRepository = () => {
   });
 
   const { mutateAsync: createReservation, isLoading } = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      reservationApi.createReservation(data),
+    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) => {
+      // client > server request 직전 한번 더 검증
+      if (!data.roomId) throw new Error('회의실을 선택해주세요.');
+      if (!data.start || !data.end) throw new Error('시작 시간과 종료 시간을 선택해주세요.');
+
+      return reservationApi.createReservation(data);
+    },
     {
       onSuccess: (_data, variables) => {
         queryClient.invalidateQueries(['reservations', variables.date]);

@@ -2,7 +2,6 @@ import { css } from '@emotion/react';
 import { useState } from 'react';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import axios, { type AxiosError } from 'axios';
 import { NavigateMessage } from '@/app/provider';
 import {
   dateUtils,
@@ -17,17 +16,22 @@ import {
 } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/components';
 import { pages } from '@/constants';
-import { type ChangeFilterFunction, useBookingFilterState } from './useBookingFilterState';
+import { useBookingFilterState } from './useBookingFilterState';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
   const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const { filters, onChangeFilter } = useBookingFilterState();
 
-  // TODO model (repository) > business-logic > view 좀 더 좋은 구조 없을지
+  // local state
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const resetState = () => {
+    setSelectedRoomId(null);
+    updateMessage(null);
+  };
+  const { filters, updateFilter } = useBookingFilterState({ onChangeFilter: resetState });
+
   // repository
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date: filters.date });
@@ -36,57 +40,24 @@ export function RoomBookingPage() {
   // business-logic
   const floors = bookingFilterLogics.getAvailableFloors(rooms);
   const validation = bookingFilterLogics.checkRequiredFields(filters);
-  const valid = Boolean(validation.valid);
   const validateMessage = validation.valid === false ? validation.message : null;
   let availableRooms: Room[] = [];
-  if (valid) availableRooms = bookingFilterLogics.getAvailableRooms(filters, rooms, reservations);
+  if (validation.valid) availableRooms = bookingFilterLogics.getAvailableRooms(filters, rooms, reservations);
 
-  const setErrorMessage = (message: string | null) => {
-    updateMessage(message ? { type: 'error', text: message } : null);
-  };
-
-  // 필터 변경 시 선택 초기화
-  const handleFilterChange: ChangeFilterFunction = (key, value) => {
-    onChangeFilter(key, value);
-
-    // reset
-    setSelectedRoomId(null);
-    setErrorMessage(null);
-  };
+  // TODO model (repository) > business-logic > view 좀 더 좋은 구조 없을지
 
   const handleBook = async () => {
-    // TODO: validateMessage와의 차이점 UX 고민 필요
-    if (!selectedRoomId) return setErrorMessage('회의실을 선택해주세요.');
-    if (!filters.startTime || !filters.endTime) return setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
-
     await createReservation({
-      roomId: selectedRoomId,
+      roomId: selectedRoomId!, // 검증 로직을 repository에서 처리하기 위한 타입 단언
       date: filters.date,
       start: filters.startTime,
       end: filters.endTime,
       attendees: filters.attendees,
       equipment: filters.equipment,
     })
-      .then(result => {
-        if ('ok' in result && result.ok) {
-          navigate(pages.reservation.status, { type: 'success', text: '예약이 완료되었습니다!' });
-        } else {
-          throw new Error(result.message ?? '예약에 실패했습니다.');
-        }
-      })
-      .catch((err: AxiosError | Error) => {
-        let serverMessage: string;
-        if (axios.isAxiosError(err)) {
-          const data = err.response?.data as { message?: string } | undefined;
-          serverMessage = data?.message ?? '예약에 실패했습니다.';
-        } else {
-          const unknownError = err as Error;
-          serverMessage = unknownError.message;
-        }
-
-        setErrorMessage(serverMessage);
-        setSelectedRoomId(null);
-      });
+      .then(() => navigate(pages.reservation.status, { type: 'success', text: '예약이 완료되었습니다!' }))
+      .catch((err: Error) => updateMessage({ type: 'error', text: err.message ?? '예약에 실패했습니다.' }))
+      .finally(() => setSelectedRoomId(null));
   };
 
   return (
@@ -115,7 +86,7 @@ export function RoomBookingPage() {
             type="date"
             value={filters.date}
             min={dateUtils.formatDate(new Date())}
-            onChange={e => handleFilterChange('date', e.target.value)}
+            onChange={e => updateFilter('date', e.target.value)}
             aria-label="날짜"
           />
         </LabeledContainer>
@@ -131,7 +102,7 @@ export function RoomBookingPage() {
           <LabeledContainer label="시작 시간">
             <Select
               value={filters.startTime}
-              onChange={e => handleFilterChange('startTime', e.target.value)}
+              onChange={e => updateFilter('startTime', e.target.value)}
               aria-label="시작 시간"
             >
               <option value="">선택</option>
@@ -145,7 +116,7 @@ export function RoomBookingPage() {
           <LabeledContainer label="종료 시간">
             <Select
               value={filters.endTime}
-              onChange={e => handleFilterChange('endTime', e.target.value)}
+              onChange={e => updateFilter('endTime', e.target.value)}
               aria-label="종료 시간"
             >
               <option value="">선택</option>
@@ -171,16 +142,14 @@ export function RoomBookingPage() {
               type="number"
               min={1}
               value={filters.attendees}
-              onChange={e => handleFilterChange('attendees', Math.max(1, Number(e.target.value)))}
+              onChange={e => updateFilter('attendees', Math.max(1, Number(e.target.value)))}
               aria-label="참석 인원"
             />
           </LabeledContainer>
           <LabeledContainer label="선호 층">
             <Select
               value={filters.preferredFloor ?? ''}
-              onChange={e =>
-                handleFilterChange('preferredFloor', e.target.value === '' ? null : Number(e.target.value))
-              }
+              onChange={e => updateFilter('preferredFloor', e.target.value === '' ? null : Number(e.target.value))}
               aria-label="선호 층"
             >
               <option value="">전체</option>
@@ -196,11 +165,7 @@ export function RoomBookingPage() {
 
         {/* 장비 */}
         <LabeledContainer label="필요 장비">
-          <Chip
-            selected={filters.equipment}
-            onChange={e => handleFilterChange('equipment', e)}
-            options={EQUIPMENT_PAIRS}
-          />
+          <Chip selected={filters.equipment} onChange={e => updateFilter('equipment', e)} options={EQUIPMENT_PAIRS} />
         </LabeledContainer>
       </Layout.Content>
 
