@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import App from './App';
 import * as remotes from './apis';
+import { MESSAGES } from 'constants/messages';
 
 describe('예약 현황 페이지', () => {
   afterEach(() => {
@@ -79,7 +80,7 @@ describe('예약 현황 페이지', () => {
 
     expect(window.confirm).toHaveBeenCalledWith('정말 취소하시겠습니까?');
     await waitFor(() => expect(spyCancelReservation).toHaveBeenCalled());
-    await screen.findByText('예약이 취소되었습니다.');
+    await screen.findByText(MESSAGES.CANCEL_SUCCESS);
   });
 
   test('예약 취소 확인 다이얼로그에서 거부하면 취소되지 않는다', async () => {
@@ -156,7 +157,7 @@ describe('예약하기 페이지', () => {
     await userEvent.selectOptions(screen.getByLabelText('시작 시간'), '14:00');
     await userEvent.selectOptions(screen.getByLabelText('종료 시간'), '10:00');
 
-    await screen.findByText('종료 시간은 시작 시간보다 늦어야 합니다.');
+    await screen.findByText(MESSAGES.INVALID_TIME_RANGE);
   });
 
   test('참석 인원으로 회의실을 필터링한다', async () => {
@@ -187,7 +188,7 @@ describe('예약하기 페이지', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '확정' }));
 
-    await screen.findByText('회의실을 선택해주세요.');
+    await screen.findByText(MESSAGES.SELECT_ROOM);
   });
 
   test('회의실을 선택하고 예약하면 성공 메시지가 표시된다', async () => {
@@ -208,7 +209,7 @@ describe('예약하기 페이지', () => {
 
     await waitFor(() => expect(spyCreateReservation).toHaveBeenCalled());
     // 예약 성공 후 예약 현황 페이지로 이동하여 성공 메시지 표시
-    await screen.findByText('예약이 완료되었습니다!');
+    await screen.findByText(MESSAGES.BOOKING_SUCCESS);
   });
 
   test('필터 조건이 URL 쿼리에 반영된다', async () => {

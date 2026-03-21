@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import App from './App';
 import * as remotes from './apis';
+import { MESSAGES } from 'constants/messages';
 
 describe('예약 현황 심화', () => {
   afterEach(() => {
@@ -106,7 +107,7 @@ describe('예약하기 심화', () => {
     await userEvent.click(screen.getByRole('button', { name: '확정' }));
 
     // 예약 성공 후 예약 현황 페이지로 이동
-    await screen.findByText('예약이 완료되었습니다!');
+    await screen.findByText(MESSAGES.BOOKING_SUCCESS);
     await screen.findByText('예약 현황');
 
     await waitFor(() => expect(spyGetReservations.mock.calls.length).toBeGreaterThanOrEqual(2));
@@ -127,7 +128,7 @@ describe('예약하기 심화', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '확정' }));
     // 예약 성공 후 예약 현황 페이지로 이동
-    await screen.findByText('예약이 완료되었습니다!');
+    await screen.findByText(MESSAGES.BOOKING_SUCCESS);
   });
 
   test('예약 가능 회의실이 층수 → 이름순으로 정렬된다', async () => {

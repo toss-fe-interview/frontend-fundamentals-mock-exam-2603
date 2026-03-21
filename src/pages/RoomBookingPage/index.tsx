@@ -10,6 +10,9 @@ import { useCreateReservation } from 'hooks/mutations/useCreateReservation';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'constants/equipment';
 import { formatDate } from 'utils/date';
 import { TIME_SLOTS } from 'constants/timeline';
+import { MESSAGES } from 'constants/messages';
+
+const MIN_ATTENDEES = 1;
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -18,7 +21,7 @@ export function RoomBookingPage() {
   const date = searchParams.get('date') ?? formatDate(new Date());
   const startTime = searchParams.get('startTime') ?? '';
   const endTime = searchParams.get('endTime') ?? '';
-  const attendees = Number(searchParams.get('attendees') ?? 1);
+  const attendees = Number(searchParams.get('attendees') ?? MIN_ATTENDEES);
   const equipment = searchParams.get('equipment')?.split(',').filter(Boolean) ?? [];
   const preferredFloor = searchParams.get('floor') ? Number(searchParams.get('floor')) : null;
 
@@ -53,9 +56,9 @@ export function RoomBookingPage() {
   const hasTimeInputs = startTime !== '' && endTime !== '';
   if (hasTimeInputs) {
     if (endTime <= startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
+      validationError = MESSAGES.INVALID_TIME_RANGE;
+    } else if (attendees < MIN_ATTENDEES) {
+      validationError = MESSAGES.INVALID_ATTENDEES;
     }
   }
   const isFilterComplete = hasTimeInputs && !validationError;
@@ -84,11 +87,11 @@ export function RoomBookingPage() {
 
   const handleBook = async () => {
     if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
+      setErrorMessage(MESSAGES.SELECT_ROOM);
       return;
     }
     if (!startTime || !endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
+      setErrorMessage(MESSAGES.SELECT_TIME);
       return;
     }
 
@@ -103,18 +106,18 @@ export function RoomBookingPage() {
       });
 
       if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
+        navigate('/', { state: { message: MESSAGES.BOOKING_SUCCESS } });
         return;
       }
 
       const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
+      setErrorMessage(errResult.message ?? MESSAGES.BOOKING_FAIL);
       setSelectedRoomId(null);
     } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
+      let serverMessage: string = MESSAGES.BOOKING_FAIL;
       if (axios.isAxiosError(err)) {
         const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
+        serverMessage = data?.message ?? MESSAGES.BOOKING_FAIL;
       }
       setErrorMessage(serverMessage);
       setSelectedRoomId(null);
@@ -219,9 +222,9 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>참석 인원</Text>
             <input
               type="number"
-              min={1}
+              min={MIN_ATTENDEES}
               value={attendees}
-              onChange={e => { setFilter({ attendees: String(Math.max(1, Number(e.target.value))) }); handleFilterChange(); }}
+              onChange={e => { setFilter({ attendees: String(Math.max(MIN_ATTENDEES, Number(e.target.value))) }); handleFilterChange(); }}
               aria-label="참석 인원"
               css={css`
                 box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;

@@ -7,6 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { roomsQuery, reservationsQuery, myReservationsQuery } from 'hooks/quries';
 import { useCancelReservation } from 'hooks/mutations/useCancelReservation';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
+import { MESSAGES } from 'constants/messages';
 import { formatDate } from 'utils/date';
 import { HOUR_LABELS, TIMELINE_START, TOTAL_MINUTES } from 'constants/timeline';
 
@@ -40,9 +41,9 @@ export function ReservationStatusPage() {
   const handleCancel = async (id: string) => {
     try {
       await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+      setMessage({ type: 'success', text: MESSAGES.CANCEL_SUCCESS });
     } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+      setMessage({ type: 'error', text: MESSAGES.CANCEL_FAIL });
     }
   };
 
@@ -245,7 +246,7 @@ export function ReservationStatusPage() {
                       size="small"
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (window.confirm('정말 취소하시겠습니까?')) {
+                        if (window.confirm(MESSAGES.CONFIRM_CANCEL)) {
                           handleCancel(res.id);
                         }
                       }}
