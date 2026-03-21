@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import {
@@ -11,16 +10,13 @@ import {
   useRoomRepository,
 } from '@/domain/reservation';
 import { InputBox, Layout, MessageBox } from '@/components';
+import { pages } from '@/constants';
+import { useNavigateMessage } from '@/hooks';
 
 export function ReservationStatusPage() {
-  const navigate = useNavigate();
-  const location = useLocation(); // TODO: 공부하기
   const [date, setDate] = useState(dateUtils.formatDate(new Date()));
-
-  const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
+  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null); // TODO: global toast message로 수정하면 불필요해짐
+  const { message: navigateMessage, navigate, resetNavigateMessage } = useNavigateMessage();
 
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date });
@@ -36,10 +32,11 @@ export function ReservationStatusPage() {
   };
 
   useEffect(() => {
-    if (locationState?.message) {
-      window.history.replaceState({}, '');
+    if (navigateMessage) {
+      setMessage(navigateMessage);
+      resetNavigateMessage();
     }
-  }, [locationState]);
+  }, [navigateMessage, resetNavigateMessage]);
 
   return (
     <Layout>
@@ -92,7 +89,7 @@ export function ReservationStatusPage() {
 
       {/* 예약하기 버튼 */}
       <Layout.Content>
-        <Button display="full" onClick={() => navigate('/booking')}>
+        <Button display="full" onClick={() => navigate(pages.reservation.booking)}>
           예약하기
         </Button>
       </Layout.Content>

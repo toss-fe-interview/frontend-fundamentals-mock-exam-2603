@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import axios from 'axios';
@@ -13,14 +13,15 @@ import {
   useRoomRepository,
 } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
+import { pages } from '@/constants';
+import { useNavigateMessage } from '@/hooks';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
-  const navigate = useNavigate();
+  const { navigate } = useNavigateMessage();
   const [searchParams, setSearchParams] = useSearchParams();
-
   const [date, setDate] = useState(searchParams.get('date') || dateUtils.formatDate(new Date()));
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
   const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
@@ -111,7 +112,7 @@ export function RoomBookingPage() {
       });
 
       if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
+        navigate(pages.reservation.status, { type: 'success', text: '예약이 완료되었습니다!' });
         return;
       }
 
@@ -136,7 +137,7 @@ export function RoomBookingPage() {
           padding: 12px 24px 0;
         `}
       >
-        <TextButton onClick={() => navigate('/')} aria-label="뒤로가기">
+        <TextButton onClick={() => navigate(pages.reservation.status)} aria-label="뒤로가기">
           ← 예약 현황으로
         </TextButton>
       </div>

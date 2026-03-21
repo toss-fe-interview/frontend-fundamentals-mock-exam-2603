@@ -48,6 +48,7 @@ yarn test
 # 해보고 싶은거
 
 - error global handle
+- useLocation 공부하기
 
 # 느낀점
 
