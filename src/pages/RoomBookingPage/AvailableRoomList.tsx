@@ -1,11 +1,11 @@
 import { css } from '@emotion/react';
 import { createContext, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSuspenseQuery, useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, createReservation } from 'pages/remotes';
-import { roomsQueryOptions, reservationsQueryOptions } from './api/queries';
+import { roomsQueryOptions, reservationsQueryOptions } from 'pages/queries';
 import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import type { Room, Equipment } from '_tosslib/server/types';
 import { useBookingFilter } from './useBookingFilter';
@@ -99,8 +99,9 @@ function useAvailableRooms() {
   const { filterOption } = useBookingFilter();
   const { date, startTime, endTime, attendees, preferredFloor, equipment } = filterOption;
 
-  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
-  const { data: reservations } = useSuspenseQuery(reservationsQueryOptions(date));
+  const [{ data: rooms }, { data: reservations }] = useSuspenseQueries({
+    queries: [roomsQueryOptions(), reservationsQueryOptions(date)],
+  });
 
   const filters = [
     (room: Room) => room.capacity >= Number(attendees),

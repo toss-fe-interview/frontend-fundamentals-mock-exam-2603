@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { roomsQueryOptions } from './api/queries';
+import { roomsQueryOptions } from 'pages/queries';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'pages/domain/equipment';
 import { formatDate } from 'pages/utils';
 import type { Room, Equipment } from '_tosslib/server/types';

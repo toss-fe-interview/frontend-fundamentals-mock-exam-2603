@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useSuspenseQuery, useSuspenseQueries } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { roomsQueryOptions, reservationsQueryOptions } from './api/queries';
+import { roomsQueryOptions, reservationsQueryOptions } from 'pages/queries';
 import type { Room, Reservation } from '_tosslib/server/types';
 import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import { useDateParam } from 'pages/hooks/useDateParam';

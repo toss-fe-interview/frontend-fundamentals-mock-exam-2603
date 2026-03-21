@@ -5,7 +5,7 @@ import { useSuspenseQuery, useSuspenseQueries, useMutation, useQueryClient } fro
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, cancelReservation } from 'pages/remotes';
-import { roomsQueryOptions, myReservationsQueryOptions } from './api/queries';
+import { roomsQueryOptions, myReservationsQueryOptions } from 'pages/queries';
 import type { Reservation } from '_tosslib/server/types';
 import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import { Loader } from 'components/Loader';
