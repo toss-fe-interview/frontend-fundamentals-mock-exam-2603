@@ -6,7 +6,7 @@ import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions, reservationsQueryOptions } from 'pages/queries';
 import type { Room, Reservation } from '_tosslib/server/types';
 import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
-import { useDateParam } from 'pages/hooks/useDateParam';
+import { useDateParam } from 'pages/DateParamGuard';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
 
