@@ -27,7 +27,11 @@ export function RoomBookingPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      <AvailableRoomList />
+      <ErrorBoundary fallback={<AvailableRoomList.Error />}>
+        <Suspense fallback={<AvailableRoomList.Loader />}>
+          <AvailableRoomList />
+        </Suspense>
+      </ErrorBoundary>
 
       <Spacing size={24} />
     </div>
