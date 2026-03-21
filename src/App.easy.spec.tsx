@@ -65,6 +65,10 @@ describe('예약 현황 페이지', () => {
   });
 
   test('예약을 취소하면 확인 후 목록에서 제거된다', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    vi.spyOn(remotes, 'getMyReservations').mockResolvedValue([
+      { id: 'res-1', roomId: 'room-1', date: today, start: '09:00', end: '10:00', attendees: 5, equipment: ['tv'] },
+    ]);
     const spyCancelReservation = vi.spyOn(remotes, 'cancelReservation');
     vi.spyOn(window, 'confirm').mockReturnValue(true);
 
@@ -83,6 +87,10 @@ describe('예약 현황 페이지', () => {
   });
 
   test('예약 취소 확인 다이얼로그에서 거부하면 취소되지 않는다', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    vi.spyOn(remotes, 'getMyReservations').mockResolvedValue([
+      { id: 'res-1', roomId: 'room-1', date: today, start: '09:00', end: '10:00', attendees: 5, equipment: ['tv'] },
+    ]);
     const spyCancelReservation = vi.spyOn(remotes, 'cancelReservation');
     vi.spyOn(window, 'confirm').mockReturnValue(false);
 
@@ -101,7 +109,7 @@ describe('예약 현황 페이지', () => {
     renderApp();
     await waitForPageLoad();
 
-    await userEvent.click(screen.getByRole('button', { name: '예약하기' }));
+    await userEvent.click(await screen.findByRole('button', { name: '예약하기' }));
 
     await screen.findByText('예약 조건');
   });

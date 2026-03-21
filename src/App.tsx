@@ -1,14 +1,18 @@
 import normalize from 'emotion-normalize';
 import { css, Global } from '@emotion/react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GlobalPortal } from './GlobalPortal';
+import { Loader } from 'pages/components/Loader';
+import { ErrorBoundary } from 'pages/components/ErrorBoundary';
 
 import '_tosslib/sass/app.scss';
 import { PageLayout } from 'pages/PageLayout';
 import { Routes } from 'pages/Routes';
 
 export default function App() {
+  const navigate = useNavigate();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -34,9 +38,13 @@ export default function App() {
             }
           `}
         />
-        <PageLayout>
-          <Routes />
-        </PageLayout>
+        <ErrorBoundary onReset={() => navigate('/')}>
+          <Suspense fallback={<Loader />}>
+            <PageLayout>
+              <Routes />
+            </PageLayout>
+          </Suspense>
+        </ErrorBoundary>
       </GlobalPortal.Provider>
     </QueryClientProvider>
   );
