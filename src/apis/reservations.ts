@@ -10,7 +10,7 @@ export interface Reservation {
   equipment: string[];
 };
 
-type CreateReservationRequest = Omit<Reservation, 'id'>;
+export type CreateReservationRequest = Omit<Reservation, 'id'>;
 
 export function getReservations(date: string) {
   return http.get<Reservation[]>(`/api/reservations?date=${date}`);

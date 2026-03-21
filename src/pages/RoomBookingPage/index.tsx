@@ -1,11 +1,12 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import axios from 'axios';
-import { type Room, getRooms, type Reservation, getReservations, createReservation } from '../../apis';
+import { roomsQuery, reservationsQuery } from 'hooks/quries';
+import { useCreateReservation } from 'hooks/mutations/useCreateReservation';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -33,7 +34,6 @@ function formatDate(date: Date): string {
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
@@ -62,19 +62,10 @@ export function RoomBookingPage() {
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
 
-  const { data: rooms = [] } = useQuery<Room[]>(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery<Reservation[]>(['reservations', date], () => getReservations(date), { enabled: !!date });
+  const { data: rooms = [] } = useQuery(roomsQuery);
+  const { data: reservations = [] } = useQuery(reservationsQuery(date));
 
-  const createMutation = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
-      },
-    }
-  );
+  const createMutation = useCreateReservation();
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
