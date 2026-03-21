@@ -1,5 +1,7 @@
 import { css } from '@emotion/react';
+import { Suspense } from 'react';
 import { Navigate, useSearchParams, useLocation } from 'react-router-dom';
+import { ErrorBoundary } from 'react-error-boundary';
 import { Top, Spacing, Border } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { ReservationDatePicker } from './ReservationDatePicker';
@@ -38,7 +40,11 @@ function ReservationStatusPageContent() {
       <Border size={8} />
       <Spacing size={24} />
 
-      <ReservationTimeline />
+      <ErrorBoundary fallback={<ReservationTimeline.Error />}>
+        <Suspense fallback={<ReservationTimeline.Loader />}>
+          <ReservationTimeline />
+        </Suspense>
+      </ErrorBoundary>
 
       <Spacing size={24} />
       <Border size={8} />

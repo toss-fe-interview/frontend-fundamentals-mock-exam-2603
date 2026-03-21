@@ -29,8 +29,8 @@ export function MyReservationList() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(queryKeys.rooms.all, getRooms);
-  const { data: myReservationList = [] } = useQuery(queryKeys.myReservations.all, getMyReservations);
+  const { data: rooms = [] } = useQuery({ queryKey: queryKeys.rooms.all, queryFn: getRooms });
+  const { data: myReservationList = [] } = useQuery({ queryKey: queryKeys.myReservations.all, queryFn: getMyReservations });
 
   const cancelMutation = useMutation((id: string) => cancelReservation(id), {
     onSuccess: () => {
