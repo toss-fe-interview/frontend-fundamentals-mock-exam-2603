@@ -85,6 +85,7 @@ const ReservationStatus = ({ date }: ReservationStatusTimeLineProps) => {
         {/* 회의실별 타임라인 */}
         {rooms.map((room: { id: string; name: string }, index: number) => (
           <TimeLineByRoom
+            key={room.id}
             room={room}
             reservations={reservations}
             setActiveReservation={setActiveReservation}

@@ -1,15 +1,14 @@
 import { Select, Spacing, Text } from '_tosslib/components';
 import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms } from 'pages/remotes';
 import { formatDate } from '_tosslib/utils/date-utils';
 import { TIME_SLOTS } from '_tosslib/constants/time';
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from '_tosslib/constants/reservation';
 import { CreateReservationForm } from 'pages/RoomBookingPage/hooks/use-reservation-form';
 
 interface ReservationConditionInputProps extends CreateReservationForm {
+  floors: number[];
   handleFilterChange: () => void;
   onChangeProperties: (properties: Partial<CreateReservationForm>) => void;
   setPreferredFloor: (floor: number | null) => void;
@@ -21,14 +20,12 @@ const ReservationConditionInput = ({
   equipment,
   attendees,
   end,
+  floors,
   handleFilterChange,
   onChangeProperties,
   preferredFloor,
   setPreferredFloor,
 }: ReservationConditionInputProps) => {
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
   return (
     <div
       css={css`
@@ -56,7 +53,7 @@ const ReservationConditionInput = ({
           value={date}
           min={formatDate(new Date())}
           onChange={e => {
-            onChangeProperties({ start: e.target.value });
+            onChangeProperties({ date: e.target.value });
             handleFilterChange();
           }}
           aria-label="날짜"
