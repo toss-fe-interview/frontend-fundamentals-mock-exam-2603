@@ -1,9 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import './index.css';
-import App from './App';
 import { server } from './_tosslib/server/browser';
 import { BrowserRouter as Router } from 'react-router-dom';
+import App from '@/app/App';
 
 server.start({ onUnhandledRequest: 'bypass' });
 
