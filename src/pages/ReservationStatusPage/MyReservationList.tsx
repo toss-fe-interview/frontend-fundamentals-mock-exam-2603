@@ -79,21 +79,24 @@ export function MyReservationList({ onMessage }: MyReservationListProps) {
 
   const getRoomName = (roomId: string) => rooms.find((r: Room) => r.id === roomId)?.name ?? roomId;
 
+  const today = new Date().toISOString().slice(0, 10);
+  const upcomingReservations = myReservationList.filter((res: Reservation) => res.date >= today);
+
   return (
     <div css={css`padding: 0 24px;`}>
       <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           내 예약
         </Text>
-        {myReservationList.length > 0 && (
+        {upcomingReservations.length > 0 && (
           <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-            {myReservationList.length}건
+            {upcomingReservations.length}건
           </Text>
         )}
       </div>
       <Spacing size={16} />
 
-      {myReservationList.length === 0 ? (
+      {upcomingReservations.length === 0 ? (
         <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
           <Text typography="t6" color={colors.grey500}>
             예약 내역이 없습니다.
@@ -101,7 +104,7 @@ export function MyReservationList({ onMessage }: MyReservationListProps) {
         </div>
       ) : (
         <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-          {myReservationList.map((res: Reservation) => (
+          {upcomingReservations.map((res: Reservation) => (
             <MyReservationItem
               key={res.id}
               reservation={res}
