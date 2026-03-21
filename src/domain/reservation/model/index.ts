@@ -1,2 +1,2 @@
-export type { Reservation } from './Reservation';
-export type { Room } from './Room';
+export type { Reservation } from './reservation';
+export type { Room } from './room';

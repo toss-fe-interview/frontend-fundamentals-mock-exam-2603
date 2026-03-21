@@ -1,4 +1,4 @@
-import { Equipment } from './Equipment';
+import { Equipment } from './equipment';
 
 export type Room = {
   id: string;

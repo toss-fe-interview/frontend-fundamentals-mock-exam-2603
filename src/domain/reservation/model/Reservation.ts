@@ -1,5 +1,5 @@
-import { Room } from './Room';
-import { Equipment } from './Equipment';
+import { Room } from './room';
+import { Equipment } from './equipment';
 
 export type Reservation = {
   id: string;
