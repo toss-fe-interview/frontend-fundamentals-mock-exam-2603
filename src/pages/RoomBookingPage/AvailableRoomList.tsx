@@ -47,10 +47,12 @@ const useBookingState = () => useContext(BookingContext);
 
 export function AvailableRoomList() {
   const { isFilterComplete } = useBookingValidation();
+  const { filterOption } = useBookingFilter();
 
   if (!isFilterComplete) return null;
 
-  return <AvailableRoomContent />;
+  // 필터 변경 시 선택 상태 초기화
+  return <AvailableRoomContent key={JSON.stringify(filterOption)} />;
 }
 
 AvailableRoomList.Loader = Loader;
