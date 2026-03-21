@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
@@ -11,8 +11,24 @@ import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'constants/equipment';
 import { formatDate } from 'utils/date';
 import { TIME_SLOTS } from 'constants/timeline';
 import { MESSAGES } from 'constants/messages';
+import { type Room } from 'apis';
+import { type Reservation } from 'apis';
 
 const MIN_ATTENDEES = 1;
+
+const meetsCapacity = (room: Room, attendees: number) => room.capacity >= attendees;
+
+const hasRequiredEquipment = (room: Room, equipment: string[]) =>
+  equipment.every(eq => room.equipment.includes(eq));
+
+const matchesFloor = (room: Room, preferredFloor: number | null) =>
+  preferredFloor === null || room.floor === preferredFloor;
+
+const overlapsTimeSlot = (r: Reservation, roomId: string, startTime: string, endTime: string) =>
+  r.roomId === roomId && r.start < endTime && r.end > startTime;
+
+const hasConflict = (room: Room, reservations: Reservation[], startTime: string, endTime: string) =>
+  reservations.some(r => overlapsTimeSlot(r, room.id, startTime, endTime));
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -66,24 +82,15 @@ export function RoomBookingPage() {
   // 필터링
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
 
-  const availableRooms = isFilterComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
-    : [];
+  const availableRooms = useMemo(() =>
+    rooms
+      .filter(room => meetsCapacity(room, attendees))
+      .filter(room => hasRequiredEquipment(room, equipment))
+      .filter(room => matchesFloor(room, preferredFloor))
+      .filter(room => !hasConflict(room, reservations, startTime, endTime))
+      .sort((a, b) => a.floor !== b.floor ? a.floor - b.floor : a.name.localeCompare(b.name)),
+    [rooms, reservations, attendees, equipment, preferredFloor, startTime, endTime]
+  );
 
   const handleBook = async () => {
     if (!selectedRoomId) {
