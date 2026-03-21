@@ -200,14 +200,12 @@ function RoomItem({ room }: { room: Room }) {
   );
 }
 
-function BookButton() {
-  const { selectedRoomId, onError } = useBookingState();
+function useCreateReservationMutation() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { filterOption } = useBookingFilter();
-  const { date, startTime, endTime, attendees, equipment } = filterOption;
+  const { onError } = useBookingState();
 
-  const createMutation = useMutation({
+  return useMutation({
     mutationFn: (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) =>
       createReservation(data),
     onSuccess: (result, variables) => {
@@ -228,6 +226,13 @@ function BookButton() {
       onError(serverMessage);
     },
   });
+}
+
+function BookButton() {
+  const { selectedRoomId, onError } = useBookingState();
+  const { filterOption } = useBookingFilter();
+  const { date, startTime, endTime, attendees, equipment } = filterOption;
+  const createMutation = useCreateReservationMutation();
 
   const handleBook = () => {
     if (!selectedRoomId) {
