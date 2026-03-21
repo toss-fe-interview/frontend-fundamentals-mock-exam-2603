@@ -11,8 +11,7 @@ import { EQUIPMENT_LABELS } from 'constants/equipment';
 import { formatDate } from 'utils/date';
 import { TIME_SLOTS } from 'constants/timeline';
 import { MESSAGES } from 'constants/messages';
-import { type Room } from 'apis';
-import { type Reservation } from 'apis';
+import { type Room, type Reservation } from 'apis';
 import { useBookingFilters } from 'hooks/useBookingFilters';
 import { MIN_ATTENDEES } from 'constants/booking';
 
@@ -58,7 +57,7 @@ export function RoomBookingPage() {
   const isFilterComplete = hasTimeInputs && !validationError;
 
   // 필터링
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
+  const floors = [...new Set(rooms.map(r => r.floor))].sort((a, b) => a - b);
 
   const availableRooms = useMemo(() =>
     rooms
@@ -323,7 +322,7 @@ export function RoomBookingPage() {
                         <ListRow.Text2Rows
                           top={room.name}
                           topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                          bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ')}`}
+                          bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}`}
                           bottomProps={{ typography: 't7', color: colors.grey600 }}
                         />
                       }
