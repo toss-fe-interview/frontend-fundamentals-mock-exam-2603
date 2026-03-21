@@ -35,7 +35,7 @@ export function useReservationStatusMyListViewModel(
       title: getRoomName(reservation.roomId),
       subtitle: `${reservation.date} ${reservation.start}~${reservation.end} · ${
         reservation.attendees
-      }명 · ${reservation.equipment.join(', ')}`,
+      }명 · ${reservation.equipment.map(e => e.label).join(', ')}`,
       handleCancel: () => handleCancel(reservation),
     })),
   };

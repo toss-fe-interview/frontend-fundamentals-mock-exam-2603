@@ -68,6 +68,6 @@ const dtoServerReservationToModel = (data: ReservationResponse): Reservation => 
     start: data.start,
     end: data.end,
     attendees: data.attendees,
-    equipment: data.equipment.map(eq => dtoServerEquipmentToModel(eq)),
+    equipment: data.equipment.map(dtoServerEquipmentToModel),
   };
 };

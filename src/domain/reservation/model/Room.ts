@@ -24,8 +24,6 @@ const dtoServerRoomToModel = (serverRoom: RoomResponse): Room => {
     name: serverRoom.name,
     floor: serverRoom.floor,
     capacity: serverRoom.capacity,
-    equipmentList: serverRoom.equipment.map(eq => {
-      return dtoServerEquipmentToModel(eq);
-    }),
+    equipmentList: serverRoom.equipment.map(dtoServerEquipmentToModel),
   };
 };
