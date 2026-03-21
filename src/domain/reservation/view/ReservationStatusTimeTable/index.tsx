@@ -14,7 +14,7 @@ export function ReservationStatusTimeTable(params: ReservationStatusTimeTableVie
         <Styled.TimeHeaderContent>
           {timeLabels.map(label => (
             <Styled.TimeHeaderLabel
-              xPos={label.xPos}
+              left={label.xPos}
               key={label.label}
               typography="t7"
               fontWeight="regular"
@@ -65,9 +65,9 @@ const Styled = {
     position: relative;
     height: 18px;
   `,
-  TimeHeaderLabel: styled(Text)<{ xPos: number }>`
+  TimeHeaderLabel: styled(Text)<{ left: number }>`
     position: absolute;
-    left: ${props => props.xPos}%;
+    left: ${props => props.left}%;
     transform: translateX(-50%);
     font-size: 10px;
     letter-spacing: -0.3px;
