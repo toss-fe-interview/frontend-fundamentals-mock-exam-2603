@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { createContext, useContext, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSuspenseQuery, useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, createReservation } from 'pages/remotes';
@@ -16,6 +16,22 @@ import axios from 'axios';
 
 type ServerError = { message: string };
 
+type BookingState = {
+  selectedRoomId: string | null;
+  errorMessage: string | null;
+  selectRoom: (id: string) => void;
+  onError: (msg: string) => void;
+};
+
+const BookingContext = createContext<BookingState>({
+  selectedRoomId: null,
+  errorMessage: null,
+  selectRoom: () => {},
+  onError: () => {},
+});
+
+const useBookingState = () => useContext(BookingContext);
+
 export function AvailableRoomList() {
   const { isFilterComplete } = useBookingValidation();
 
@@ -29,15 +45,64 @@ AvailableRoomList.Error = ErrorFallback;
 
 function AvailableRoomContent() {
   const { filterOption } = useBookingFilter();
+  const { date } = filterOption;
+
+  useSuspenseQueries({
+    queries: [
+      roomsQueryOptions(),
+      reservationsQueryOptions(date),
+    ],
+  });
+
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const onError = (msg: string) => {
+    setErrorMessage(msg);
+    setSelectedRoomId(null);
+  };
+
+  return (
+    <BookingContext.Provider value={{ selectedRoomId, errorMessage, selectRoom: setSelectedRoomId, onError }}>
+      <div css={css`padding: 0 24px;`}>
+        <ErrorBanner />
+        <RoomListHeader />
+        <Spacing size={16} />
+        <RoomList />
+        <Spacing size={16} />
+        <BookButton />
+      </div>
+    </BookingContext.Provider>
+  );
+}
+
+function ErrorBanner() {
+  const { errorMessage } = useBookingState();
+  if (!errorMessage) return null;
+
+  return (
+    <>
+      <div
+        css={css`
+          padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
+          display: flex; align-items: center; gap: 8px;
+        `}
+      >
+        <Text typography="t7" fontWeight="medium" color={colors.red500}>{errorMessage}</Text>
+      </div>
+      <Spacing size={12} />
+    </>
+  );
+}
+
+function useAvailableRooms() {
+  const { filterOption } = useBookingFilter();
   const { date, startTime, endTime, attendees, preferredFloor, equipment } = filterOption;
 
   const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
   const { data: reservations } = useSuspenseQuery(reservationsQueryOptions(date));
 
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const availableRooms = rooms
+  return rooms
     .filter((room: Room) => {
       if (room.capacity < Number(attendees)) return false;
       if (!equipment.every(eq => room.equipment.includes(eq))) return false;
@@ -52,57 +117,49 @@ function AvailableRoomContent() {
       if (a.floor !== b.floor) return a.floor - b.floor;
       return a.name.localeCompare(b.name);
     });
+}
+
+function RoomListHeader() {
+  const availableRooms = useAvailableRooms();
 
   return (
-    <div css={css`padding: 0 24px;`}>
-      {errorMessage && (
-        <>
-          <div
-            css={css`
-              padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
-              display: flex; align-items: center; gap: 8px;
-            `}
-          >
-            <Text typography="t7" fontWeight="medium" color={colors.red500}>{errorMessage}</Text>
-          </div>
-          <Spacing size={12} />
-        </>
-      )}
+    <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
+      <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+        예약 가능 회의실
+      </Text>
+      <Text typography="t7" fontWeight="medium" color={colors.grey500}>
+        {availableRooms.length}개
+      </Text>
+    </div>
+  );
+}
 
-      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          예약 가능 회의실
-        </Text>
-        <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-          {availableRooms.length}개
-        </Text>
-      </div>
-      <Spacing size={16} />
+function EmptyRoomList() {
+  return (
+    <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+      <Text typography="t6" color={colors.grey500}>
+        조건에 맞는 회의실이 없습니다.
+      </Text>
+    </div>
+  );
+}
 
-      {availableRooms.length === 0 ? (
-        <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
-          <Text typography="t6" color={colors.grey500}>
-            조건에 맞는 회의실이 없습니다.
-          </Text>
-        </div>
-      ) : (
-        <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-          {availableRooms.map((room: Room) => (
-            <RoomItem
-              key={room.id}
-              room={room}
-              isSelected={selectedRoomId === room.id}
-              onSelect={() => setSelectedRoomId(room.id)}
-            />
-          ))}
-        </div>
-      )}
+function RoomList() {
+  const { selectedRoomId, selectRoom } = useBookingState();
+  const availableRooms = useAvailableRooms();
 
-      <Spacing size={16} />
-      <BookButton
-        selectedRoomId={selectedRoomId}
-        onError={(msg) => { setErrorMessage(msg); setSelectedRoomId(null); }}
-      />
+  if (availableRooms.length === 0) return <EmptyRoomList />;
+
+  return (
+    <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
+      {availableRooms.map(room => (
+        <RoomItem
+          key={room.id}
+          room={room}
+          isSelected={selectedRoomId === room.id}
+          onSelect={() => selectRoom(room.id)}
+        />
+      ))}
     </div>
   );
 }
@@ -145,10 +202,8 @@ function RoomItem({ room, isSelected, onSelect }: {
   );
 }
 
-function BookButton({ selectedRoomId, onError }: {
-  selectedRoomId: string | null;
-  onError: (msg: string) => void;
-}) {
+function BookButton() {
+  const { selectedRoomId, onError } = useBookingState();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { filterOption } = useBookingFilter();
