@@ -89,3 +89,12 @@
 - **결정**: `src/pages/components/DatePicker.tsx`로 추출하여 양쪽에서 공유
 - **근거**: 놀람 최소화 원칙(Principle of Least Astonishment) — 구현체를 보지 않고도 `<DatePicker />`라는 이름만으로 역할을 파악할 수 있어 가독성 향상
 - **대안**: [001] 기준대로 각 페이지에 유지 — 응집도는 유지되나, 인라인 input이 날짜 선택기임을 파악하려면 속성까지 읽어야 함
+
+### [008] React 18 + @tanstack/react-query v5 업그레이드 및 Suspense 기반 로딩 처리
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: useQuery에서 로딩 상태 처리가 없었고, `data`가 항상 `T | undefined`로 추론되어 불필요한 기본값(`= []`) 지정이 필요했음. react-query v4의 `suspense: true` 옵션으로는 타입 수준에서 `data: T` 보장이 불가
+- **결정**: React 17→18, @tanstack/react-query v4→v5로 업그레이드. `useSuspenseQuery`를 사용하여 `data: T`를 타입 수준에서 보장하고, 전역 `<Suspense fallback={<Loader />}>`로 로딩 처리 통합
+- **근거**: `useSuspenseQuery`가 `data: T`를 반환하므로 불필요한 기본값 지정 삭제, 로딩 상태를 선언적으로 처리하여 각 컴포넌트에서 로딩 분기를 제거
+- **대안**: react-query v4 유지 + `suspense: true` 전역 설정 — 런타임에서는 동일하게 동작하지만 타입 추론이 `T | undefined`로 남아 기본값 제거 불가

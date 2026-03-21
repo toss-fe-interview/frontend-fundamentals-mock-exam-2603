@@ -17,7 +17,6 @@ export default function App() {
           queries: {
             refetchOnWindowFocus: false,
             retry: false,
-            suspense: true,
           },
         },
       })

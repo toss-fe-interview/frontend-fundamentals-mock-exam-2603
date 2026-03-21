@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import qs from 'qs';
 import { Spacing, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -42,12 +42,8 @@ export function AvailableRoomList({ selectedRoomId, onSelectRoom }: AvailableRoo
   const hasTimeError = hasTimeInputs && (endTime <= startTime || attendees < 1);
   const isFilterComplete = hasTimeInputs && !hasTimeError;
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(
-    ['reservations', date],
-    () => getReservations(date),
-    { enabled: !!date }
-  );
+  const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
+  const { data: reservations } = useSuspenseQuery({ queryKey: ['reservations', date], queryFn: () => getReservations(date) });
 
   if (!isFilterComplete) {
     return null;

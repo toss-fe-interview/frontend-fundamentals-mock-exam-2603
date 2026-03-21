@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSuspenseQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Text, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getMyReservations, cancelReservation } from 'pages/remotes';
@@ -18,13 +18,14 @@ interface MyReservationListProps {
 
 export function MyReservationList({ onMessage }: MyReservationListProps) {
   const queryClient = useQueryClient();
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
+  const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
+  const { data: myReservationList } = useSuspenseQuery({ queryKey: ['myReservations'], queryFn: getMyReservations });
 
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => cancelReservation(id),
     onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
+      queryClient.invalidateQueries({ queryKey: ['reservations'] });
+      queryClient.invalidateQueries({ queryKey: ['myReservations'] });
     },
   });
 

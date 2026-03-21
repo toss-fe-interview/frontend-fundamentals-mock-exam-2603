@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useSearchParams } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import qs from 'qs';
 import { Spacing, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -41,7 +41,7 @@ interface FilterPanelProps {
 
 export function FilterPanel({ onFilterChange }: FilterPanelProps) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
+  const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
 
   const parsed = qs.parse(searchParams.toString(), { comma: true });
 

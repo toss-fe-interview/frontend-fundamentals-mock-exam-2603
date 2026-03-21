@@ -31,15 +31,13 @@ export function BookingAction({ selectedRoomId, onError }: BookingActionProps) {
     ? [rawEquipment].filter(isEquipment)
     : [];
 
-  const createMutation = useMutation(
-    (data: Parameters<typeof createReservation>[0]) => createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
-      },
-    }
-  );
+  const createMutation = useMutation({
+    mutationFn: (data: Parameters<typeof createReservation>[0]) => createReservation(data),
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['reservations', variables.date] });
+      queryClient.invalidateQueries({ queryKey: ['myReservations'] });
+    },
+  });
 
   const hasTimeInputs = startTime !== '' && endTime !== '';
   const hasTimeError = hasTimeInputs && (endTime <= startTime || attendees < 1);
@@ -88,8 +86,8 @@ export function BookingAction({ selectedRoomId, onError }: BookingActionProps) {
 
   return (
     <div css={css`padding: 0 24px;`}>
-      <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-        {createMutation.isLoading ? '예약 중...' : '확정'}
+      <Button display="full" onClick={handleBook} disabled={createMutation.isPending}>
+        {createMutation.isPending ? '예약 중...' : '확정'}
       </Button>
     </div>
   );
