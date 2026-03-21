@@ -11,9 +11,10 @@ interface MyReservationItemProps {
   reservation: Reservation;
   roomName: string;
   onCancel: (id: string) => void;
+  isCancelling: boolean;
 }
 
-function MyReservationItem({ reservation, roomName, onCancel }: MyReservationItemProps) {
+function MyReservationItem({ reservation, roomName, onCancel, isCancelling }: MyReservationItemProps) {
   return (
     <div css={css`padding: 14px 16px; border-radius: 14px; background: ${colors.grey50}; border: 1px solid ${colors.grey200};`}>
       <ListRow
@@ -30,6 +31,7 @@ function MyReservationItem({ reservation, roomName, onCancel }: MyReservationIte
             type="danger"
             style="weak"
             size="small"
+            disabled={isCancelling}
             onClick={(e) => {
               e.stopPropagation();
               if (window.confirm('정말 취소하시겠습니까?')) {
@@ -105,6 +107,7 @@ export function MyReservationList({ onMessage }: MyReservationListProps) {
               reservation={res}
               roomName={getRoomName(res.roomId)}
               onCancel={handleCancel}
+              isCancelling={cancelMutation.isPending}
             />
           ))}
         </div>
