@@ -23,13 +23,15 @@
 ## 결정 목록
 
 ### [001] 코드 중복(EQUIPMENT_LABELS, TIME_SLOTS, formatDate) 유지
+
 - **날짜**: 2026-03-21
 - **상태**: 확정
 - **맥락**: 두 페이지에 동일한 상수/유틸이 중복 존재
 - **결정**: 추출하지 않고 각 페이지에 그대로 둔다
 - **근거**: 두 페이지에서만 사용하므로 응집도 측면에서 현재 구조가 적절
 
-### [002] _tosslib/server/types.ts의 타입을 클라이언트에서 직접 import
+### [002] \_tosslib/server/types.ts의 타입을 클라이언트에서 직접 import
+
 - **날짜**: 2026-03-21
 - **상태**: 확정
 - **맥락**: remotes.ts와 페이지 컴포넌트에서 인라인 타입을 사용 중. `_tosslib/server/types.ts`에 `Room`, `Reservation`, `Equipment` 타입이 정의되어 있으나 미사용(죽은 코드)
@@ -38,9 +40,32 @@
 - **대안**: `src/pages/types.ts`에 클라이언트 측 타입을 별도 정의하는 방안 — 레이어 분리는 깔끔하지만 현재 규모에서는 과도
 
 ### [003] RoomBookingPage 필터 상태를 URL searchParams를 source of truth로 전환
+
 - **날짜**: 2026-03-21
 - **상태**: 확정
 - **맥락**: 기존 코드가 useState와 useSearchParams 양쪽에서 동일 데이터를 관리하며 useEffect로 동기화. 이중 상태 관리로 복잡도 증가, URL 파라미터 파싱 시 type assertion(`as Equipment[]`) 필요
 - **결정**: useState 제거하고 searchParams를 단일 진실 공급원으로 사용. `qs` 라이브러리(이미 설치됨)로 파싱/직렬화 처리. Equipment 등 URL 경계의 타입 검증은 type guard로 수행
 - **근거**: 양방향 동기화 제거로 데이터 흐름 단순화, type assertion 대신 런타임 검증으로 타입 안전성 확보
 - **대안**: 현재 구조 유지하되 qs로 파싱만 개선 — 최소 변경이지만 이중 상태 문제 미해결
+
+### [004] searchParams vs 내부 state 관리 기준
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: RoomBookingPage에서 어떤 데이터를 URL searchParams로, 어떤 데이터를 컴포넌트 내부 state로 관리할지 기준이 필요
+- **결정**: "이 URL을 다른 사람이 열었을 때도 같은 값이어야 하는가?"를 기준으로 구분
+  - searchParams: 필터 조건 (date, startTime, endTime, attendees, equipment, floor)
+  - useState: 일시적 인터랙션 상태 (selectedRoomId, errorMessage)
+- **근거**: 필터 조건은 링크 공유 시 동일 화면 재현이 요구사항. 회의실 선택과 에러 메시지는 개인 세션의 일시적 상태
+
+### [005] RoomBookingPage 기능 기준 컴포넌트 분리
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: RoomBookingPage가 ~410줄에 필터 파싱, 검증, 룸 필터링, 예약 생성, UI 렌더링을 모두 포함. 페이지에서 정의한 로직을 모든 컴포넌트가 사용하지 않음
+- **결정**: 기능 기준으로 분리. 공통 사용이 아닌 로직은 해당 컴포넌트에 co-locate
+  - FilterPanel: 필터 입력 UI + 검증 로직
+  - AvailableRoomList: 회의실 필터링/정렬 + 선택 UI
+  - BookingAction: 예약 확정 + API 호출
+  - RoomBookingPage: 조합, 공유 상태(selectedRoomId, errorMessage) prop 전달
+- **근거**: 기존 구조는 하나의 기능을 수정할 때 관련 없는 로직까지 영향 범위에 들어오는 결합도 문제. 기능 기준 분리로 수정 영향 범위를 해당 컴포넌트로 한정
