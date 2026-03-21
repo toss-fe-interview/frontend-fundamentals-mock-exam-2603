@@ -6,7 +6,8 @@ import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, cancelReservation } from 'pages/remotes';
 import { roomsQueryOptions, myReservationsQueryOptions } from './api/queries';
-import type { Reservation, Equipment } from '_tosslib/server/types';
+import type { Reservation } from '_tosslib/server/types';
+import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
 
@@ -128,13 +129,6 @@ function MyReservationItems() {
     </div>
   );
 }
-
-const EQUIPMENT_LABELS: Record<Equipment, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
 
 function MyReservationItem({ reservation }: { reservation: Reservation }) {
   const { data: rooms } = useSuspenseQuery(roomsQueryOptions());

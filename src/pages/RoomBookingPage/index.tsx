@@ -7,16 +7,8 @@ import { colors } from '_tosslib/constants/colors';
 import { queryKeys, getRooms, getReservations, createReservation } from 'pages/remotes';
 import type { Equipment } from '_tosslib/server/types';
 import { formatDate } from 'pages/utils';
+import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'pages/domain/equipment';
 import axios from 'axios';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-const ALL_EQUIPMENT: Equipment[] = ['tv', 'whiteboard', 'video', 'speaker'];
 
 const TIME_SLOTS: string[] = [];
 for (let h = 9; h <= 20; h++) {

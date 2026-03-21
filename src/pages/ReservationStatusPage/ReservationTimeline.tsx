@@ -4,7 +4,8 @@ import { useSuspenseQuery, useSuspenseQueries } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions, reservationsQueryOptions } from './api/queries';
-import type { Room, Reservation, Equipment } from '_tosslib/server/types';
+import type { Room, Reservation } from '_tosslib/server/types';
+import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import { useDateParam } from './useDateParam';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
@@ -111,13 +112,6 @@ function RoomTimelineRow({ room, index }: { room: Room; index: number }) {
     </div>
   );
 }
-
-const EQUIPMENT_LABELS: Record<Equipment, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
 
 function ReservationBlock({ reservation, roomName }: { reservation: Reservation; roomName: string }) {
   const [isActive, setIsActive] = useState(false);
