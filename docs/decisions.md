@@ -69,3 +69,14 @@
   - BookingAction: 예약 확정 + API 호출
   - RoomBookingPage: 조합, 공유 상태(selectedRoomId, errorMessage) prop 전달
 - **근거**: 기존 구조는 하나의 기능을 수정할 때 관련 없는 로직까지 영향 범위에 들어오는 결합도 문제. 기능 기준 분리로 수정 영향 범위를 해당 컴포넌트로 한정
+
+### [006] ReservationStatusPage 기능 기준 컴포넌트 분리
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: ReservationStatusPage도 타임라인, 내 예약 목록, 날짜 선택, 메시지 배너 등 여러 기능의 로직이 한 파일에 결합되어 있음
+- **결정**: 독립적인 기능 단위로 분리. 단순한 UI(날짜 선택, 메시지 배너, 예약하기 버튼)는 페이지에 유지
+  - ReservationTimeline: 타임라인 상수/유틸, rooms·reservations 쿼리, activeReservation 상태
+  - MyReservationList: myReservations 쿼리, cancelMutation, rooms 쿼리(이름 조회)
+  - ReservationStatusPage: 페이지 셸, date 상태, 메시지 상태, 컴포넌트 조합
+- **근거**: [005]와 동일 기준 적용 — 결합도 감소로 수정 영향 범위 한정
