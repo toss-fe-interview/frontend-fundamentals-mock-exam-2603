@@ -12,6 +12,7 @@ import { useBookingFilter } from './useBookingFilter';
 import { useBookingValidation } from './useBookingValidation';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
+import { MessageBanner } from 'components/MessageBanner';
 import axios from 'axios';
 
 type ServerError = { message: string };
@@ -82,23 +83,10 @@ function AvailableRoomContent() {
   );
 }
 
+
 function ErrorBanner() {
   const { errorMessage } = useBookingState();
-  if (!errorMessage) return null;
-
-  return (
-    <>
-      <div
-        css={css`
-          padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
-          display: flex; align-items: center; gap: 8px;
-        `}
-      >
-        <Text typography="t7" fontWeight="medium" color={colors.red500}>{errorMessage}</Text>
-      </div>
-      <Spacing size={12} />
-    </>
-  );
+  return <MessageBanner message={errorMessage ? { type: 'error', text: errorMessage } : null} />;
 }
 
 function useAvailableRooms() {

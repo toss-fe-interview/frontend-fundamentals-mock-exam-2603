@@ -10,35 +10,48 @@ import type { Reservation } from '_tosslib/server/types';
 import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
+import { MessageBanner, type Message } from 'components/MessageBanner';
 
-type Message = { type: 'success' | 'error'; text: string };
+type MessageContextValue = {
+  message: Message | null;
+  setMessage: (msg: Message) => void;
+};
 
-const MessageContext = createContext<(msg: Message) => void>(() => {});
+function useMessageContext(): MessageContextValue {
+  const [message, setMessage] = useReservationMessage();
+  return { message, setMessage };
+}
+
+const MessageContext = createContext<MessageContextValue>({ message: null, setMessage: () => {} });
 const useMessage = () => useContext(MessageContext);
+
+function isLocationStateWithMessage(state: unknown): state is { message: string } {
+  return state != null && typeof state === 'object' && 'message' in state && typeof state.message === 'string';
+}
 
 function useReservationMessage() {
   const location = useLocation();
-  const locationState = location.state as { message?: string } | null;
+  const locationMessage = isLocationStateWithMessage(location.state) ? location.state.message : null;
 
   const [message, setMessage] = useState<Message | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
+    locationMessage ? { type: 'success', text: locationMessage } : null
   );
 
   useEffect(() => {
-    if (locationState?.message) {
+    if (locationMessage) {
       window.history.replaceState({}, '');
     }
-  }, [locationState]);
+  }, [locationMessage]);
 
   return [message, setMessage] as const;
 }
 
 export function MyReservationList() {
-  const [message, setMessage] = useReservationMessage();
+  const messageContext = useMessageContext();
 
   return (
-    <MessageContext.Provider value={setMessage}>
-      <ReservationMessageBanner message={message} />
+    <MessageContext.Provider value={messageContext}>
+      <ReservationMessageBanner />
       <MyReservationContent />
     </MessageContext.Provider>
   );
@@ -47,29 +60,9 @@ export function MyReservationList() {
 MyReservationList.Loader = Loader;
 MyReservationList.Error = ErrorFallback;
 
-function ReservationMessageBanner({ message }: { message: Message | null }) {
-  if (!message) return null;
-
-  return (
-    <div css={css`padding: 0 24px;`}>
-      <div
-        css={css`
-          padding: 10px 14px; border-radius: 10px;
-          background: ${message.type === 'success' ? colors.blue50 : colors.red50};
-          display: flex; align-items: center; gap: 8px;
-        `}
-      >
-        <Text
-          typography="t7"
-          fontWeight="medium"
-          color={message.type === 'success' ? colors.blue600 : colors.red500}
-        >
-          {message.text}
-        </Text>
-      </div>
-      <Spacing size={12} />
-    </div>
-  );
+function ReservationMessageBanner() {
+  const { message } = useMessage();
+  return <MessageBanner message={message} />;
 }
 
 function MyReservationContent() {
@@ -153,17 +146,17 @@ function MyReservationItem({ reservation }: { reservation: Reservation }) {
 
 function CancelReservationButton({ reservationId }: { reservationId: string }) {
   const queryClient = useQueryClient();
-  const onMessage = useMessage();
+  const { setMessage } = useMessage();
 
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelReservation(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all });
-      onMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
     },
     onError: () => {
-      onMessage({ type: 'error', text: '취소에 실패했습니다.' });
+      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
     },
   });
 
