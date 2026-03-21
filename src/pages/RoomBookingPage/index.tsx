@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import axios, { type AxiosError } from 'axios';
@@ -16,102 +15,49 @@ import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/co
 import { pages } from '@/constants';
 import { useNavigateMessageAction } from '@/hooks';
 import { Layout } from '@/app/Layout';
+import { type ChangeFilterFunction, useBookingFilterState, useBookingFilterRead } from './_hooks';
+import { getAvailableFloors } from './_view-model';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
   const { navigate, updateMessage } = useNavigateMessageAction();
-  const [searchParams, setSearchParams] = useSearchParams();
-  const [date, setDate] = useState(searchParams.get('date') || dateUtils.formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<string[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
-  );
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-
-  // URL 쿼리 파라미터 동기화
-  useEffect(() => {
-    const params: Record<string, string> = {};
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
+  const { filters, onChangeFilter } = useBookingFilterState();
 
   const { rooms } = useRoomRepository();
-  const { reservations } = useReservationRepository({ date });
+  const { reservations } = useReservationRepository({ date: filters.date });
   const { isLoading, createReservation } = useReservationAuthRepository();
+
+  const floors = getAvailableFloors(rooms);
+  const { availableRooms, validateInputError } = useBookingFilterRead(filters, rooms, reservations);
 
   const setErrorMessage = (message: string | null) => {
     updateMessage(message ? { type: 'error', text: message } : null);
   };
 
   // 필터 변경 시 선택 초기화
-  const handleFilterChange = () => {
+  const handleFilterChange: ChangeFilterFunction = (key, value) => {
+    onChangeFilter(key, value);
+
+    // reset
     setSelectedRoomId(null);
     setErrorMessage(null);
   };
 
-  // 입력 검증
-  let validationError: string | null = null; // inline message
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (hasTimeInputs) {
-    if (endTime <= startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
-    }
-  }
-  const isFilterComplete = hasTimeInputs && !validationError;
-
-  // 필터링
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
-  const availableRooms = isFilterComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
-    : [];
-
   const handleBook = async () => {
-    if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
-      return;
-    }
-    if (!startTime || !endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
-      return;
-    }
+    // TODO: validateInputError 와의 차이점 UX 고민 필요
+    if (!selectedRoomId) return setErrorMessage('회의실을 선택해주세요.');
+    if (!filters.startTime || !filters.endTime) return setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
 
     await createReservation({
       roomId: selectedRoomId,
-      date,
-      start: startTime,
-      end: endTime,
-      attendees,
-      equipment,
+      date: filters.date,
+      start: filters.startTime,
+      end: filters.endTime,
+      attendees: filters.attendees,
+      equipment: filters.equipment,
     })
       .then(result => {
         if ('ok' in result && result.ok) {
@@ -159,12 +105,9 @@ export function RoomBookingPage() {
         <LabeledContainer label="날짜">
           <InputBox
             type="date"
-            value={date}
+            value={filters.date}
             min={dateUtils.formatDate(new Date())}
-            onChange={e => {
-              setDate(e.target.value);
-              handleFilterChange();
-            }}
+            onChange={e => handleFilterChange('date', e.target.value)}
             aria-label="날짜"
           />
         </LabeledContainer>
@@ -179,11 +122,8 @@ export function RoomBookingPage() {
         >
           <LabeledContainer label="시작 시간">
             <Select
-              value={startTime}
-              onChange={e => {
-                setStartTime(e.target.value);
-                handleFilterChange();
-              }}
+              value={filters.startTime}
+              onChange={e => handleFilterChange('startTime', e.target.value)}
               aria-label="시작 시간"
             >
               <option value="">선택</option>
@@ -196,11 +136,8 @@ export function RoomBookingPage() {
           </LabeledContainer>
           <LabeledContainer label="종료 시간">
             <Select
-              value={endTime}
-              onChange={e => {
-                setEndTime(e.target.value);
-                handleFilterChange();
-              }}
+              value={filters.endTime}
+              onChange={e => handleFilterChange('endTime', e.target.value)}
               aria-label="종료 시간"
             >
               <option value="">선택</option>
@@ -225,22 +162,17 @@ export function RoomBookingPage() {
             <InputBox
               type="number"
               min={1}
-              value={attendees}
-              onChange={e => {
-                setAttendees(Math.max(1, Number(e.target.value)));
-                handleFilterChange();
-              }}
+              value={filters.attendees}
+              onChange={e => handleFilterChange('attendees', Math.max(1, Number(e.target.value)))}
               aria-label="참석 인원"
             />
           </LabeledContainer>
           <LabeledContainer label="선호 층">
             <Select
-              value={preferredFloor ?? ''}
-              onChange={e => {
-                const val = e.target.value;
-                setPreferredFloor(val === '' ? null : Number(val));
-                handleFilterChange();
-              }}
+              value={filters.preferredFloor ?? ''}
+              onChange={e =>
+                handleFilterChange('preferredFloor', e.target.value === '' ? null : Number(e.target.value))
+              }
               aria-label="선호 층"
             >
               <option value="">전체</option>
@@ -256,16 +188,20 @@ export function RoomBookingPage() {
 
         {/* 장비 */}
         <LabeledContainer label="필요 장비">
-          <Chip selected={equipment} onChange={setEquipment} options={EQUIPMENT_PAIRS} />
+          <Chip
+            selected={filters.equipment}
+            onChange={e => handleFilterChange('equipment', e)}
+            options={EQUIPMENT_PAIRS}
+          />
         </LabeledContainer>
       </Layout.Content>
 
-      {validationError && <ErrorMessage>{validationError}</ErrorMessage>}
+      {validateInputError && <ErrorMessage>{validateInputError}</ErrorMessage>}
 
       <Layout.Divider />
 
       {/* 예약 가능 회의실 목록 */}
-      {isFilterComplete && (
+      {availableRooms.length > 0 && (
         <Layout.Content>
           <RoomBookingList rooms={availableRooms} selectedRoomId={selectedRoomId} onSelect={setSelectedRoomId} />
           <Spacing size={16} />
