@@ -4,9 +4,24 @@ import * as Top from '_tosslib/components/Top';
 import { Border, Spacing } from '_tosslib/components';
 import { NavigateMessage } from '@/app/provider';
 import { MessageBox } from '@/components';
+import { useEffect, useRef } from 'react';
+
+const DISAPPEAR_TIMEOUT = 3000;
 
 function Layout({ children }: { children: React.ReactNode }) {
+  const disappearTimeout = useRef<NodeJS.Timeout | null>(null);
   const { message } = NavigateMessage.ConsumerRead();
+  const { updateMessage } = NavigateMessage.ConsumerAction();
+
+  useEffect(() => {
+    if (message) {
+      disappearTimeout.current = setTimeout(() => updateMessage(null), DISAPPEAR_TIMEOUT);
+    }
+
+    return () => {
+      if (disappearTimeout.current) clearTimeout(disappearTimeout.current);
+    };
+  }, [message]);
 
   return (
     <div

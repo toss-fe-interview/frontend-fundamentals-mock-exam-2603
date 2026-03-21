@@ -16,7 +16,6 @@ const colorMap = {
 
 export function MessageBox({ children, type }: { children: React.ReactNode; type: 'error' | 'success' }) {
   const { background, color } = colorMap[type];
-  // TODO: disappear timeout
 
   return (
     <div
