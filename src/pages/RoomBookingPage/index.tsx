@@ -5,18 +5,19 @@ import { colors } from '_tosslib/constants/colors';
 import axios, { type AxiosError } from 'axios';
 import { NavigateMessage } from '@/app/provider';
 import {
-  RoomBookingList,
   dateUtils,
   equipmentUtils,
+  bookingFilterLogics,
   Layout,
+  RoomBookingList,
   useReservationRepository,
   useReservationAuthRepository,
   useRoomRepository,
+  type Room,
 } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/components';
 import { pages } from '@/constants';
-import { type ChangeFilterFunction, useBookingFilterState, useBookingFilterRead } from './_hooks';
-import { getAvailableFloors } from './_view-model';
+import { type ChangeFilterFunction, useBookingFilterState } from './useBookingFilterState';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
@@ -26,12 +27,19 @@ export function RoomBookingPage() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const { filters, onChangeFilter } = useBookingFilterState();
 
+  // TODO model (repository) > business-logic > view 좀 더 좋은 구조 없을지
+  // repository
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date: filters.date });
   const { isLoading, createReservation } = useReservationAuthRepository();
 
-  const floors = getAvailableFloors(rooms);
-  const { availableRooms, validateInputError } = useBookingFilterRead(filters, rooms, reservations);
+  // business-logic
+  const floors = bookingFilterLogics.getAvailableFloors(rooms);
+  const validation = bookingFilterLogics.checkRequiredFields(filters);
+  const valid = Boolean(validation.valid);
+  const validateMessage = validation.valid === false ? validation.message : null;
+  let availableRooms: Room[] = [];
+  if (valid) availableRooms = bookingFilterLogics.getAvailableRooms(filters, rooms, reservations);
 
   const setErrorMessage = (message: string | null) => {
     updateMessage(message ? { type: 'error', text: message } : null);
@@ -47,7 +55,7 @@ export function RoomBookingPage() {
   };
 
   const handleBook = async () => {
-    // TODO: validateInputError 와의 차이점 UX 고민 필요
+    // TODO: validateMessage와의 차이점 UX 고민 필요
     if (!selectedRoomId) return setErrorMessage('회의실을 선택해주세요.');
     if (!filters.startTime || !filters.endTime) return setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
 
@@ -196,7 +204,7 @@ export function RoomBookingPage() {
         </LabeledContainer>
       </Layout.Content>
 
-      {validateInputError && <ErrorMessage>{validateInputError}</ErrorMessage>}
+      {validateMessage && <ErrorMessage>{validateMessage}</ErrorMessage>}
 
       <Layout.Divider />
 
