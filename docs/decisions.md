@@ -36,3 +36,11 @@
 - **결정**: `_tosslib/server/types.ts`에서 직접 import하여 사용
 - **근거**: 프로젝트 규모상 이미 tosslib 컴포넌트를 직접 import하고 있어 레이어 경계 비용 대비 실용적 이득이 큼
 - **대안**: `src/pages/types.ts`에 클라이언트 측 타입을 별도 정의하는 방안 — 레이어 분리는 깔끔하지만 현재 규모에서는 과도
+
+### [003] RoomBookingPage 필터 상태를 URL searchParams를 source of truth로 전환
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: 기존 코드가 useState와 useSearchParams 양쪽에서 동일 데이터를 관리하며 useEffect로 동기화. 이중 상태 관리로 복잡도 증가, URL 파라미터 파싱 시 type assertion(`as Equipment[]`) 필요
+- **결정**: useState 제거하고 searchParams를 단일 진실 공급원으로 사용. `qs` 라이브러리(이미 설치됨)로 파싱/직렬화 처리. Equipment 등 URL 경계의 타입 검증은 type guard로 수행
+- **근거**: 양방향 동기화 제거로 데이터 흐름 단순화, type assertion 대신 런타임 검증으로 타입 안전성 확보
+- **대안**: 현재 구조 유지하되 qs로 파싱만 개선 — 최소 변경이지만 이중 상태 문제 미해결
