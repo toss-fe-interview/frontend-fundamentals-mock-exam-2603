@@ -147,7 +147,7 @@ function FloorFilter() {
   );
 }
 
-function toggleEquipment(equipment: Equipment[], target: Equipment): Equipment[] {
+function withEquipmentToggled(equipment: Equipment[], target: Equipment): Equipment[] {
   return equipment.includes(target)
     ? equipment.filter(e => e !== target)
     : [...equipment, target];
@@ -167,7 +167,7 @@ function EquipmentFilter() {
             key={eq}
             equipment={eq}
             selected={equipment.includes(eq)}
-            onClick={() => updateFilter({ equipment: toggleEquipment(equipment, eq) })}
+            onClick={() => updateFilter({ equipment: withEquipmentToggled(equipment, eq) })}
           />
         ))}
       </div>
