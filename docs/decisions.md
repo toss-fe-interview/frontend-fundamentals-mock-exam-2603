@@ -107,3 +107,21 @@
 - **결정**: `@lukemorales/query-key-factory`를 도입하여 `createQueryKeys` + `mergeQueryKeys`로 query key를 선언적으로 관리
 - **근거**: 솔직히 현재 키가 3개뿐이라 수동 factory로 충분하고, 쓸 때가 오면 그때 도입해도 충분하다고 생각한다. 다만 이번에 개인 학습 목적으로 도입했을 때 어떤 형태가 될지 궁금해서 써본 것이 크다
 - **대안**: 수동 query key factory 유지 — 현재 규모에서는 이것으로 충분하며, 키가 10개 이상으로 늘어날 때 라이브러리 도입을 재검토
+
+### [010] Zod 스키마로 URL searchParams 검증 통합
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: FilterPanel, AvailableRoomList, BookingAction 3개 컴포넌트에서 동일한 `typeof` 기반 수동 파싱/검증 로직이 반복. `isEquipment` type guard도 별도로 관리 필요
+- **결정**: `filterSchema`(Zod)를 정의하여 `schema.parse(parsed)` 한 줄로 파싱·검증·타입 추론을 통합
+- **근거**: 스키마가 필터 조건의 형태를 선언적으로 문서화하며, 3곳의 중복 제거. `isEquipment` type guard도 `z.enum`으로 대체
+- **대안**: 커스텀 훅으로 파싱 로직만 추출 — 중복은 제거되지만 검증 로직이 명령형으로 남음
+
+### [011] ErrorBoundary 추가 (onReset prop 패턴)
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: Suspense 기반 데이터 페칭 도입 후, 쿼리 에러 시 앱 전체가 크래시되는 문제. class component만 getDerivedStateFromError를 사용할 수 있어 useNavigate 등 훅 사용 불가
+- **결정**: ErrorBoundary를 class component로 구현하되, `onReset` prop으로 에러 복구 동작을 외부에서 주입. App.tsx에서 `useNavigate`를 통해 홈 이동을 주입
+- **근거**: ErrorBoundary가 라우터에 의존하지 않아 재사용 가능. 에러 복구 전략(홈 이동, 재시도 등)을 사용처에서 결정할 수 있음
+- **대안**: `window.location.href = '/'`로 직접 이동 — 간단하지만 SPA 라우팅을 우회하여 전체 페이지 리로드 발생
