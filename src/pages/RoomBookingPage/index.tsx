@@ -3,18 +3,18 @@ import { useState } from 'react';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import axios, { type AxiosError } from 'axios';
+import { NavigateMessage } from '@/app/provider';
 import {
   RoomBookingList,
   dateUtils,
   equipmentUtils,
+  Layout,
   useReservationRepository,
   useReservationAuthRepository,
   useRoomRepository,
 } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/components';
 import { pages } from '@/constants';
-import { useNavigateMessageAction } from '@/hooks';
-import { Layout } from '@/app/Layout';
 import { type ChangeFilterFunction, useBookingFilterState, useBookingFilterRead } from './_hooks';
 import { getAvailableFloors } from './_view-model';
 
@@ -22,7 +22,7 @@ const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
-  const { navigate, updateMessage } = useNavigateMessageAction();
+  const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const { filters, onChangeFilter } = useBookingFilterState();
 

@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
+import { NavigateMessage } from '@/app/provider';
 import {
   dateUtils,
+  Layout,
   ReservationStatusMyList,
   ReservationStatusTimeTable,
   useReservationRepository,
@@ -11,12 +13,10 @@ import {
 } from '@/domain/reservation';
 import { InputBox } from '@/components';
 import { pages } from '@/constants';
-import { useNavigateMessageAction } from '@/hooks';
-import { Layout } from '@/app/Layout';
 
 export function ReservationStatusPage() {
   const [date, setDate] = useState(dateUtils.formatDate(new Date()));
-  const { navigate, updateMessage } = useNavigateMessageAction();
+  const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
 
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date });
