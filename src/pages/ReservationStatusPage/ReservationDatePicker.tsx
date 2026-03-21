@@ -1,25 +1,35 @@
 import { css } from '@emotion/react';
+import { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
+import { formatDate } from 'pages/utils';
 
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+/**
+ * date input의 value와 URL 쿼리 파라미터를 동기화한다.
+ * input은 빈 문자열 중간 상태를 허용해야 하지만 URL은 유효한 날짜만 담아야 하므로,
+ * useState를 버퍼로 두고 유효한 값일 때만 URL에 반영한다.
+ */
+function useDateSearchParam() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const urlDate = searchParams.get('date')!;
+  const [inputValue, setInputValue] = useState(urlDate);
+
+  const setDate = (value: string) => {
+    setInputValue(value);
+    if (value) {
+      setSearchParams(prev => {
+        prev.set('date', value);
+        return prev;
+      }, { replace: true });
+    }
+  };
+
+  return [inputValue, setDate] as const;
 }
 
 export function ReservationDatePicker() {
-  const [searchParams, setSearchParams] = useSearchParams();
-  const date = searchParams.get('date')!;
-
-  const handleDateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchParams(prev => {
-      prev.set('date', e.target.value);
-      return prev;
-    }, { replace: true });
-  };
+  const [date, setDate] = useDateSearchParam();
 
   return (
     <div css={css`padding: 0 24px;`}>
@@ -32,7 +42,7 @@ export function ReservationDatePicker() {
           type="date"
           value={date}
           min={formatDate(new Date())}
-          onChange={handleDateChange}
+          onChange={e => setDate(e.target.value)}
           aria-label="날짜"
           css={css`
             box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;

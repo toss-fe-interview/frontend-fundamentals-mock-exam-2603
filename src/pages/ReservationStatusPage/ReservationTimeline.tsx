@@ -1,11 +1,11 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
 import type { Room, Reservation, Equipment } from '_tosslib/server/types';
+import { useDateParam } from './useDateParam';
 
 const EQUIPMENT_LABELS: Record<Equipment, string> = {
   tv: 'TV',
@@ -23,21 +23,13 @@ for (let h = TIMELINE_START; h <= TIMELINE_END; h++) {
   HOUR_LABELS.push(`${String(h).padStart(2, '0')}:00`);
 }
 
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
 function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return (h - TIMELINE_START) * 60 + m;
 }
 
 export function ReservationTimeline() {
-  const [searchParams] = useSearchParams();
-  const date = searchParams.get('date') || formatDate(new Date());
+  const date = useDateParam();
 
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
