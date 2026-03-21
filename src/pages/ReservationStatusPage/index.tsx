@@ -1,10 +1,11 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
+import { useRooms } from '../../hooks/useRooms';
+import { useReservations, useCancelReservation } from '../../hooks/useReservations';
+import { useMyReservations } from '../../hooks/useMyReservations';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from '../../constants/room';
 import { formatDate } from '../../utils/date';
 import { timeToMinutes } from '../../utils/time';
@@ -12,7 +13,6 @@ import { timeToMinutes } from '../../utils/time';
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
@@ -26,16 +26,11 @@ export function ReservationStatusPage() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
+  const { data: rooms = [] } = useRooms();
+  const { data: reservations = [] } = useReservations(date);
+  const { data: myReservationList = [] } = useMyReservations();
 
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
+  const cancelMutation = useCancelReservation();
 
   const handleCancel = async (id: string) => {
     try {
