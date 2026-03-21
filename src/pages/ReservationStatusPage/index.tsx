@@ -12,10 +12,13 @@ import { type Reservation, type Room } from 'apis';
 import { formatDate } from 'utils/date';
 import { HOUR_LABELS, TIMELINE_START, TOTAL_MINUTES } from 'constants/timeline';
 
-function timeToMinutes(time: string): number {
+const timeToMinutes = (time: string) => {
   const [h, m] = time.split(':').map(Number);
   return (h - TIMELINE_START) * 60 + m;
-}
+};
+
+const getRoomName = (rooms: Room[], roomId: string) =>
+  rooms.find(r => r.id === roomId)?.name ?? roomId;
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -49,8 +52,6 @@ export function ReservationStatusPage() {
   };
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
-
-  const getRoomName = (roomId: string) => rooms.find((r: Room) => r.id === roomId)?.name ?? roomId;
 
   return (
     <div css={css`background: ${colors.white}; padding-bottom: 40px;`}>
@@ -234,7 +235,7 @@ export function ReservationStatusPage() {
                 <ListRow
                   contents={
                     <ListRow.Text2Rows
-                      top={getRoomName(res.roomId)}
+                      top={getRoomName(rooms, res.roomId)}
                       topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
                       bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${res.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'}`}
                       bottomProps={{ typography: 't7', color: colors.grey600 }}
