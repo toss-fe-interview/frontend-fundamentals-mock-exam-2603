@@ -23,6 +23,18 @@ type BookingState = {
   onError: (msg: string) => void;
 };
 
+function useBookingStateContext(): BookingState {
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const onError = (msg: string) => {
+    setErrorMessage(msg);
+    setSelectedRoomId(null);
+  };
+
+  return { selectedRoomId, errorMessage, selectRoom: setSelectedRoomId, onError };
+}
+
 const BookingContext = createContext<BookingState>({
   selectedRoomId: null,
   errorMessage: null,
@@ -54,16 +66,10 @@ function AvailableRoomContent() {
     ],
   });
 
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const onError = (msg: string) => {
-    setErrorMessage(msg);
-    setSelectedRoomId(null);
-  };
+  const bookingState = useBookingStateContext();
 
   return (
-    <BookingContext.Provider value={{ selectedRoomId, errorMessage, selectRoom: setSelectedRoomId, onError }}>
+    <BookingContext.Provider value={bookingState}>
       <div css={css`padding: 0 24px;`}>
         <ErrorBanner />
         <RoomListHeader />
