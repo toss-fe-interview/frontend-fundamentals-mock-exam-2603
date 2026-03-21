@@ -45,6 +45,11 @@ yarn test
     - 이는 서버 스펙이 크게 바뀌지 않는한 독립성 유지
     - api ->(dto)-> model -> (view model) -> view props
 
+# 해보고 싶은거
+
+- error global handle
+
 # 느낀점
 
 - TDD 좋다. 정말로 좋다.. 이 환경에서 마음껏 리팩토링하는 것도 재밌다.
+- 오랜만에 React를 사용하며, svelte와의 다른 hooks 반가웠음

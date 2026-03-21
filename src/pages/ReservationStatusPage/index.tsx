@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import {
+  dateUtils,
   ReservationStatusMyList,
   ReservationStatusTimeTable,
-  dateUtils,
-  roomApi,
   useReservationRepository,
+  useRoomRepository,
 } from '@/domain/reservation';
 import { InputBox, Layout, MessageBox } from '@/components';
 import { useReservationAuthRepository } from '@/domain/reservation/model/reservation';
@@ -23,14 +22,7 @@ export function ReservationStatusPage() {
     locationState?.message ? { type: 'success', text: locationState.message } : null
   );
 
-  useEffect(() => {
-    if (locationState?.message) {
-      window.history.replaceState({}, '');
-    }
-  }, [locationState]);
-
-  const { data: rooms = [] } = useQuery(['rooms'], roomApi.getRooms);
-
+  const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date });
   const { myReservationList, cancelReservation } = useReservationAuthRepository();
 
@@ -42,6 +34,12 @@ export function ReservationStatusPage() {
       setMessage({ type: 'error', text: '취소에 실패했습니다.' });
     }
   };
+
+  useEffect(() => {
+    if (locationState?.message) {
+      window.history.replaceState({}, '');
+    }
+  }, [locationState]);
 
   return (
     <Layout>
