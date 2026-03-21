@@ -32,8 +32,6 @@ export function ReservationStatusPage() {
     <Layout>
       <Layout.Header>회의실 예약</Layout.Header>
 
-      <Spacing size={24} />
-
       {/* 날짜 선택 */}
       <Layout.Content>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
@@ -61,14 +59,6 @@ export function ReservationStatusPage() {
       </Layout.Content>
 
       <Layout.Divider />
-
-      {/* 메시지 배너 */}
-      {/* {message && (
-        <>
-          <MessageBox type={message.type}>{message.text}</MessageBox>
-          <Spacing size={12} />
-        </>
-      )} */}
 
       {/* 내 예약 목록 */}
       <Layout.Content>

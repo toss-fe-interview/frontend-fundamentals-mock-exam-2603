@@ -31,7 +31,7 @@ function Header({ children }: { children: React.ReactNode }) {
   return (
     <Top.Top03
       css={css`
-        padding: 24px 24px 0;
+        padding: 24px;
       `}
     >
       {children}

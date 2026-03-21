@@ -12,7 +12,7 @@ import {
   useReservationAuthRepository,
   useRoomRepository,
 } from '@/domain/reservation';
-import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox } from '@/components';
+import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/components';
 import { pages } from '@/constants';
 import { useNavigateMessageAction } from '@/hooks';
 import { Layout } from '@/app/Layout';
@@ -21,7 +21,7 @@ const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
-  const { navigate } = useNavigateMessageAction();
+  const { navigate, updateMessage } = useNavigateMessageAction();
   const [searchParams, setSearchParams] = useSearchParams();
   const [date, setDate] = useState(searchParams.get('date') || dateUtils.formatDate(new Date()));
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
@@ -34,7 +34,6 @@ export function RoomBookingPage() {
     searchParams.get('floor') ? Number(searchParams.get('floor')) : null
   );
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null); // inline message
 
   // URL 쿼리 파라미터 동기화
   useEffect(() => {
@@ -52,6 +51,10 @@ export function RoomBookingPage() {
   const { reservations } = useReservationRepository({ date });
   const { isLoading, createReservation } = useReservationAuthRepository();
 
+  const setErrorMessage = (message: string | null) => {
+    updateMessage(message ? { type: 'error', text: message } : null);
+  };
+
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
     setSelectedRoomId(null);
@@ -59,7 +62,7 @@ export function RoomBookingPage() {
   };
 
   // 입력 검증
-  let validationError: string | null = null;
+  let validationError: string | null = null; // inline message
   const hasTimeInputs = startTime !== '' && endTime !== '';
   if (hasTimeInputs) {
     if (endTime <= startTime) {
@@ -144,10 +147,6 @@ export function RoomBookingPage() {
         </TextButton>
       </div>
       <Layout.Header>예약하기</Layout.Header>
-
-      {errorMessage && <MessageBox type="error">{errorMessage}</MessageBox>}
-
-      <Spacing size={24} />
 
       {/* 예약 조건 입력 */}
       <Layout.Content>
