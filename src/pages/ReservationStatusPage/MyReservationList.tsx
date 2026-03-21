@@ -5,13 +5,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getMyReservations, cancelReservation } from 'pages/remotes';
 import { queryKeys } from 'pages/queries';
 import type { Room, Reservation } from '_tosslib/server/types';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
+import { EQUIPMENT_LABELS } from 'pages/constants';
 
 interface MyReservationItemProps {
   reservation: Reservation;

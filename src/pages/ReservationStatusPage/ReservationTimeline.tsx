@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -7,20 +7,7 @@ import { queryKeys } from 'pages/queries';
 import { getRooms, getReservations } from 'pages/remotes';
 import type { Room, Reservation } from '_tosslib/server/types';
 
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
+import { EQUIPMENT_LABELS, TIME_SLOTS } from 'pages/constants';
 
 const HOUR_LABELS = TIME_SLOTS.filter(t => t.endsWith(':00'));
 const TIMELINE_START = 9;
@@ -49,6 +36,7 @@ function ReservationBlock({ reservation, roomName, isActive, onToggle }: Reserva
         role="button"
         tabIndex={0}
         aria-label={`${roomName} ${reservation.start}-${reservation.end} 예약 상세`}
+        aria-describedby={isActive ? `tooltip-${reservation.id}` : undefined}
         onClick={onToggle}
         onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
         css={css`
@@ -59,6 +47,7 @@ function ReservationBlock({ reservation, roomName, isActive, onToggle }: Reserva
       />
       {isActive && (
         <div
+          id={`tooltip-${reservation.id}`}
           role="tooltip"
           css={css`
             position: absolute; top: 100%; left: 50%; transform: translateX(-50%); margin-top: 6px;
@@ -86,6 +75,10 @@ export function ReservationTimeline({ date }: ReservationTimelineProps) {
   const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
   const { data: reservations } = useSuspenseQuery({ queryKey: queryKeys.reservations.byDate(date).queryKey, queryFn: () => date ? getReservations(date) : [] });
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
+
+  useEffect(() => {
+    setActiveReservation(null);
+  }, [date]);
 
   return (
     <div css={css`background: ${colors.grey50}; border-radius: 14px; padding: 16px;`}>

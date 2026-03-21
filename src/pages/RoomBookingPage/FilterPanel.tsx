@@ -8,37 +8,10 @@ import { DatePicker } from 'pages/components/DatePicker';
 import { getRooms } from 'pages/remotes';
 import { queryKeys } from 'pages/queries';
 import { useFilterParams } from './useFilterParams';
-import type { Equipment } from '_tosslib/server/types';
+import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
+import { formatDate } from 'pages/utils';
 
-export const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-export const ALL_EQUIPMENT: Equipment[] = ['tv', 'whiteboard', 'video', 'speaker'];
-
-export const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
-
-export function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-interface FilterPanelProps {
-  onFilterChange?: () => void;
-}
-
-export function FilterPanel({ onFilterChange }: FilterPanelProps) {
+export function FilterPanel() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
 
@@ -61,7 +34,6 @@ export function FilterPanel({ onFilterChange }: FilterPanelProps) {
     }
 
     setSearchParams(qs.stringify(clean, { arrayFormat: 'comma', encode: false }), { replace: true });
-    onFilterChange?.();
   };
 
   let validationError: string | null = null;
