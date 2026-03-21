@@ -102,21 +102,18 @@ function useAvailableRooms() {
   const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
   const { data: reservations } = useSuspenseQuery(reservationsQueryOptions(date));
 
+  const filters = [
+    (room: Room) => room.capacity >= Number(attendees),
+    (room: Room) => equipment.every(eq => room.equipment.includes(eq)),
+    (room: Room) => preferredFloor === '' || room.floor === Number(preferredFloor),
+    (room: Room) => !reservations.some(
+      r => r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime,
+    ),
+  ];
+
   return rooms
-    .filter((room: Room) => {
-      if (room.capacity < Number(attendees)) return false;
-      if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-      if (preferredFloor !== '' && room.floor !== Number(preferredFloor)) return false;
-      const hasConflict = reservations.some(
-        r => r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime,
-      );
-      if (hasConflict) return false;
-      return true;
-    })
-    .sort((a: Room, b: Room) => {
-      if (a.floor !== b.floor) return a.floor - b.floor;
-      return a.name.localeCompare(b.name);
-    });
+    .filter(room => filters.every(f => f(room)))
+    .sort((a, b) => a.floor !== b.floor ? a.floor - b.floor : a.name.localeCompare(b.name));
 }
 
 function RoomListHeader() {
