@@ -98,3 +98,12 @@
 - **결정**: React 17→18, @tanstack/react-query v4→v5로 업그레이드. `useSuspenseQuery`를 사용하여 `data: T`를 타입 수준에서 보장하고, 전역 `<Suspense fallback={<Loader />}>`로 로딩 처리 통합
 - **근거**: `useSuspenseQuery`가 `data: T`를 반환하므로 불필요한 기본값 지정 삭제, 로딩 상태를 선언적으로 처리하여 각 컴포넌트에서 로딩 분기를 제거
 - **대안**: react-query v4 유지 + `suspense: true` 전역 설정 — 런타임에서는 동일하게 동작하지만 타입 추론이 `T | undefined`로 남아 기본값 제거 불가
+
+### [009] @lukemorales/query-key-factory 도입
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: query key가 여러 컴포넌트에 문자열로 흩어져 있어 오타 위험이 있었고, 수동 factory로 `src/pages/queries.ts`를 만들어 해결함. 확장성을 고려하면 계층적 키 관리와 prefix 매칭(`_def`)이 필요해질 수 있음
+- **결정**: `@lukemorales/query-key-factory`를 도입하여 `createQueryKeys` + `mergeQueryKeys`로 query key를 선언적으로 관리
+- **근거**: 솔직히 현재 키가 3개뿐이라 수동 factory로 충분하고, 쓸 때가 오면 그때 도입해도 충분하다고 생각한다. 다만 이번에 개인 학습 목적으로 도입했을 때 어떤 형태가 될지 궁금해서 써본 것이 크다
+- **대안**: 수동 query key factory 유지 — 현재 규모에서는 이것으로 충분하며, 키가 10개 이상으로 늘어날 때 라이브러리 도입을 재검토

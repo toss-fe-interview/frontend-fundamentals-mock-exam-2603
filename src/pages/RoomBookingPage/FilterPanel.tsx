@@ -6,6 +6,7 @@ import { Spacing, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { DatePicker } from 'pages/components/DatePicker';
 import { getRooms } from 'pages/remotes';
+import { queryKeys } from 'pages/queries';
 import type { Equipment } from '_tosslib/server/types';
 
 export const EQUIPMENT_LABELS: Record<string, string> = {
@@ -41,7 +42,7 @@ interface FilterPanelProps {
 
 export function FilterPanel({ onFilterChange }: FilterPanelProps) {
   const [searchParams, setSearchParams] = useSearchParams();
-  const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
+  const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
 
   const parsed = qs.parse(searchParams.toString(), { comma: true });
 

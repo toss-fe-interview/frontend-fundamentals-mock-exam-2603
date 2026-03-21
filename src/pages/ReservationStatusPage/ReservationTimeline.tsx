@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
+import { queryKeys } from 'pages/queries';
 import { getRooms, getReservations } from 'pages/remotes';
 import type { Room, Reservation } from '_tosslib/server/types';
 
@@ -36,8 +37,8 @@ interface ReservationTimelineProps {
 }
 
 export function ReservationTimeline({ date }: ReservationTimelineProps) {
-  const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
-  const { data: reservations } = useSuspenseQuery({ queryKey: ['reservations', date], queryFn: () => date ? getReservations(date) : [] });
+  const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
+  const { data: reservations } = useSuspenseQuery({ queryKey: queryKeys.reservations.byDate(date).queryKey, queryFn: () => date ? getReservations(date) : [] });
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
   return (

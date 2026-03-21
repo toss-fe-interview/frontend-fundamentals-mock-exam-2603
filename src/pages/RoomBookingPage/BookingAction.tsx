@@ -5,6 +5,7 @@ import qs from 'qs';
 import { Button } from '_tosslib/components';
 import { createReservation } from 'pages/remotes';
 import axios from 'axios';
+import { queryKeys } from 'pages/queries';
 import { isEquipment, formatDate } from './FilterPanel';
 
 interface BookingActionProps {
@@ -34,8 +35,8 @@ export function BookingAction({ selectedRoomId, onError }: BookingActionProps) {
   const createMutation = useMutation({
     mutationFn: (data: Parameters<typeof createReservation>[0]) => createReservation(data),
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['reservations', variables.date] });
-      queryClient.invalidateQueries({ queryKey: ['myReservations'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.reservations.byDate(variables.date).queryKey });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all.queryKey });
     },
   });
 

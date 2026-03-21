@@ -5,6 +5,7 @@ import qs from 'qs';
 import { Spacing, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
+import { queryKeys } from 'pages/queries';
 import { isEquipment, formatDate } from './FilterPanel';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
@@ -42,8 +43,8 @@ export function AvailableRoomList({ selectedRoomId, onSelectRoom }: AvailableRoo
   const hasTimeError = hasTimeInputs && (endTime <= startTime || attendees < 1);
   const isFilterComplete = hasTimeInputs && !hasTimeError;
 
-  const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
-  const { data: reservations } = useSuspenseQuery({ queryKey: ['reservations', date], queryFn: () => getReservations(date) });
+  const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
+  const { data: reservations } = useSuspenseQuery({ queryKey: queryKeys.reservations.byDate(date).queryKey, queryFn: () => getReservations(date) });
 
   if (!isFilterComplete) {
     return null;
