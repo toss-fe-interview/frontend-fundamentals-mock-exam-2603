@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { DatePicker } from 'pages/components/DatePicker';
 import { getRooms } from 'pages/remotes';
 import { queryKeys } from 'pages/queries';
-import { filterSchema } from './filterSchema';
+import { useFilterParams } from './useFilterParams';
 import type { Equipment } from '_tosslib/server/types';
 
 export const EQUIPMENT_LABELS: Record<string, string> = {
@@ -42,8 +42,7 @@ export function FilterPanel({ onFilterChange }: FilterPanelProps) {
   const [searchParams, setSearchParams] = useSearchParams();
   const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
 
-  const parsed = qs.parse(searchParams.toString(), { comma: true });
-  const { date, startTime, endTime, attendees, equipment, floor: preferredFloor } = filterSchema.parse(parsed);
+  const { date, startTime, endTime, attendees, equipment, floor: preferredFloor, hasTimeInputs, hasTimeError } = useFilterParams();
 
   const floors = [...new Set(rooms.map(r => r.floor))].sort((a, b) => a - b);
 
@@ -66,8 +65,7 @@ export function FilterPanel({ onFilterChange }: FilterPanelProps) {
   };
 
   let validationError: string | null = null;
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (hasTimeInputs) {
+  if (hasTimeInputs && hasTimeError) {
     if (endTime <= startTime) {
       validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
     } else if (attendees < 1) {

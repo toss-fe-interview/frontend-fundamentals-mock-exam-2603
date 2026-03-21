@@ -6,9 +6,11 @@ import { colors } from '_tosslib/constants/colors';
 import { FilterPanel } from './FilterPanel';
 import { AvailableRoomList } from './AvailableRoomList';
 import { BookingAction } from './BookingAction';
+import { useFilterParams } from './useFilterParams';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
+  const { isFilterComplete } = useFilterParams();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -63,15 +65,19 @@ export function RoomBookingPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      <AvailableRoomList
-        selectedRoomId={selectedRoomId}
-        onSelectRoom={handleSelectRoom}
-      />
+      {isFilterComplete && (
+        <>
+          <AvailableRoomList
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={handleSelectRoom}
+          />
 
-      <BookingAction
-        selectedRoomId={selectedRoomId}
-        onError={handleError}
-      />
+          <BookingAction
+            selectedRoomId={selectedRoomId}
+            onError={handleError}
+          />
+        </>
+      )}
 
       <Spacing size={24} />
     </div>

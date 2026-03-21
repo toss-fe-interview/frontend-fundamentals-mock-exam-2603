@@ -1,12 +1,10 @@
 import { css } from '@emotion/react';
-import { useSearchParams } from 'react-router-dom';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import qs from 'qs';
 import { Spacing, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
 import { queryKeys } from 'pages/queries';
-import { filterSchema } from './filterSchema';
+import { useFilterParams } from './useFilterParams';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -63,13 +61,7 @@ interface AvailableRoomListProps {
 }
 
 export function AvailableRoomList({ selectedRoomId, onSelectRoom }: AvailableRoomListProps) {
-  const [searchParams] = useSearchParams();
-  const parsed = qs.parse(searchParams.toString(), { comma: true });
-  const { date, startTime, endTime, attendees, equipment, floor: preferredFloor } = filterSchema.parse(parsed);
-
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  const hasTimeError = hasTimeInputs && (endTime <= startTime || attendees < 1);
-  const isFilterComplete = hasTimeInputs && !hasTimeError;
+  const { date, startTime, endTime, attendees, equipment, floor: preferredFloor, isFilterComplete } = useFilterParams();
 
   const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
   const { data: reservations } = useSuspenseQuery({ queryKey: queryKeys.reservations.byDate(date).queryKey, queryFn: () => getReservations(date) });

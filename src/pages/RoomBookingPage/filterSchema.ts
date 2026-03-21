@@ -18,7 +18,10 @@ export const filterSchema = z.object({
     z.array(equipment),
     equipment.transform(v => [v]),
   ]).default([]),
-  floor: z.coerce.number().nullable().default(null),
+  floor: z.preprocess(
+    (v) => (v === '' || v === undefined ? null : Number(v)),
+    z.number().nullable().default(null),
+  ),
 });
 
 export type FilterParams = z.infer<typeof filterSchema>;

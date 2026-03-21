@@ -1,12 +1,11 @@
 import { css } from '@emotion/react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import qs from 'qs';
 import { Button } from '_tosslib/components';
 import { createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { queryKeys } from 'pages/queries';
-import { filterSchema } from './filterSchema';
+import { useFilterParams } from './useFilterParams';
 
 interface BookingActionProps {
   selectedRoomId: string | null;
@@ -16,10 +15,7 @@ interface BookingActionProps {
 export function BookingAction({ selectedRoomId, onError }: BookingActionProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [searchParams] = useSearchParams();
-
-  const parsed = qs.parse(searchParams.toString(), { comma: true });
-  const { date, startTime, endTime, attendees, equipment } = filterSchema.parse(parsed);
+  const { date, startTime, endTime, attendees, equipment, isFilterComplete } = useFilterParams();
 
   const createMutation = useMutation({
     mutationFn: (data: Parameters<typeof createReservation>[0]) => createReservation(data),
@@ -28,10 +24,6 @@ export function BookingAction({ selectedRoomId, onError }: BookingActionProps) {
       queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all.queryKey });
     },
   });
-
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  const hasTimeError = hasTimeInputs && (endTime <= startTime || attendees < 1);
-  const isFilterComplete = hasTimeInputs && !hasTimeError;
 
   if (!isFilterComplete) {
     return null;
