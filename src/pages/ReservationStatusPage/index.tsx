@@ -50,7 +50,11 @@ function ReservationStatusPageContent() {
       <Border size={8} />
       <Spacing size={24} />
 
-      <MyReservationList />
+      <ErrorBoundary fallback={<MyReservationList.Error />}>
+        <Suspense fallback={<MyReservationList.Loader />}>
+          <MyReservationList />
+        </Suspense>
+      </ErrorBoundary>
 
       <Spacing size={24} />
       <Border size={8} />
