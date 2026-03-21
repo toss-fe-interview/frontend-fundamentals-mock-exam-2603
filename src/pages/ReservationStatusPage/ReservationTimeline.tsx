@@ -9,13 +9,6 @@ import { useDateParam } from './useDateParam';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
 
-const EQUIPMENT_LABELS: Record<Equipment, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
 const TIMELINE_START = 9;
 const TIMELINE_END = 20;
 const TOTAL_MINUTES = (TIMELINE_END - TIMELINE_START) * 60;
@@ -39,30 +32,7 @@ export function ReservationTimeline() {
       <Spacing size={16} />
 
       <div css={css`background: ${colors.grey50}; border-radius: 14px; padding: 16px;`}>
-        {/* 시간 헤더 */}
-        <div css={css`display: flex; align-items: flex-end; margin-bottom: 8px;`}>
-          <div css={css`width: 80px; flex-shrink: 0; padding-right: 8px;`} />
-          <div css={css`flex: 1; position: relative; height: 18px;`}>
-            {HOUR_LABELS.map(t => {
-              const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
-              return (
-                <Text
-                  key={t}
-                  typography="t7"
-                  fontWeight="regular"
-                  color={colors.grey400}
-                  css={css`
-                    position: absolute; left: ${left}%; transform: translateX(-50%);
-                    font-size: 10px; letter-spacing: -0.3px;
-                  `}
-                >
-                  {t.slice(0, 2)}
-                </Text>
-              );
-            })}
-          </div>
-        </div>
-
+        <TimelineHeader />
         <RoomTimelineList />
       </div>
     </div>
@@ -72,10 +42,37 @@ export function ReservationTimeline() {
 ReservationTimeline.Loader = Loader;
 ReservationTimeline.Error = ErrorFallback;
 
+function TimelineHeader() {
+  return (
+    <div css={css`display: flex; align-items: flex-end; margin-bottom: 8px;`}>
+      <div css={css`width: 80px; flex-shrink: 0; padding-right: 8px;`} />
+      <div css={css`flex: 1; position: relative; height: 18px;`}>
+        {HOUR_LABELS.map(t => {
+          const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
+          return (
+            <Text
+              key={t}
+              typography="t7"
+              fontWeight="regular"
+              color={colors.grey400}
+              css={css`
+                position: absolute; left: ${left}%; transform: translateX(-50%);
+                font-size: 10px; letter-spacing: -0.3px;
+              `}
+            >
+              {t.slice(0, 2)}
+            </Text>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function RoomTimelineList() {
   const date = useDateParam();
 
-  const [roomsQuery, reservationsQuery] = useSuspenseQueries({
+  const [roomsQuery] = useSuspenseQueries({
     queries: [
       roomsQueryOptions(),
       reservationsQueryOptions(date),
@@ -83,7 +80,6 @@ function RoomTimelineList() {
   });
 
   const rooms = roomsQuery.data;
-  const reservations = reservationsQuery.data;
 
   return (
     <>
@@ -115,6 +111,13 @@ function RoomTimelineRow({ room, index }: { room: Room; index: number }) {
     </div>
   );
 }
+
+const EQUIPMENT_LABELS: Record<Equipment, string> = {
+  tv: 'TV',
+  whiteboard: '화이트보드',
+  video: '화상장비',
+  speaker: '스피커',
+};
 
 function ReservationBlock({ reservation, roomName }: { reservation: Reservation; roomName: string }) {
   const [isActive, setIsActive] = useState(false);

@@ -1,16 +1,19 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useSuspenseQuery, useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, cancelReservation } from 'pages/remotes';
 import { roomsQueryOptions, myReservationsQueryOptions } from './api/queries';
-import type { Room, Reservation, Equipment } from '_tosslib/server/types';
+import type { Reservation, Equipment } from '_tosslib/server/types';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
 
 type Message = { type: 'success' | 'error'; text: string };
+
+const MessageContext = createContext<(msg: Message) => void>(() => {});
+const useMessage = () => useContext(MessageContext);
 
 function useReservationMessage() {
   const location = useLocation();
@@ -33,10 +36,10 @@ export function MyReservationList() {
   const [message, setMessage] = useReservationMessage();
 
   return (
-    <>
+    <MessageContext.Provider value={setMessage}>
       <ReservationMessageBanner message={message} />
-      <MyReservationContent onMessage={setMessage} />
-    </>
+      <MyReservationContent />
+    </MessageContext.Provider>
   );
 }
 
@@ -68,19 +71,27 @@ function ReservationMessageBanner({ message }: { message: Message | null }) {
   );
 }
 
-function MyReservationContent({ onMessage }: { onMessage: (msg: Message) => void }) {
-  const [roomsQuery, myReservationsQuery] = useSuspenseQueries({
+function MyReservationContent() {
+  useSuspenseQueries({
     queries: [
       roomsQueryOptions(),
       myReservationsQueryOptions(),
     ],
   });
 
-  const rooms = roomsQuery.data;
-  const myReservationList = myReservationsQuery.data;
-
   return (
     <div css={css`padding: 0 24px;`}>
+      <MyReservationHeader />
+      <MyReservationItems />
+    </div>
+  );
+}
+
+function MyReservationHeader() {
+  const { data: myReservationList } = useSuspenseQuery(myReservationsQueryOptions());
+
+  return (
+    <>
       <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           내 예약
@@ -92,19 +103,13 @@ function MyReservationContent({ onMessage }: { onMessage: (msg: Message) => void
         )}
       </div>
       <Spacing size={16} />
-
-      <MyReservationListBody
-        reservations={myReservationList}
-        onMessage={onMessage}
-      />
-    </div>
+    </>
   );
 }
 
-function MyReservationListBody({ reservations, onMessage }: {
-  reservations: Reservation[];
-  onMessage: (msg: Message) => void;
-}) {
+function MyReservationItems() {
+  const { data: reservations } = useSuspenseQuery(myReservationsQueryOptions());
+
   if (reservations.length === 0) {
     return (
       <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
@@ -118,11 +123,7 @@ function MyReservationListBody({ reservations, onMessage }: {
   return (
     <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
       {reservations.map(res => (
-        <MyReservationItem
-          key={res.id}
-          reservation={res}
-          onMessage={onMessage}
-        />
+        <MyReservationItem key={res.id} reservation={res} />
       ))}
     </div>
   );
@@ -135,10 +136,7 @@ const EQUIPMENT_LABELS: Record<Equipment, string> = {
   speaker: '스피커',
 };
 
-function MyReservationItem({ reservation, onMessage }: {
-  reservation: Reservation;
-  onMessage: (msg: Message) => void;
-}) {
+function MyReservationItem({ reservation }: { reservation: Reservation }) {
   const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
   const roomName = rooms.find(r => r.id === reservation.roomId)?.name ?? reservation.roomId;
 
@@ -153,39 +151,27 @@ function MyReservationItem({ reservation, onMessage }: {
             bottomProps={{ typography: 't7', color: colors.grey600 }}
           />
         }
-        right={
-          <CancelReservationButton
-            reservationId={reservation.id}
-            onMessage={onMessage}
-          />
-        }
+        right={<CancelReservationButton reservationId={reservation.id} />}
       />
     </div>
   );
 }
 
-function CancelReservationButton({ reservationId, onMessage }: {
-  reservationId: string;
-  onMessage: (msg: Message) => void;
-}) {
+function CancelReservationButton({ reservationId }: { reservationId: string }) {
   const queryClient = useQueryClient();
+  const onMessage = useMessage();
 
   const cancelMutation = useMutation({
     mutationFn: (id: string) => cancelReservation(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all });
       queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all });
+      onMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+    },
+    onError: () => {
+      onMessage({ type: 'error', text: '취소에 실패했습니다.' });
     },
   });
-
-  const handleCancel = async () => {
-    try {
-      await cancelMutation.mutateAsync(reservationId);
-      onMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      onMessage({ type: 'error', text: '취소에 실패했습니다.' });
-    }
-  };
 
   return (
     <Button
@@ -195,7 +181,7 @@ function CancelReservationButton({ reservationId, onMessage }: {
       onClick={(e) => {
         e.stopPropagation();
         if (window.confirm('정말 취소하시겠습니까?')) {
-          handleCancel();
+          cancelMutation.mutate(reservationId);
         }
       }}
     >
