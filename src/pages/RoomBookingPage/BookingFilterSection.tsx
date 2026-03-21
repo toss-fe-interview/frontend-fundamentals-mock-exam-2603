@@ -147,6 +147,12 @@ function FloorFilter() {
   );
 }
 
+function toggleEquipment(equipment: Equipment[], target: Equipment): Equipment[] {
+  return equipment.includes(target)
+    ? equipment.filter(e => e !== target)
+    : [...equipment, target];
+}
+
 function EquipmentFilter() {
   const { filterOption, updateFilter } = useBookingFilter();
   const { equipment } = filterOption;
@@ -156,20 +162,14 @@ function EquipmentFilter() {
       <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>필요 장비</Text>
       <Spacing size={8} />
       <div css={css`display: flex; gap: 8px; flex-wrap: wrap;`}>
-        {ALL_EQUIPMENT.map(eq => {
-          const selected = equipment.includes(eq);
-          return (
-            <EquipmentChip
-              key={eq}
-              equipment={eq}
-              selected={selected}
-              onClick={() => {
-                const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                updateFilter({ equipment: next });
-              }}
-            />
-          );
-        })}
+        {ALL_EQUIPMENT.map(eq => (
+          <EquipmentChip
+            key={eq}
+            equipment={eq}
+            selected={equipment.includes(eq)}
+            onClick={() => updateFilter({ equipment: toggleEquipment(equipment, eq) })}
+          />
+        ))}
       </div>
     </div>
   );
