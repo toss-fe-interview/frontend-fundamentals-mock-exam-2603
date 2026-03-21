@@ -135,10 +135,8 @@
 
 - **맥락**: AvailableRoomList가 `useSuspenseQuery`로 rooms, reservations를 조회한 뒤 `if (!isFilterComplete) return null`로 early return. 필터가 미완성 상태에서도 API 요청이 발생하는 문제
 - **결정**: 부모(`RoomBookingPage`)에서 `isFilterComplete` 조건으로 AvailableRoomList와 BookingAction의 마운트 자체를 제어
-- **근거**: 마운트되지 않으면 내부 훅이 실행되지 않으므로 불필요한 쿼리가 원천 차단됨. `useSuspenseQuery`는 `skipToken`을 허용하지 않고, `useQuery` + `enabled`로 전환하면 Suspense 기반 구조와 일관성이 깨짐
-- **대안**:
-  - `useSuspenseQuery` 대신 `useQuery` + `enabled: isFilterComplete` 사용 — 쿼리 skip은 가능하지만 `data: T | undefined`로 타입이 변경되어 [008]의 이점이 사라짐
-  - `skipToken` 사용 — react-query v5의 `useSuspenseQuery`에서는 지원하지 않음 (런타임 에러 발생 확인)
+- **근거**: 마운트되지 않으면 내부 훅이 실행되지 않으므로 불필요한 쿼리가 원천 차단됨. `useQuery` + `enabled`로 전환하면 Suspense 기반 구조와 일관성이 깨짐
+- **대안**: `useSuspenseQuery` 대신 `useQuery` + `enabled: isFilterComplete` 사용 — 쿼리 skip은 가능하지만 `data: T | undefined`로 타입이 변경되어 [008]의 이점이 사라짐
 
 ### [016] 예약 취소 버튼 중복 클릭 방지
 
