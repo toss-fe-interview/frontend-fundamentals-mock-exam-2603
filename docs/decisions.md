@@ -80,3 +80,12 @@
   - MyReservationList: myReservations 쿼리, cancelMutation, rooms 쿼리(이름 조회)
   - ReservationStatusPage: 페이지 셸, date 상태, 메시지 상태, 컴포넌트 조합
 - **근거**: [005]와 동일 기준 적용 — 결합도 감소로 수정 영향 범위 한정
+
+### [007] DatePicker 공용 컴포넌트 추출
+
+- **날짜**: 2026-03-21
+- **상태**: 확정
+- **맥락**: ReservationStatusPage와 FilterPanel에서 동일한 날짜 입력 UI(스타일, 구조)가 중복. [001]의 응집도 기준에 따르면 각 페이지에 두는 것이 맞지만, 인라인 `<input type="date">`만으로는 이 요소의 역할이 즉시 드러나지 않음
+- **결정**: `src/pages/components/DatePicker.tsx`로 추출하여 양쪽에서 공유
+- **근거**: 놀람 최소화 원칙(Principle of Least Astonishment) — 구현체를 보지 않고도 `<DatePicker />`라는 이름만으로 역할을 파악할 수 있어 가독성 향상
+- **대안**: [001] 기준대로 각 페이지에 유지 — 응집도는 유지되나, 인라인 input이 날짜 선택기임을 파악하려면 속성까지 읽어야 함
