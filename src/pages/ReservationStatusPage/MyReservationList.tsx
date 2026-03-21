@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getMyReservations, cancelReservation } from 'pages/remotes';
+import { queryKeys, getRooms, getMyReservations, cancelReservation } from 'pages/remotes';
 import type { Room, Reservation, Equipment } from '_tosslib/server/types';
 
 const EQUIPMENT_LABELS: Record<Equipment, string> = {
@@ -29,13 +29,13 @@ export function MyReservationList() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
+  const { data: rooms = [] } = useQuery(queryKeys.rooms.all, getRooms);
+  const { data: myReservationList = [] } = useQuery(queryKeys.myReservations.all, getMyReservations);
 
   const cancelMutation = useMutation((id: string) => cancelReservation(id), {
     onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
+      queryClient.invalidateQueries(queryKeys.reservations.all);
+      queryClient.invalidateQueries(queryKeys.myReservations.all);
     },
   });
 

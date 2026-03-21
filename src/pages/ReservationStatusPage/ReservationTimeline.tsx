@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations } from 'pages/remotes';
+import { queryKeys, getRooms, getReservations } from 'pages/remotes';
 import type { Room, Reservation, Equipment } from '_tosslib/server/types';
 import { useDateParam } from './useDateParam';
 
@@ -31,8 +31,8 @@ function timeToMinutes(time: string): number {
 export function ReservationTimeline() {
   const date = useDateParam();
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
+  const { data: rooms = [] } = useQuery(queryKeys.rooms.all, getRooms);
+  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date));
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
