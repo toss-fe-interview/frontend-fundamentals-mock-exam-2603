@@ -23,12 +23,9 @@ export function ReservationStatusPage() {
   const { myReservationList, cancelReservation } = useReservationAuthRepository();
 
   const handleCancel = async (id: string) => {
-    try {
-      await cancelReservation(id); // TODO: then, catch 처리 필요
-      updateMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      updateMessage({ type: 'error', text: '취소에 실패했습니다.' });
-    }
+    await cancelReservation(id)
+      .then(() => updateMessage({ type: 'success', text: '예약이 취소되었습니다.' }))
+      .catch(() => updateMessage({ type: 'error', text: '취소에 실패했습니다.' }));
   };
 
   return (

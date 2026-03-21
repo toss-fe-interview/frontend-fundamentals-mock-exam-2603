@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import axios from 'axios';
+import axios, { type AxiosError } from 'axios';
 import {
   RoomBookingList,
   dateUtils,
@@ -102,33 +102,34 @@ export function RoomBookingPage() {
       return;
     }
 
-    try {
-      const result = await createReservation({
-        roomId: selectedRoomId,
-        date,
-        start: startTime,
-        end: endTime,
-        attendees,
-        equipment,
+    await createReservation({
+      roomId: selectedRoomId,
+      date,
+      start: startTime,
+      end: endTime,
+      attendees,
+      equipment,
+    })
+      .then(result => {
+        if ('ok' in result && result.ok) {
+          navigate(pages.reservation.status, { type: 'success', text: '예약이 완료되었습니다!' });
+        } else {
+          throw new Error(result.message ?? '예약에 실패했습니다.');
+        }
+      })
+      .catch((err: AxiosError | Error) => {
+        let serverMessage: string;
+        if (axios.isAxiosError(err)) {
+          const data = err.response?.data as { message?: string } | undefined;
+          serverMessage = data?.message ?? '예약에 실패했습니다.';
+        } else {
+          const unknownError = err as Error;
+          serverMessage = unknownError.message;
+        }
+
+        setErrorMessage(serverMessage);
+        setSelectedRoomId(null);
       });
-
-      if ('ok' in result && result.ok) {
-        navigate(pages.reservation.status, { type: 'success', text: '예약이 완료되었습니다!' });
-        return;
-      }
-
-      const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
-      setSelectedRoomId(null);
-    } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
-      if (axios.isAxiosError(err)) {
-        const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
-      }
-      setErrorMessage(serverMessage);
-      setSelectedRoomId(null);
-    }
   };
 
   return (
