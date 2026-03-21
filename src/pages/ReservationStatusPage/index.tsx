@@ -9,9 +9,10 @@ import {
   useReservationAuthRepository,
   useRoomRepository,
 } from '@/domain/reservation';
-import { InputBox, Layout } from '@/components';
+import { InputBox } from '@/components';
 import { pages } from '@/constants';
 import { useNavigateMessageAction } from '@/hooks';
+import { Layout } from '@/app/Layout';
 
 export function ReservationStatusPage() {
   const [date, setDate] = useState(dateUtils.formatDate(new Date()));

@@ -12,9 +12,10 @@ import {
   useReservationAuthRepository,
   useRoomRepository,
 } from '@/domain/reservation';
-import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
+import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox } from '@/components';
 import { pages } from '@/constants';
 import { useNavigateMessageAction } from '@/hooks';
+import { Layout } from '@/app/Layout';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
@@ -33,7 +34,7 @@ export function RoomBookingPage() {
     searchParams.get('floor') ? Number(searchParams.get('floor')) : null
   );
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null); // inline message
 
   // URL 쿼리 파라미터 동기화
   useEffect(() => {
