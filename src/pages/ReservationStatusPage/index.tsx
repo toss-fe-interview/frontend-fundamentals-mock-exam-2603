@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import {
@@ -9,14 +9,13 @@ import {
   useReservationAuthRepository,
   useRoomRepository,
 } from '@/domain/reservation';
-import { InputBox, Layout, MessageBox } from '@/components';
+import { InputBox, Layout } from '@/components';
 import { pages } from '@/constants';
-import { useNavigateMessage } from '@/hooks';
+import { useNavigateMessageAction } from '@/hooks';
 
 export function ReservationStatusPage() {
   const [date, setDate] = useState(dateUtils.formatDate(new Date()));
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null); // TODO: global toast message로 수정하면 불필요해짐
-  const { message: navigateMessage, navigate, resetNavigateMessage } = useNavigateMessage();
+  const { navigate, updateMessage } = useNavigateMessageAction();
 
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date });
@@ -24,19 +23,12 @@ export function ReservationStatusPage() {
 
   const handleCancel = async (id: string) => {
     try {
-      await cancelReservation(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+      await cancelReservation(id); // TODO: then, catch 처리 필요
+      updateMessage({ type: 'success', text: '예약이 취소되었습니다.' });
     } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+      updateMessage({ type: 'error', text: '취소에 실패했습니다.' });
     }
   };
-
-  useEffect(() => {
-    if (navigateMessage) {
-      setMessage(navigateMessage);
-      resetNavigateMessage();
-    }
-  }, [navigateMessage, resetNavigateMessage]);
 
   return (
     <Layout>
@@ -73,12 +65,12 @@ export function ReservationStatusPage() {
       <Layout.Divider />
 
       {/* 메시지 배너 */}
-      {message && (
+      {/* {message && (
         <>
           <MessageBox type={message.type}>{message.text}</MessageBox>
           <Spacing size={12} />
         </>
-      )}
+      )} */}
 
       {/* 내 예약 목록 */}
       <Layout.Content>

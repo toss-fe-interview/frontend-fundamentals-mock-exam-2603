@@ -3,11 +3,12 @@ import { ReservationStatusPage } from './ReservationStatusPage';
 import { RoomBookingPage } from './RoomBookingPage';
 import { Route, Routes as ReactRouterRoutes, Navigate } from 'react-router-dom';
 import { NavigateMessageProvider } from '@/hooks';
+import { ToastMessage } from '@/app/ToastMessage';
 
 export const Routes = () => {
   return (
     <NavigateMessageProvider>
-      {/* TODO: global toast message로 수정 가능 */}
+      <ToastMessage />
       <ReactRouterRoutes>
         <Route path={pages.reservation.status} element={<ReservationStatusPage />} />
         <Route path={pages.reservation.booking} element={<RoomBookingPage />} />

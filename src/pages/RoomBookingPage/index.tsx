@@ -14,13 +14,13 @@ import {
 } from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
 import { pages } from '@/constants';
-import { useNavigateMessage } from '@/hooks';
+import { useNavigateMessageAction } from '@/hooks';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
 const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
-  const { navigate } = useNavigateMessage();
+  const { navigate } = useNavigateMessageAction();
   const [searchParams, setSearchParams] = useSearchParams();
   const [date, setDate] = useState(searchParams.get('date') || dateUtils.formatDate(new Date()));
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
