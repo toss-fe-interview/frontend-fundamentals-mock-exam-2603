@@ -34,7 +34,7 @@ const getAvailableRooms = (filters: BookingFilter, rooms: Room[], reservations: 
   return rooms
     .filter(room => {
       if (room.capacity < filters.attendees) return false;
-      if (!filters.equipment.every(eq => room.equipment.includes(eq))) return false;
+      if (!filters.equipment.every(eq => room.equipmentList.some(e => e.key === eq))) return false;
       if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
       const hasConflict = reservations.some(
         r => r.roomId === room.id && r.date === filters.date && r.start < filters.endTime && r.end > filters.startTime

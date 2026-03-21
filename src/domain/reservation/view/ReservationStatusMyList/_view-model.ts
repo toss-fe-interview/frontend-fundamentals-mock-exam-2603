@@ -1,5 +1,4 @@
 import { Reservation, Room } from '../../model';
-import { equipmentUtils } from '../../lib';
 
 export type ReservationStatusMyItemProps = {
   id: string;
@@ -36,7 +35,7 @@ export function useReservationStatusMyListViewModel(
       title: getRoomName(reservation.roomId),
       subtitle: `${reservation.date} ${reservation.start}~${reservation.end} · ${
         reservation.attendees
-      }명 · ${reservation.equipment.map(e => equipmentUtils.EQUIPMENT_LABELS[e]).join(', ')}`,
+      }명 · ${reservation.equipment.join(', ')}`,
       handleCancel: () => handleCancel(reservation),
     })),
   };

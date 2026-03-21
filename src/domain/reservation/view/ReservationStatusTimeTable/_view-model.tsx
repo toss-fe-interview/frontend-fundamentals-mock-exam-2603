@@ -1,5 +1,5 @@
 import { Reservation, Room } from '../../model';
-import { dateUtils, equipmentUtils } from '../../lib';
+import { dateUtils } from '../../lib';
 import { useState } from 'react';
 
 const TIMELINE_START = 9;
@@ -66,7 +66,7 @@ export function useReservationStatusTimeTableViewModel(
                 {reservation.start} ~ {reservation.end}
               </div>
               <div>{reservation.attendees}명</div>
-              <div>{reservation.equipment.map(e => equipmentUtils.EQUIPMENT_LABELS[e]).join(', ')}</div>
+              <div>{reservation.equipment.map(e => e.label).join(', ')}</div>
             </>
           ),
         };

@@ -44,6 +44,10 @@ yarn test
   - model(domain) 부터 정의: `src/pages/remotes` api 명세를 참조해 model 정의
     - 이는 서버 스펙이 크게 바뀌지 않는한 독립성 유지
     - api ->(필요시 dto)-> model -> (view model) -> view props
+- equipment의 경우 api가 아닌 상수 object로 정의되어있어 처음엔 constant/util로 분리
+  - view-model에도 넣지 않았던 이유는, 각 사용처에서 어떻게 컨버팅해서 사용할지 모르기 때문
+  - 하지만 반복적인 map convert 과정을 보고, 미리 dto 되는 것이 맞겠다고 판단
+  - 그리고 추후 API로 받을 것을 대비한 (repository로 이동)
 
 # 해보고 싶은거
 

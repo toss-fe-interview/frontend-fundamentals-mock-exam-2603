@@ -1,5 +1,4 @@
 import { Room } from '../../model';
-import { equipmentUtils } from '../../lib';
 
 export type RoomBookingItemProps = {
   id: string;
@@ -29,9 +28,7 @@ export function useRoomBookingListViewModel(params: RoomBookingListViewModelPara
     rooms: rooms.map(room => ({
       id: room.id,
       title: room.name,
-      subtitle: `${room.floor}층 · ${room.capacity}명 · ${room.equipment
-        .map(e => equipmentUtils.EQUIPMENT_LABELS[e])
-        .join(', ')}`,
+      subtitle: `${room.floor}층 · ${room.capacity}명 · ${room.equipmentList.map(e => e.label).join(', ')}`,
       isSelected: selectedRoomId === room.id,
       handleSelect: () => onSelect(room.id),
     })),

@@ -5,13 +5,13 @@ import { colors } from '_tosslib/constants/colors';
 import { NavigateMessage } from '@/app/provider';
 import {
   dateUtils,
-  equipmentUtils,
   bookingFilterLogics,
   Layout,
   RoomBookingList,
   useReservationRepository,
   useReservationAuthRepository,
   useRoomRepository,
+  useEquipmentRepository,
   type Room,
   BookingFilter,
 } from '@/domain/reservation';
@@ -35,6 +35,7 @@ export function RoomBookingPage() {
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date: filters.date });
   const { isLoading, createReservation } = useReservationAuthRepository();
+  const { equipments } = useEquipmentRepository();
 
   // business-logic
   const floors = bookingFilterLogics.getAvailableFloors(rooms);
@@ -48,7 +49,7 @@ export function RoomBookingPage() {
   const formOptions = {
     startTime: TIME_SLOTS.map(t => ({ label: t, key: t })),
     endTime: TIME_SLOTS.slice(1).map(t => ({ label: t, key: t })),
-    equipment: equipmentUtils.getEquipmentPairs(),
+    equipment: equipments,
     preferredFloor: floors.map(f => ({ label: f.toString(), key: f })),
   };
 

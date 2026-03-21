@@ -1,10 +1,18 @@
 import { CustomError, http } from '@/remotes/http';
 import { AxiosError } from 'axios';
 
+export type ReservationResponse = {
+  id: string;
+  roomId: string;
+  date: string;
+  start: string;
+  end: string;
+  attendees: number;
+  equipment: string[];
+};
+
 function getReservations(date: string) {
-  return http.get<
-    { id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]
-  >(`/api/reservations?date=${date}`);
+  return http.get<ReservationResponse[]>(`/api/reservations?date=${date}`);
 }
 
 function createReservation(data: {
@@ -36,9 +44,7 @@ function createReservation(data: {
 }
 
 function getMyReservations() {
-  return http.get<
-    { id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]
-  >('/api/my-reservations');
+  return http.get<ReservationResponse[]>('/api/my-reservations');
 }
 
 function cancelReservation(id: string) {

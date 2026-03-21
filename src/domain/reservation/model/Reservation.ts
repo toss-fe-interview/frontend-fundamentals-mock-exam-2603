@@ -1,8 +1,8 @@
-import { Room } from './room';
-import { Equipment } from './equipment';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { reservationApi } from '../api';
 import { queryClient } from '@/remotes/query-client';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Room } from './room';
+import { type Equipment, dtoServerEquipmentToModel } from './equipment';
+import { type ReservationResponse, reservationApi } from '../api';
 
 export type Reservation = {
   id: string;
@@ -15,8 +15,10 @@ export type Reservation = {
 };
 
 export const useReservationRepository = ({ date }: { date: string }) => {
-  const { data: reservations = [] } = useQuery(['reservations', date], () => reservationApi.getReservations(date), {
+  const { data: reservations = [] } = useQuery(['reservations', date], {
     enabled: !!date,
+    queryFn: () => reservationApi.getReservations(date),
+    select: data => data.map(dtoServerReservationToModel),
   });
 
   return { reservations };
@@ -24,7 +26,10 @@ export const useReservationRepository = ({ date }: { date: string }) => {
 
 // TODO: my keyword 모두 제거 후 'auth' 로 변경
 export const useReservationAuthRepository = () => {
-  const { data: myReservationList = [] } = useQuery(['myReservations'], reservationApi.getMyReservations);
+  const { data: myReservationList = [] } = useQuery(['myReservations'], {
+    queryFn: reservationApi.getMyReservations,
+    select: data => data.map(dtoServerReservationToModel),
+  });
 
   const { mutateAsync: cancelReservation } = useMutation(
     (reservation: Reservation) => reservationApi.cancelReservation(reservation.id),
@@ -53,4 +58,16 @@ export const useReservationAuthRepository = () => {
   );
 
   return { isLoading, myReservationList, createReservation, cancelReservation };
+};
+
+const dtoServerReservationToModel = (data: ReservationResponse): Reservation => {
+  return {
+    id: data.id,
+    roomId: data.roomId,
+    date: data.date,
+    start: data.start,
+    end: data.end,
+    attendees: data.attendees,
+    equipment: data.equipment.map(eq => dtoServerEquipmentToModel(eq)),
+  };
 };
