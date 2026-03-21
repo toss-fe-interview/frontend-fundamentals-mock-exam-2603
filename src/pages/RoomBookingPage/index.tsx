@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import axios from 'axios';
 import { roomsQuery, reservationsQuery } from 'hooks/quries';
 import { useCreateReservation } from 'hooks/mutations/useCreateReservation';
-import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'constants/equipment';
+import { EQUIPMENT_LABELS } from 'constants/equipment';
 import { formatDate } from 'utils/date';
 import { TIME_SLOTS } from 'constants/timeline';
 import { MESSAGES } from 'constants/messages';
@@ -17,19 +17,14 @@ import { useBookingFilters } from 'hooks/useBookingFilters';
 import { MIN_ATTENDEES } from 'constants/booking';
 
 
-const meetsCapacity = (room: Room, attendees: number) => room.capacity >= attendees;
-
 const hasRequiredEquipment = (room: Room, equipment: string[]) =>
   equipment.every(eq => room.equipment.includes(eq));
 
-const matchesFloor = (room: Room, preferredFloor: number | null) =>
+const meetsFloorPreference = (room: Room, preferredFloor: number | null) =>
   preferredFloor === null || room.floor === preferredFloor;
 
-const overlapsTimeSlot = (r: Reservation, roomId: string, startTime: string, endTime: string) =>
-  r.roomId === roomId && r.start < endTime && r.end > startTime;
-
-const hasConflict = (room: Room, reservations: Reservation[], startTime: string, endTime: string) =>
-  reservations.some(r => overlapsTimeSlot(r, room.id, startTime, endTime));
+const isTimeAvailable = (room: Room, reservations: Reservation[], startTime: string, endTime: string) =>
+  !reservations.some(r => r.roomId === room.id && r.start < endTime && r.end > startTime);
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -67,10 +62,10 @@ export function RoomBookingPage() {
 
   const availableRooms = useMemo(() =>
     rooms
-      .filter(room => meetsCapacity(room, attendees))
+      .filter(room => room.capacity >= attendees)
       .filter(room => hasRequiredEquipment(room, equipment))
-      .filter(room => matchesFloor(room, preferredFloor))
-      .filter(room => !hasConflict(room, reservations, startTime, endTime))
+      .filter(room => meetsFloorPreference(room, preferredFloor))
+      .filter(room => isTimeAvailable(room, reservations, startTime, endTime))
       .sort((a, b) => a.floor !== b.floor ? a.floor - b.floor : a.name.localeCompare(b.name)),
     [rooms, reservations, attendees, equipment, preferredFloor, startTime, endTime]
   );
@@ -245,7 +240,7 @@ export function RoomBookingPage() {
           <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>필요 장비</Text>
           <Spacing size={8} />
           <div css={css`display: flex; gap: 8px; flex-wrap: wrap;`}>
-            {ALL_EQUIPMENT.map(eq => {
+            {Object.keys(EQUIPMENT_LABELS).map(eq => {
               const selected = equipment.includes(eq);
               return (
                 <button
