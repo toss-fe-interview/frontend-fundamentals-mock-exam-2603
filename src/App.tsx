@@ -1,8 +1,9 @@
 import normalize from 'emotion-normalize';
 import { css, Global } from '@emotion/react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GlobalPortal } from './GlobalPortal';
+import { Loader } from 'pages/components/Loader';
 
 import '_tosslib/sass/app.scss';
 import { PageLayout } from 'pages/PageLayout';
@@ -16,6 +17,7 @@ export default function App() {
           queries: {
             refetchOnWindowFocus: false,
             retry: false,
+            suspense: true,
           },
         },
       })
@@ -34,9 +36,11 @@ export default function App() {
             }
           `}
         />
-        <PageLayout>
-          <Routes />
-        </PageLayout>
+        <Suspense fallback={<Loader />}>
+          <PageLayout>
+            <Routes />
+          </PageLayout>
+        </Suspense>
       </GlobalPortal.Provider>
     </QueryClientProvider>
   );

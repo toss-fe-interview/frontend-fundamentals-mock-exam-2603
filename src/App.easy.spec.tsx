@@ -101,7 +101,7 @@ describe('예약 현황 페이지', () => {
     renderApp();
     await waitForPageLoad();
 
-    await userEvent.click(screen.getByRole('button', { name: '예약하기' }));
+    await userEvent.click(await screen.findByRole('button', { name: '예약하기' }));
 
     await screen.findByText('예약 조건');
   });
