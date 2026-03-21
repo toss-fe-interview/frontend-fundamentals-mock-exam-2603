@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
-import { formatDate } from 'lib/date';
+import { formatDate } from 'utils/date';
 
 interface DatePickerProps {
   value: string;

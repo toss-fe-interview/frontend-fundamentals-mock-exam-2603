@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { cancelReservation } from 'pages/remotes';
-import { formatDate } from 'lib/date';
+import { formatDate } from 'utils/date';
 import { DatePicker } from './DatePicker';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
