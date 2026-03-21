@@ -4,7 +4,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { queryKeys, getRooms, getReservations, createReservation } from 'pages/remotes';
+import { queryKeys, createReservation } from 'pages/remotes';
+import { roomsQueryOptions, reservationsQueryOptions } from './api/queries';
 import type { Room, Reservation, Equipment } from '_tosslib/server/types';
 import { formatDate } from 'pages/utils';
 import { useDateParam } from 'pages/hooks/useDateParam';
@@ -50,8 +51,8 @@ export function RoomBookingPage() {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery({ queryKey: queryKeys.rooms.all, queryFn: getRooms });
-  const { data: reservations = [] } = useQuery({ queryKey: queryKeys.reservations.byDate(date), queryFn: () => getReservations(date), enabled: !!date });
+  const { data: rooms = [] } = useQuery(roomsQueryOptions());
+  const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
 
   const createMutation = useMutation({
     mutationFn: (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) =>
