@@ -6,7 +6,7 @@ import { Button } from '_tosslib/components';
 import { createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { queryKeys } from 'pages/queries';
-import { isEquipment, formatDate } from './FilterPanel';
+import { filterSchema } from './filterSchema';
 
 interface BookingActionProps {
   selectedRoomId: string | null;
@@ -19,18 +19,7 @@ export function BookingAction({ selectedRoomId, onError }: BookingActionProps) {
   const [searchParams] = useSearchParams();
 
   const parsed = qs.parse(searchParams.toString(), { comma: true });
-
-  const date = typeof parsed.date === 'string' && parsed.date ? parsed.date : formatDate(new Date());
-  const startTime = typeof parsed.startTime === 'string' ? parsed.startTime : '';
-  const endTime = typeof parsed.endTime === 'string' ? parsed.endTime : '';
-  const attendees = Math.max(1, typeof parsed.attendees === 'string' && parsed.attendees ? Number(parsed.attendees) : 1);
-
-  const rawEquipment = parsed.equipment;
-  const equipment = Array.isArray(rawEquipment)
-    ? rawEquipment.filter(isEquipment)
-    : typeof rawEquipment === 'string' && rawEquipment
-    ? [rawEquipment].filter(isEquipment)
-    : [];
+  const { date, startTime, endTime, attendees, equipment } = filterSchema.parse(parsed);
 
   const createMutation = useMutation({
     mutationFn: (data: Parameters<typeof createReservation>[0]) => createReservation(data),

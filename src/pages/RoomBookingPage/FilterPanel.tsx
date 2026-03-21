@@ -7,6 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { DatePicker } from 'pages/components/DatePicker';
 import { getRooms } from 'pages/remotes';
 import { queryKeys } from 'pages/queries';
+import { filterSchema } from './filterSchema';
 import type { Equipment } from '_tosslib/server/types';
 
 export const EQUIPMENT_LABELS: Record<string, string> = {
@@ -33,9 +34,6 @@ export function formatDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
-export const isEquipment = (value: unknown): value is Equipment =>
-  typeof value === 'string' && (['tv', 'whiteboard', 'video', 'speaker'] as string[]).includes(value);
-
 interface FilterPanelProps {
   onFilterChange?: () => void;
 }
@@ -45,21 +43,7 @@ export function FilterPanel({ onFilterChange }: FilterPanelProps) {
   const { data: rooms } = useSuspenseQuery({ queryKey: queryKeys.rooms.all.queryKey, queryFn: getRooms });
 
   const parsed = qs.parse(searchParams.toString(), { comma: true });
-
-  const date = typeof parsed.date === 'string' && parsed.date ? parsed.date : formatDate(new Date());
-  const startTime = typeof parsed.startTime === 'string' ? parsed.startTime : '';
-  const endTime = typeof parsed.endTime === 'string' ? parsed.endTime : '';
-  const attendees = Math.max(1, typeof parsed.attendees === 'string' && parsed.attendees ? Number(parsed.attendees) : 1);
-
-  const rawEquipment = parsed.equipment;
-  const equipment = Array.isArray(rawEquipment)
-    ? rawEquipment.filter(isEquipment)
-    : typeof rawEquipment === 'string' && rawEquipment
-    ? [rawEquipment].filter(isEquipment)
-    : [];
-
-  const preferredFloor =
-    typeof parsed.floor === 'string' && parsed.floor ? Number(parsed.floor) : null;
+  const { date, startTime, endTime, attendees, equipment, floor: preferredFloor } = filterSchema.parse(parsed);
 
   const floors = [...new Set(rooms.map(r => r.floor))].sort((a, b) => a - b);
 

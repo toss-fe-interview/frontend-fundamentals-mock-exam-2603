@@ -6,7 +6,7 @@ import { Spacing, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
 import { queryKeys } from 'pages/queries';
-import { isEquipment, formatDate } from './FilterPanel';
+import { filterSchema } from './filterSchema';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -23,21 +23,7 @@ interface AvailableRoomListProps {
 export function AvailableRoomList({ selectedRoomId, onSelectRoom }: AvailableRoomListProps) {
   const [searchParams] = useSearchParams();
   const parsed = qs.parse(searchParams.toString(), { comma: true });
-
-  const date = typeof parsed.date === 'string' && parsed.date ? parsed.date : formatDate(new Date());
-  const startTime = typeof parsed.startTime === 'string' ? parsed.startTime : '';
-  const endTime = typeof parsed.endTime === 'string' ? parsed.endTime : '';
-  const attendees = Math.max(1, typeof parsed.attendees === 'string' && parsed.attendees ? Number(parsed.attendees) : 1);
-
-  const rawEquipment = parsed.equipment;
-  const equipment = Array.isArray(rawEquipment)
-    ? rawEquipment.filter(isEquipment)
-    : typeof rawEquipment === 'string' && rawEquipment
-    ? [rawEquipment].filter(isEquipment)
-    : [];
-
-  const preferredFloor =
-    typeof parsed.floor === 'string' && parsed.floor ? Number(parsed.floor) : null;
+  const { date, startTime, endTime, attendees, equipment, floor: preferredFloor } = filterSchema.parse(parsed);
 
   const hasTimeInputs = startTime !== '' && endTime !== '';
   const hasTimeError = hasTimeInputs && (endTime <= startTime || attendees < 1);
