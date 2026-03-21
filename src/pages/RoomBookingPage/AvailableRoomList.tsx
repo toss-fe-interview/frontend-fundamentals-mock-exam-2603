@@ -149,7 +149,6 @@ function EmptyRoomList() {
 }
 
 function RoomList() {
-  const { selectedRoomId, selectRoom } = useBookingState();
   const availableRooms = useAvailableRooms();
 
   if (availableRooms.length === 0) return <EmptyRoomList />;
@@ -157,22 +156,17 @@ function RoomList() {
   return (
     <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
       {availableRooms.map(room => (
-        <RoomItem
-          key={room.id}
-          room={room}
-          isSelected={selectedRoomId === room.id}
-          onSelect={() => selectRoom(room.id)}
-        />
+        <RoomItem key={room.id} room={room} />
       ))}
     </div>
   );
 }
 
-function RoomItem({ room, isSelected, onSelect }: {
-  room: Room;
-  isSelected: boolean;
-  onSelect: () => void;
-}) {
+function RoomItem({ room }: { room: Room }) {
+  const { selectedRoomId, selectRoom } = useBookingState();
+  const isSelected = selectedRoomId === room.id;
+  const onSelect = () => selectRoom(room.id);
+
   return (
     <div
       onClick={onSelect}
