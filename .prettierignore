@@ -1,1 +1,12 @@
 
+node_modules
+dist
+build
+coverage
+.next
+.out
+.yarn
+public
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
