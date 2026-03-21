@@ -157,27 +157,9 @@ function BookButton({ selectedRoomId, onError }: {
   const createMutation = useMutation({
     mutationFn: (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) =>
       createReservation(data),
-    onSuccess: (_data, variables) => {
+    onSuccess: (result, variables) => {
       queryClient.invalidateQueries({ queryKey: queryKeys.reservations.byDate(variables.date) });
       queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all });
-    },
-  });
-
-  const handleBook = async () => {
-    if (!selectedRoomId) {
-      onError('회의실을 선택해주세요.');
-      return;
-    }
-
-    try {
-      const result = await createMutation.mutateAsync({
-        roomId: selectedRoomId,
-        date,
-        start: startTime,
-        end: endTime,
-        attendees: Number(attendees),
-        equipment,
-      });
 
       if (result.ok) {
         navigate('/', { state: { message: '예약이 완료되었습니다!' } });
@@ -185,12 +167,29 @@ function BookButton({ selectedRoomId, onError }: {
       }
 
       onError(result.message);
-    } catch (err: unknown) {
+    },
+    onError: (err) => {
       const serverMessage = axios.isAxiosError<ServerError>(err)
         ? (err.response?.data.message ?? '예약에 실패했습니다.')
         : '예약에 실패했습니다.';
       onError(serverMessage);
+    },
+  });
+
+  const handleBook = () => {
+    if (!selectedRoomId) {
+      onError('회의실을 선택해주세요.');
+      return;
     }
+
+    createMutation.mutate({
+      roomId: selectedRoomId,
+      date,
+      start: startTime,
+      end: endTime,
+      attendees: Number(attendees),
+      equipment,
+    });
   };
 
   return (
