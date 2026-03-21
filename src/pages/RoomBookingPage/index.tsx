@@ -19,9 +19,6 @@ import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton } from '@/co
 import { pages } from '@/constants';
 import { useBookingFilterState } from './useBookingFilterState';
 
-const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
-const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
-
 export function RoomBookingPage() {
   const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
 
@@ -33,6 +30,7 @@ export function RoomBookingPage() {
   };
   const { filters, updateFilter } = useBookingFilterState({ onChangeFilter: resetState });
 
+  // TODO model (repository) > business-logic > view 좀 더 좋은 구조 없을지
   // repository
   const { rooms } = useRoomRepository();
   const { reservations } = useReservationRepository({ date: filters.date });
@@ -45,7 +43,14 @@ export function RoomBookingPage() {
   let availableRooms: Room[] = [];
   if (validation.valid) availableRooms = bookingFilterLogics.getAvailableRooms(filters, rooms, reservations);
 
-  // TODO model (repository) > business-logic > view 좀 더 좋은 구조 없을지
+  // view
+  const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
+  const formOptions = {
+    startTime: TIME_SLOTS.map(t => ({ label: t, key: t })),
+    endTime: TIME_SLOTS.slice(1).map(t => ({ label: t, key: t })),
+    equipment: equipmentUtils.getEquipmentPairs(),
+    preferredFloor: floors.map(f => ({ label: f.toString(), key: f })),
+  };
 
   const handleBook = async () => {
     await createReservation({
@@ -75,7 +80,7 @@ export function RoomBookingPage() {
       <Layout.Header>예약하기</Layout.Header>
       {/* 예약 조건 입력 */}
       <Layout.Content>
-        <BookingFormComponent filters={filters} floors={floors} updateFilter={updateFilter} />
+        <BookingFormComponent filters={filters} options={formOptions} updateFilter={updateFilter} />
       </Layout.Content>
       {validateMessage && <ErrorMessage>{validateMessage}</ErrorMessage>}
       <Layout.Divider />
@@ -96,11 +101,16 @@ export function RoomBookingPage() {
 
 function BookingFormComponent({
   filters,
-  floors, // TODO: 각종 option & filter.state 연결해서 좀 더 쉽게 Form 만들기
+  options,
   updateFilter,
 }: {
   filters: BookingFilter;
-  floors: number[];
+  options: {
+    startTime: { label: string; key: string }[];
+    endTime: { label: string; key: string }[];
+    equipment: { label: string; key: string }[];
+    preferredFloor: { label: string; key: number }[];
+  };
   updateFilter: (key: keyof BookingFilter, value: BookingFilter[keyof BookingFilter]) => void;
 }) {
   return (
@@ -109,7 +119,6 @@ function BookingFormComponent({
         예약 조건
       </Text>
       <Spacing size={16} />
-
       {/* 날짜 */}
       <LabeledContainer label="날짜">
         <InputBox
@@ -136,9 +145,9 @@ function BookingFormComponent({
             aria-label="시작 시간"
           >
             <option value="">선택</option>
-            {TIME_SLOTS.map(t => (
-              <option key={t} value={t}>
-                {t}
+            {options.startTime.map(t => (
+              <option key={t.key} value={t.key}>
+                {t.label}
               </option>
             ))}
           </Select>
@@ -150,9 +159,9 @@ function BookingFormComponent({
             aria-label="종료 시간"
           >
             <option value="">선택</option>
-            {TIME_SLOTS.slice(1).map(t => (
-              <option key={t} value={t}>
-                {t}
+            {options.endTime.map(t => (
+              <option key={t.key} value={t.key}>
+                {t.label}
               </option>
             ))}
           </Select>
@@ -183,9 +192,9 @@ function BookingFormComponent({
             aria-label="선호 층"
           >
             <option value="">전체</option>
-            {floors.map((f: number) => (
-              <option key={f} value={f}>
-                {f}층
+            {options.preferredFloor.map(f => (
+              <option key={f.key} value={f.key}>
+                {f.label}
               </option>
             ))}
           </Select>
@@ -195,7 +204,7 @@ function BookingFormComponent({
 
       {/* 장비 */}
       <LabeledContainer label="필요 장비">
-        <Chip selected={filters.equipment} onChange={e => updateFilter('equipment', e)} options={EQUIPMENT_PAIRS} />
+        <Chip selected={filters.equipment} onChange={e => updateFilter('equipment', e)} options={options.equipment} />
       </LabeledContainer>
     </>
   );
