@@ -28,10 +28,21 @@ export const useReservationAuthRepository = () => {
 
   const { mutateAsync: cancelReservation } = useMutation((id: string) => reservationApi.cancelReservation(id), {
     onSuccess: () => {
-      // queryClient.invalidateQueries(['reservations', date]); // TODO: invalidate date param으로 받기
+      // queryClient.invalidateQueries(['reservations', date]); // TODO: invalidate date param으로 받기, 혹은 아래처럼 variables
       queryClient.invalidateQueries(['myReservations']);
     },
   });
 
-  return { myReservationList, cancelReservation };
+  const { mutateAsync: createReservation, isLoading } = useMutation(
+    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
+      reservationApi.createReservation(data),
+    {
+      onSuccess: (_data, variables) => {
+        queryClient.invalidateQueries(['reservations', variables.date]);
+        queryClient.invalidateQueries(['myReservations']);
+      },
+    }
+  );
+
+  return { isLoading, myReservationList, createReservation, cancelReservation };
 };

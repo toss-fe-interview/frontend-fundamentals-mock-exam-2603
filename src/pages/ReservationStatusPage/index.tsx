@@ -7,10 +7,10 @@ import {
   ReservationStatusMyList,
   ReservationStatusTimeTable,
   useReservationRepository,
+  useReservationAuthRepository,
   useRoomRepository,
 } from '@/domain/reservation';
 import { InputBox, Layout, MessageBox } from '@/components';
-import { useReservationAuthRepository } from '@/domain/reservation/model/reservation';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();

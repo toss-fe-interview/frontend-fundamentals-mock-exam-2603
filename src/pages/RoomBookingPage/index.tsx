@@ -1,11 +1,17 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import axios from 'axios';
-import { RoomBookingList, dateUtils, equipmentUtils, roomApi, reservationApi } from '@/domain/reservation';
+import {
+  RoomBookingList,
+  dateUtils,
+  equipmentUtils,
+  useReservationRepository,
+  useReservationAuthRepository,
+  useRoomRepository,
+} from '@/domain/reservation';
 import { Chip, ErrorMessage, InputBox, LabeledContainer, TextButton, MessageBox, Layout } from '@/components';
 
 const TIME_SLOTS = dateUtils.getTimeSlots({ startH: 9, endH: 20 });
@@ -13,7 +19,6 @@ const EQUIPMENT_PAIRS = equipmentUtils.getEquipmentPairs();
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [date, setDate] = useState(searchParams.get('date') || dateUtils.formatDate(new Date()));
@@ -41,21 +46,9 @@ export function RoomBookingPage() {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], roomApi.getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => reservationApi.getReservations(date), {
-    enabled: !!date,
-  });
-
-  const createMutation = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      reservationApi.createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
-      },
-    }
-  );
+  const { rooms } = useRoomRepository();
+  const { reservations } = useReservationRepository({ date });
+  const { isLoading, createReservation } = useReservationAuthRepository();
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
@@ -108,7 +101,7 @@ export function RoomBookingPage() {
     }
 
     try {
-      const result = await createMutation.mutateAsync({
+      const result = await createReservation({
         roomId: selectedRoomId,
         date,
         start: startTime,
@@ -274,8 +267,8 @@ export function RoomBookingPage() {
         <Layout.Content>
           <RoomBookingList rooms={availableRooms} selectedRoomId={selectedRoomId} onSelect={setSelectedRoomId} />
           <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
+          <Button display="full" onClick={handleBook} disabled={isLoading}>
+            {isLoading ? '예약 중...' : '확정'}
           </Button>
         </Layout.Content>
       )}
