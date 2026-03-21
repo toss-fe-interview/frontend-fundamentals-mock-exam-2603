@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useQuery, useQueries, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, getRooms, getMyReservations, cancelReservation } from 'pages/remotes';
@@ -68,10 +68,10 @@ function ReservationMessageBanner({ message }: { message: Message | null }) {
 }
 
 function MyReservationContent({ onMessage }: { onMessage: (msg: Message) => void }) {
-  const [roomsQuery, myReservationsQuery] = useQueries({
+  const [roomsQuery, myReservationsQuery] = useSuspenseQueries({
     queries: [
-      { queryKey: queryKeys.rooms.all, queryFn: getRooms, suspense: true },
-      { queryKey: queryKeys.myReservations.all, queryFn: getMyReservations, suspense: true },
+      { queryKey: queryKeys.rooms.all, queryFn: getRooms },
+      { queryKey: queryKeys.myReservations.all, queryFn: getMyReservations },
     ],
   });
 
@@ -169,10 +169,11 @@ function CancelReservationButton({ reservationId, onMessage }: {
 }) {
   const queryClient = useQueryClient();
 
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => cancelReservation(id),
     onSuccess: () => {
-      queryClient.invalidateQueries(queryKeys.reservations.all);
-      queryClient.invalidateQueries(queryKeys.myReservations.all);
+      queryClient.invalidateQueries({ queryKey: queryKeys.reservations.all });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all });
     },
   });
 

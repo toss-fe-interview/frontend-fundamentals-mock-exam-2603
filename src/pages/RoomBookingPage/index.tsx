@@ -16,7 +16,7 @@ const EQUIPMENT_LABELS: Record<string, string> = {
   speaker: '스피커',
 };
 
-const ALL_EQUIPMENT = ['tv', 'whiteboard', 'video', 'speaker'];
+const ALL_EQUIPMENT: Equipment[] = ['tv', 'whiteboard', 'video', 'speaker'];
 
 const TIME_SLOTS: string[] = [];
 for (let h = 9; h <= 20; h++) {
@@ -60,16 +60,14 @@ export function RoomBookingPage() {
   const { data: rooms = [] } = useQuery({ queryKey: queryKeys.rooms.all, queryFn: getRooms });
   const { data: reservations = [] } = useQuery({ queryKey: queryKeys.reservations.byDate(date), queryFn: () => getReservations(date), enabled: !!date });
 
-  const createMutation = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) =>
+  const createMutation = useMutation({
+    mutationFn: (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) =>
       createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(queryKeys.reservations.byDate(variables.date));
-        queryClient.invalidateQueries(queryKeys.myReservations.all);
-      },
-    }
-  );
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.reservations.byDate(variables.date) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all });
+    },
+  });
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
@@ -386,8 +384,8 @@ export function RoomBookingPage() {
           )}
 
           <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
+          <Button display="full" onClick={handleBook} disabled={createMutation.isPending}>
+            {createMutation.isPending ? '예약 중...' : '확정'}
           </Button>
         </div>
       )}

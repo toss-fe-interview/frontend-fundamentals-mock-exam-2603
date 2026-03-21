@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { useQuery, useQueries } from '@tanstack/react-query';
+import { useSuspenseQuery, useSuspenseQueries } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { queryKeys, getRooms, getReservations } from 'pages/remotes';
@@ -75,10 +75,10 @@ ReservationTimeline.Error = ErrorFallback;
 function RoomTimelineList() {
   const date = useDateParam();
 
-  const [roomsQuery, reservationsQuery] = useQueries({
+  const [roomsQuery, reservationsQuery] = useSuspenseQueries({
     queries: [
-      { queryKey: queryKeys.rooms.all, queryFn: getRooms, suspense: true },
-      { queryKey: queryKeys.reservations.byDate(date), queryFn: () => getReservations(date), suspense: true },
+      { queryKey: queryKeys.rooms.all, queryFn: getRooms },
+      { queryKey: queryKeys.reservations.byDate(date), queryFn: () => getReservations(date) },
     ],
   });
 
@@ -96,7 +96,7 @@ function RoomTimelineList() {
 
 function RoomTimelineRow({ room, index }: { room: Room; index: number }) {
   const date = useDateParam();
-  const { data } = useQuery({ queryKey: queryKeys.reservations.byDate(date), queryFn: () => getReservations(date), suspense: true }) as { data: Reservation[] };
+  const { data } = useSuspenseQuery({ queryKey: queryKeys.reservations.byDate(date), queryFn: () => getReservations(date) });
   const reservations = data.filter(r => r.roomId === room.id);
   return (
     <div css={css`display: flex; align-items: center; height: 32px; ${index > 0 ? 'margin-top: 4px;' : ''}`}>
