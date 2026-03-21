@@ -12,10 +12,9 @@ export function useBookingFilterState({}: { onChangeFilter: () => void }) {
   const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
   const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
   const equipmentSP = searchParams.get('equipment') ?? '';
-  const [equipment, setEquipment] = useState<BookingFilter['equipment']>(decodeEquipmentListFromSP(equipmentSP));
-  // TODO: type BookingFilter 연결되어도 되는지 고민 필요
+  const [equipment, setEquipment] = useState(decodeEquipmentListFromSP(equipmentSP));
   const floorSP = searchParams.get('floor') ?? '';
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(floorSP ? Number(floorSP) : null);
+  const [preferredFloor, setPreferredFloor] = useState(floorSP ? Number(floorSP) : null);
 
   // URL 쿼리 파라미터 동기화
   useEffect(() => {
@@ -65,5 +64,5 @@ export function useBookingFilterState({}: { onChangeFilter: () => void }) {
   };
 }
 
-const decodeEquipmentListFromSP = (raw: string): string[] => raw.split(',').filter(Boolean);
-const encodeEquipmentListToSP = (list: string[]): string => list.join(',');
+const decodeEquipmentListFromSP = (raw: string): BookingFilter['equipment'] => raw.split(',').filter(Boolean);
+const encodeEquipmentListToSP = (list: BookingFilter['equipment']): string => list.join(',');

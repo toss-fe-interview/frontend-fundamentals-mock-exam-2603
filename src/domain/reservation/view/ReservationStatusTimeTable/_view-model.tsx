@@ -23,7 +23,7 @@ export type TimelineProps = {
 };
 
 type TimeTableProps = {
-  timeLabels: { xPos: number; label: string }[]; // TODO: 좀 더 추상화 필요
+  timeLabels: { xPos: number; label: string }[];
   timelines: TimelineProps[];
 };
 

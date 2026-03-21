@@ -43,7 +43,7 @@ yarn test
   - 각기 view model 정의 필요
   - model(domain) 부터 정의: `src/pages/remotes` api 명세를 참조해 model 정의
     - 이는 서버 스펙이 크게 바뀌지 않는한 독립성 유지
-    - api ->(dto)-> model -> (view model) -> view props
+    - api ->(필요시 dto)-> model -> (view model) -> view props
 
 # 해보고 싶은거
 

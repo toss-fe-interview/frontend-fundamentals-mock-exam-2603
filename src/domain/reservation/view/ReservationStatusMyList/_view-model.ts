@@ -11,7 +11,7 @@ export type ReservationStatusMyItemProps = {
 export type ReservationStatusMyListViewModelParams = {
   rooms: Room[];
   reservations: Reservation[];
-  handleCancel: (id: string) => void;
+  handleCancel: (reservation: Reservation) => void;
 };
 
 type ReservationStatusMyListProps = {
@@ -37,7 +37,7 @@ export function useReservationStatusMyListViewModel(
       subtitle: `${reservation.date} ${reservation.start}~${reservation.end} · ${
         reservation.attendees
       }명 · ${reservation.equipment.map(e => equipmentUtils.EQUIPMENT_LABELS[e]).join(', ')}`,
-      handleCancel: () => handleCancel(reservation.id),
+      handleCancel: () => handleCancel(reservation),
     })),
   };
 }

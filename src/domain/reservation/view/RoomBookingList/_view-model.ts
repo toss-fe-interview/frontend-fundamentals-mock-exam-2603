@@ -18,6 +18,7 @@ export type RoomBookingListViewModelParams = {
 type RoomBookingListProps = {
   caption: string;
   rooms: RoomBookingItemProps[];
+  isEmpty: boolean;
 };
 
 export function useRoomBookingListViewModel(params: RoomBookingListViewModelParams): RoomBookingListProps {
@@ -34,5 +35,6 @@ export function useRoomBookingListViewModel(params: RoomBookingListViewModelPara
       isSelected: selectedRoomId === room.id,
       handleSelect: () => onSelect(room.id),
     })),
+    isEmpty: rooms.length === 0,
   };
 }

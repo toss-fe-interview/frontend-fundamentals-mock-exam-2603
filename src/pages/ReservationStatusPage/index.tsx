@@ -10,6 +10,7 @@ import {
   useReservationRepository,
   useReservationAuthRepository,
   useRoomRepository,
+  type Reservation,
 } from '@/domain/reservation';
 import { InputBox } from '@/components';
 import { pages } from '@/constants';
@@ -25,8 +26,8 @@ export function ReservationStatusPage() {
   const { reservations } = useReservationRepository({ date });
   const { myReservationList, cancelReservation } = useReservationAuthRepository();
 
-  const handleCancel = async (id: string) => {
-    await cancelReservation(id)
+  const handleCancel = async (reservation: Reservation) => {
+    await cancelReservation(reservation)
       .then(() => updateMessage({ type: 'success', text: '예약이 취소되었습니다.' }))
       .catch(() => updateMessage({ type: 'error', text: '취소에 실패했습니다.' }));
   };

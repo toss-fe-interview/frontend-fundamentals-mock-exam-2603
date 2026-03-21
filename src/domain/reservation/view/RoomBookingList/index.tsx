@@ -5,9 +5,7 @@ import { RoomBookingItem } from './RoomBookingItem';
 import { useRoomBookingListViewModel, type RoomBookingListViewModelParams } from './_view-model';
 
 export function RoomBookingList({ rooms: modelRooms, selectedRoomId, onSelect }: RoomBookingListViewModelParams) {
-  // TODO: model layer를 어디서 끊을지 좀 더 고민해보기
-  // TODO: controlled component 방식에서 벗어날 수 없을지?
-  const { caption, rooms } = useRoomBookingListViewModel({ rooms: modelRooms, selectedRoomId, onSelect });
+  const { caption, rooms, isEmpty } = useRoomBookingListViewModel({ rooms: modelRooms, selectedRoomId, onSelect });
   return (
     <>
       <div
@@ -20,15 +18,14 @@ export function RoomBookingList({ rooms: modelRooms, selectedRoomId, onSelect }:
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           예약 가능 회의실
         </Text>
-
-        <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-          {/* TODO: isEmpty 조건 없었는지 확인 필요 */}
-          {caption}
-        </Text>
+        {!isEmpty && (
+          <Text typography="t7" fontWeight="medium" color={colors.grey500}>
+            {caption}
+          </Text>
+        )}
       </div>
       <Spacing size={16} />
-
-      {rooms.length === 0 ? (
+      {isEmpty ? (
         <div
           css={css`
             padding: 40px 0;

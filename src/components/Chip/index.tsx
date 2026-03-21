@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { ChipOption } from './ChipOption';
 
 type ChipProps = {
-  options: { key: string; label: string }[]; // TODO: labels: string[] 따로 받을지 고민
+  options: { key: string; label: string }[];
   selected: string[];
   onChange: (selected: string[]) => void;
 };

@@ -1,100 +1,94 @@
 import styled from '@emotion/styled';
 import { type ReservationStatusTimeTableViewModelParams, useReservationStatusTimeTableViewModel } from './_view-model';
 import { Text } from '_tosslib/components';
-import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
 import { TimeBlock } from './TimeBlock';
 
 export function ReservationStatusTimeTable(params: ReservationStatusTimeTableViewModelParams) {
   const { timeLabels, timelines } = useReservationStatusTimeTableViewModel(params);
-  // TODO: styled 분리
   return (
-    <div
-      css={css`
-        background: ${colors.grey50};
-        border-radius: 14px;
-        padding: 16px;
-      `}
-    >
+    <Styled.Container>
       {/* 시간 헤더 */}
-      <div
-        css={css`
-          display: flex;
-          align-items: flex-end;
-          margin-bottom: 8px;
-        `}
-      >
-        <div
-          css={css`
-            width: 80px;
-            flex-shrink: 0;
-            padding-right: 8px;
-          `}
-        ></div>
-        <div
-          css={css`
-            flex: 1;
-            position: relative;
-            height: 18px;
-          `}
-        >
+      <Styled.TimeHeader>
+        <Styled.TimeHeaderEmptyItem />
+        <Styled.TimeHeaderContent>
           {timeLabels.map(label => (
-            <Text
+            <Styled.TimeHeaderLabel
+              xPos={label.xPos}
               key={label.label}
               typography="t7"
               fontWeight="regular"
               color={colors.grey400}
-              css={css`
-                position: absolute;
-                left: ${label.xPos}%;
-                transform: translateX(-50%);
-                font-size: 10px;
-                letter-spacing: -0.3px;
-              `}
             >
               {label.label}
-            </Text>
+            </Styled.TimeHeaderLabel>
           ))}
-        </div>
-      </div>
+        </Styled.TimeHeaderContent>
+      </Styled.TimeHeader>
       {/* 회의실별 타임라인 */}
       {timelines.map((timeline, index) => (
-        <div
-          key={timeline.id}
-          css={css`
-            display: flex;
-            align-items: center;
-            height: 32px;
-            ${index > 0 ? 'margin-top: 4px;' : ''}
-          `}
-        >
-          <div
-            css={css`
-              width: 80px;
-              flex-shrink: 0;
-              padding-right: 8px;
-            `}
-          >
+        <Styled.TimeLineContainer isFirst={index === 0} key={timeline.id}>
+          <Styled.TimeLineRoomName>
             <Text typography="t7" fontWeight="medium" color={colors.grey700}>
               {timeline.roomName}
             </Text>
-          </div>
-          <div
-            css={css`
-              flex: 1;
-              height: 24px;
-              background: ${colors.white};
-              border-radius: 6px;
-              position: relative;
-              overflow: visible;
-            `}
-          >
+          </Styled.TimeLineRoomName>
+          <Styled.TimeLineContent>
             {timeline.timeBlocks.map(timeBlock => (
               <TimeBlock key={timeBlock.id} {...timeBlock} />
             ))}
-          </div>
-        </div>
+          </Styled.TimeLineContent>
+        </Styled.TimeLineContainer>
       ))}
-    </div>
+    </Styled.Container>
   );
 }
+
+const Styled = {
+  Container: styled.div`
+    background: ${colors.grey50};
+    border-radius: 14px;
+    padding: 16px;
+  `,
+  TimeHeader: styled.div`
+    display: flex;
+    align-items: flex-end;
+    margin-bottom: 8px;
+  `,
+  TimeHeaderEmptyItem: styled.div`
+    width: 80px;
+    flex-shrink: 0;
+    padding-right: 8px;
+  `,
+  TimeHeaderContent: styled.div`
+    flex: 1;
+    position: relative;
+    height: 18px;
+  `,
+  TimeHeaderLabel: styled(Text)<{ xPos: number }>`
+    position: absolute;
+    left: ${props => props.xPos}%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    letter-spacing: -0.3px;
+  `,
+  TimeLineContainer: styled.div<{ isFirst: boolean }>`
+    display: flex;
+    align-items: center;
+    height: 32px;
+    ${props => (props.isFirst ? '' : 'margin-top: 4px;')};
+  `,
+  TimeLineRoomName: styled.div`
+    width: 80px;
+    flex-shrink: 0;
+    padding-right: 8px;
+  `,
+  TimeLineContent: styled.div`
+    flex: 1;
+    height: 24px;
+    background: ${colors.white};
+    border-radius: 6px;
+    position: relative;
+    overflow: visible;
+  `,
+};

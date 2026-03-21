@@ -47,7 +47,7 @@ export function ReservationStatusMyList(params: ReservationStatusMyListViewModel
           `}
         >
           {reservations.map(reservation => (
-            <ReservationStatusMyItem key={reservation.id} {...reservation} />
+            <ReservationStatusMyItem {...reservation} key={reservation.id} />
           ))}
         </div>
       )}
