@@ -11,14 +11,6 @@ import { useBookingValidation } from './useBookingValidation';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
 
-const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
-
 export function BookingFilterSection() {
   return (
     <>
@@ -65,6 +57,11 @@ function DateFilter() {
     </div>
   );
 }
+
+const TIME_SLOTS = Array.from({ length: 12 }, (_, i) => {
+  const h = 9 + i;
+  return [`${String(h).padStart(2, '0')}:00`, `${String(h).padStart(2, '0')}:30`];
+}).flat().concat('20:00');
 
 function TimeFilter() {
   const { filterOption, updateFilter } = useBookingFilter();
