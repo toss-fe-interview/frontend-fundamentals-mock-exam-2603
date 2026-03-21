@@ -1,4 +1,6 @@
 import { css } from '@emotion/react';
+import { Suspense } from 'react';
+import { ErrorBoundary } from 'react-error-boundary';
 import { Top, Spacing, Border } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { BackButton } from './BackButton';
@@ -15,7 +17,11 @@ export function RoomBookingPage() {
 
       <Spacing size={24} />
 
-      <BookingFilterSection />
+      <ErrorBoundary fallback={<BookingFilterSection.Error />}>
+        <Suspense fallback={<BookingFilterSection.Loader />}>
+          <BookingFilterSection />
+        </Suspense>
+      </ErrorBoundary>
 
       <Spacing size={24} />
       <Border size={8} />

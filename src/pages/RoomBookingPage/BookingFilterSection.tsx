@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from './api/queries';
@@ -8,6 +8,8 @@ import { formatDate } from 'pages/utils';
 import type { Room, Equipment } from '_tosslib/server/types';
 import { useBookingFilter } from './useBookingFilter';
 import { useBookingValidation } from './useBookingValidation';
+import { Loader } from 'components/Loader';
+import { ErrorFallback } from 'components/ErrorFallback';
 
 const TIME_SLOTS: string[] = [];
 for (let h = 9; h <= 20; h++) {
@@ -42,6 +44,9 @@ export function BookingFilterSection() {
     </>
   );
 }
+
+BookingFilterSection.Loader = Loader;
+BookingFilterSection.Error = ErrorFallback;
 
 function DateFilter() {
   const { filterOption, updateFilter } = useBookingFilter();
@@ -125,7 +130,7 @@ function AttendeesFilter() {
 
 function FloorFilter() {
   const { filterOption, updateFilter } = useBookingFilter();
-  const { data: rooms = [] } = useQuery(roomsQueryOptions());
+  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
   const floors = [...new Set(rooms.map((r: Room) => r.floor))].sort((a, b) => a - b);
 
   return (
