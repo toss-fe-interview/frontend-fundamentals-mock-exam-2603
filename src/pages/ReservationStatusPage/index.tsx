@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import {
@@ -8,14 +8,14 @@ import {
   ReservationStatusTimeTable,
   dateUtils,
   roomApi,
-  reservationApi,
+  useReservationRepository,
 } from '@/domain/reservation';
 import { InputBox, Layout, MessageBox } from '@/components';
+import { useReservationAuthRepository } from '@/domain/reservation/model/reservation';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation(); // TODO: 공부하기
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(dateUtils.formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
@@ -30,21 +30,13 @@ export function ReservationStatusPage() {
   }, [locationState]);
 
   const { data: rooms = [] } = useQuery(['rooms'], roomApi.getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => reservationApi.getReservations(date), {
-    enabled: !!date,
-  });
-  const { data: myReservationList = [] } = useQuery(['myReservations'], reservationApi.getMyReservations);
 
-  const cancelMutation = useMutation((id: string) => reservationApi.cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
+  const { reservations } = useReservationRepository({ date });
+  const { myReservationList, cancelReservation } = useReservationAuthRepository();
 
   const handleCancel = async (id: string) => {
     try {
-      await cancelMutation.mutateAsync(id);
+      await cancelReservation(id);
       setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
     } catch {
       setMessage({ type: 'error', text: '취소에 실패했습니다.' });
