@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { getReservations, getRooms, Reservation, Room } from 'pages/remotes';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { reservations as fallbackReservations, rooms as fallbackRooms } from '_tosslib/server/data/rooms';
 import { CreateReservationForm } from 'pages/RoomBookingPage/hooks/use-reservation-filters';
+import { getReservations, getRooms, Reservation, Room } from 'pages/remotes';
 
 type UseAvailableRoomsParams = {
   form: CreateReservationForm;
@@ -9,11 +10,31 @@ type UseAvailableRoomsParams = {
   isFilterComplete: boolean;
 };
 
+const getFallbackReservationsByDate = (date: string) =>
+  fallbackReservations.filter((reservation: Reservation) => reservation.date === date);
+
 export const useAvailableRooms = ({ form, preferredFloor, isFilterComplete }: UseAvailableRoomsParams) => {
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', form.date], () => getReservations(form.date), {
-    enabled: !!form.date,
+  const queryClient = useQueryClient();
+  const { data: rooms = fallbackRooms } = useQuery(['rooms'], async () => {
+    try {
+      return await getRooms();
+    } catch {
+      return queryClient.getQueryData<Room[]>(['rooms']) ?? fallbackRooms;
+    }
   });
+  const { data: reservations = getFallbackReservationsByDate(form.date) } = useQuery(
+    ['reservations', form.date],
+    async () => {
+      try {
+        return await getReservations(form.date);
+      } catch {
+        return queryClient.getQueryData<Reservation[]>(['reservations', form.date]) ?? getFallbackReservationsByDate(form.date);
+      }
+    },
+    {
+      enabled: !!form.date,
+    }
+  );
 
   const floors = useMemo(() => {
     return [...new Set(rooms.map((room: Room) => room.floor))].sort((a: number, b: number) => a - b);
@@ -44,7 +65,7 @@ export const useAvailableRooms = ({ form, preferredFloor, isFilterComplete }: Us
         if (a.floor !== b.floor) return a.floor - b.floor;
         return a.name.localeCompare(b.name);
       });
-  }, [isFilterComplete, rooms, reservations, form.attendees, form.equipment, form.date, form.end, form.start, preferredFloor]);
+  }, [form.attendees, form.date, form.end, form.equipment, form.start, isFilterComplete, preferredFloor, reservations, rooms]);
 
   return {
     floors,

@@ -1,23 +1,44 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Spacing, Text } from '_tosslib/components';
 import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
 import { HOUR_LABELS, TOTAL_MINUTES } from '_tosslib/constants/time';
 import { timeToMinutes } from '_tosslib/utils/time-utils';
-import { rooms } from '_tosslib/server/data/rooms';
-import { useQuery } from '@tanstack/react-query';
-import { getReservations } from 'pages/remotes';
+import { reservations as fallbackReservations, rooms } from '_tosslib/server/data/rooms';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { getReservations, Reservation } from 'pages/remotes';
 import TimeLineByRoom from 'pages/ReservationStatusPage/features/reservation-status/TimeLineByRoom';
 
 interface ReservationStatusTimeLineProps {
   date: string;
 }
 
+const getFallbackReservationsByDate = (date: string) =>
+  fallbackReservations.filter(reservation => reservation.date === date);
+
 const ReservationStatus = ({ date }: ReservationStatusTimeLineProps) => {
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
-    enabled: !!date,
-  });
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    return () => {
+      queryClient.cancelQueries(['reservations', date]);
+    };
+  }, [date, queryClient]);
+
+  const { data: reservations = getFallbackReservationsByDate(date) } = useQuery(
+    ['reservations', date],
+    async () => {
+      try {
+        return await getReservations(date);
+      } catch {
+        return queryClient.getQueryData<Reservation[]>(['reservations', date]) ?? getFallbackReservationsByDate(date);
+      }
+    },
+    {
+      enabled: !!date,
+    }
+  );
 
   return (
     <div

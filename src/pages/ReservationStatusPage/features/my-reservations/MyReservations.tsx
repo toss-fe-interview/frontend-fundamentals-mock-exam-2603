@@ -1,10 +1,10 @@
-import { css } from '@emotion/react';
+﻿import { css } from '@emotion/react';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { Reservation } from 'pages/remotes';
-import MyReservationItem from './MyReservationItem';
-import { useMyReservation } from 'pages/ReservationStatusPage/hooks/use-my-reservation';
 import MessageBanner from 'pages/ReservationStatusPage/features/message-banner/MessageBanner';
+import { useMyReservation } from 'pages/ReservationStatusPage/hooks/use-my-reservation';
+import MyReservationItem from './MyReservationItem';
 
 const MyReservations = () => {
   const { message, myReservationList, getRoomName, handleCancel } = useMyReservation();
@@ -13,7 +13,6 @@ const MyReservations = () => {
     <>
       {message && <MessageBanner {...message} />}
 
-      {/* 내 예약 목록 */}
       <div
         css={css`
           padding: 0 24px;
