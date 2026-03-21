@@ -9,6 +9,7 @@ import { roomsQueryOptions, reservationsQueryOptions } from './api/queries';
 import { EQUIPMENT_LABELS } from 'pages/domain/equipment';
 import type { Room, Reservation, Equipment } from '_tosslib/server/types';
 import { useBookingFilter } from './useBookingFilter';
+import { useBookingValidation } from './useBookingValidation';
 import axios from 'axios';
 
 export function AvailableRoomList() {
@@ -16,13 +17,10 @@ export function AvailableRoomList() {
   const queryClient = useQueryClient();
   const { filterOption } = useBookingFilter();
   const { date, startTime, endTime, attendees, preferredFloor, equipment } = filterOption;
+  const { isFilterComplete } = useBookingValidation();
 
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  const hasValidation = hasTimeInputs && endTime > startTime && Number(attendees) >= 1;
-  const isFilterComplete = hasTimeInputs && hasValidation;
 
   const { data: rooms = [] } = useQuery(roomsQueryOptions());
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));

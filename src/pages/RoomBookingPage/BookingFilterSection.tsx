@@ -7,6 +7,7 @@ import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'pages/domain/equipment';
 import { formatDate } from 'pages/utils';
 import type { Room, Equipment } from '_tosslib/server/types';
 import { useBookingFilter } from './useBookingFilter';
+import { useBookingValidation } from './useBookingValidation';
 
 const TIME_SLOTS: string[] = [];
 for (let h = 9; h <= 20; h++) {
@@ -198,25 +199,13 @@ function EquipmentChip({ equipment, selected, onClick }: {
 }
 
 function ValidationError() {
-  const { filterOption } = useBookingFilter();
-  const { startTime, endTime, attendees } = filterOption;
-
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (!hasTimeInputs) return null;
-
-  let message: string | null = null;
-  if (endTime <= startTime) {
-    message = '종료 시간은 시작 시간보다 늦어야 합니다.';
-  } else if (Number(attendees) < 1) {
-    message = '참석 인원은 1명 이상이어야 합니다.';
-  }
-
-  if (!message) return null;
+  const { error } = useBookingValidation();
+  if (!error) return null;
 
   return (
     <div css={css`padding: 0 24px;`}>
       <Spacing size={8} />
-      <span css={css`color: ${colors.red500}; font-size: 14px;`} role="alert">{message}</span>
+      <span css={css`color: ${colors.red500}; font-size: 14px;`} role="alert">{error}</span>
     </div>
   );
 }
