@@ -47,8 +47,10 @@ function ReservationBlock({ reservation, roomName, isActive, onToggle }: Reserva
     <div css={css`position: absolute; left: ${left}%; width: ${width}%; height: 100%;`}>
       <div
         role="button"
+        tabIndex={0}
         aria-label={`${roomName} ${reservation.start}-${reservation.end} 예약 상세`}
         onClick={onToggle}
+        onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }}
         css={css`
           width: 100%; height: 100%; background: ${colors.blue400}; border-radius: 4px;
           opacity: ${isActive ? 1 : 0.75}; cursor: pointer; transition: opacity 0.15s;

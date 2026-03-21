@@ -25,6 +25,8 @@ function RoomCard({ room, isSelected, onSelect }: RoomCardProps) {
   return (
     <div
       onClick={onSelect}
+      onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSelect(); } }}
+      tabIndex={0}
       role="button"
       aria-pressed={isSelected}
       aria-label={room.name}
