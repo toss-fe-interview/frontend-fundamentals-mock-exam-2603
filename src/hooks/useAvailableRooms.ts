@@ -21,7 +21,8 @@ export function useAvailableRooms(
     return rooms
       .filter((room: Room) => {
         if (room.capacity < attendees) return false;
-        if (!equipment.every(eq => (room.equipment as string[]).includes(eq))) return false;
+        const roomEquipSet = new Set<string>(room.equipment as string[]);
+        if (!equipment.every(eq => roomEquipSet.has(eq))) return false;
         if (preferredFloor !== null && room.floor !== preferredFloor) return false;
         const hasConflict = reservations.some(
           (r: Reservation) => r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime

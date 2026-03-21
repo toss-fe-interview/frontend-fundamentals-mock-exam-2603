@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import type { Room } from '_tosslib/server/types';
 import { createReservation } from 'pages/remotes';
@@ -16,25 +16,19 @@ import { MessageBanner } from 'components/MessageBanner';
 import { FormField } from 'components/FormField';
 import { EmptyState } from 'components/EmptyState';
 import { ValidationMessage } from 'components/ValidationMessage';
+import { RoomCard } from 'components/RoomCard';
 import axios from 'axios';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
 
-  const {
-    date, setDate,
-    startTime, setStartTime,
-    endTime, setEndTime,
-    attendees, setAttendees,
-    equipment, setEquipment,
-    preferredFloor, setPreferredFloor,
-    selectedRoomId, setSelectedRoomId,
-    errorMessage, setErrorMessage,
-    validationError,
-    isFilterComplete,
-    handleFilterChange,
-  } = useBookingForm();
+  const { filters, setters, selection, validation, error } = useBookingForm();
+  const { date, startTime, endTime, attendees, equipment, preferredFloor } = filters;
+  const { setDate, setStartTime, setEndTime, setAttendees, setEquipment, setPreferredFloor } = setters;
+  const { selectedRoomId, setSelectedRoomId } = selection;
+  const { validationError, isFilterComplete } = validation;
+  const { errorMessage, setErrorMessage } = error;
 
   const { data: rooms = [] } = useRooms();
   const { data: reservations = [] } = useReservations(date);
@@ -146,15 +140,9 @@ export function RoomBookingPage() {
 
       {/* 예약 조건 입력 */}
       <Section title="예약 조건">
-        {/* 날짜 */}
+        {/* 날짜 — setter를 직접 전달 (handleFilterChange 불필요) */}
         <FormField label="날짜">
-          <DatePicker
-            value={date}
-            onChange={val => {
-              setDate(val);
-              handleFilterChange();
-            }}
-          />
+          <DatePicker value={date} onChange={setDate} />
         </FormField>
         <Spacing size={14} />
 
@@ -168,10 +156,7 @@ export function RoomBookingPage() {
           <FormField label="시작 시간">
             <Select
               value={startTime}
-              onChange={e => {
-                setStartTime(e.target.value);
-                handleFilterChange();
-              }}
+              onChange={e => setStartTime(e.target.value)}
               aria-label="시작 시간"
             >
               <option value="">선택</option>
@@ -185,10 +170,7 @@ export function RoomBookingPage() {
           <FormField label="종료 시간">
             <Select
               value={endTime}
-              onChange={e => {
-                setEndTime(e.target.value);
-                handleFilterChange();
-              }}
+              onChange={e => setEndTime(e.target.value)}
               aria-label="종료 시간"
             >
               <option value="">선택</option>
@@ -214,10 +196,7 @@ export function RoomBookingPage() {
               type="number"
               min={1}
               value={attendees}
-              onChange={e => {
-                setAttendees(Math.max(1, Number(e.target.value)));
-                handleFilterChange();
-              }}
+              onChange={e => setAttendees(Math.max(1, Number(e.target.value)))}
               aria-label="참석 인원"
               css={css`
                 box-sizing: border-box;
@@ -245,7 +224,6 @@ export function RoomBookingPage() {
               onChange={e => {
                 const val = e.target.value;
                 setPreferredFloor(val === '' ? null : Number(val));
-                handleFilterChange();
               }}
               aria-label="선호 층"
             >
@@ -276,9 +254,9 @@ export function RoomBookingPage() {
                   key={eq}
                   type="button"
                   onClick={() => {
-                    const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    setEquipment(next);
-                    handleFilterChange();
+                    setEquipment(
+                      selected ? equipment.filter(e => e !== eq) : [...equipment, eq]
+                    );
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
                   aria-pressed={selected}
@@ -344,49 +322,14 @@ export function RoomBookingPage() {
                 gap: 10px;
               `}
             >
-              {availableRooms.map((room: Room) => {
-                const isSelected = selectedRoomId === room.id;
-                return (
-                  <div
-                    key={room.id}
-                    onClick={() => setSelectedRoomId(room.id)}
-                    role="button"
-                    aria-pressed={isSelected}
-                    aria-label={room.name}
-                    css={css`
-                      cursor: pointer;
-                      padding: 14px 16px;
-                      border-radius: 14px;
-                      border: 2px solid ${isSelected ? colors.blue500 : colors.grey200};
-                      background: ${isSelected ? colors.blue50 : colors.white};
-                      transition: all 0.15s;
-                      &:hover {
-                        border-color: ${isSelected ? colors.blue500 : colors.grey300};
-                      }
-                    `}
-                  >
-                    <ListRow
-                      contents={
-                        <ListRow.Text2Rows
-                          top={room.name}
-                          topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                          bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment
-                            .map((e: string) => EQUIPMENT_LABELS[e])
-                            .join(', ')}`}
-                          bottomProps={{ typography: 't7', color: colors.grey600 }}
-                        />
-                      }
-                      right={
-                        isSelected ? (
-                          <Text typography="t7" fontWeight="bold" color={colors.blue500}>
-                            선택됨
-                          </Text>
-                        ) : undefined
-                      }
-                    />
-                  </div>
-                );
-              })}
+              {availableRooms.map((room: Room) => (
+                <RoomCard
+                  key={room.id}
+                  room={room}
+                  isSelected={selectedRoomId === room.id}
+                  onSelect={() => setSelectedRoomId(room.id)}
+                />
+              ))}
             </div>
           )}
 

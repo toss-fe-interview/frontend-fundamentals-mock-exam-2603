@@ -16,7 +16,6 @@ import { DatePicker } from 'components/DatePicker';
 import { MessageBanner } from 'components/MessageBanner';
 import { EmptyState } from 'components/EmptyState';
 
-// 페이지 전용 상수 (타임라인에서만 사용)
 const HOUR_LABELS = TIME_SLOTS.filter(t => t.endsWith(':00'));
 const TIMELINE_START = 9;
 const TIMELINE_END = 20;
@@ -67,8 +66,7 @@ export function ReservationStatusPage() {
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
-  const getRoomName = (roomId: string) =>
-    rooms.find((r: Room) => r.id === roomId)?.name ?? roomId;
+  const getRoomName = (roomId: string) => rooms.find((r: Room) => r.id === roomId)?.name ?? roomId;
 
   return (
     <div
@@ -89,12 +87,7 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       {/* 날짜 선택 */}
-      <Section
-        title="날짜 선택"
-        children={
-          <DatePicker value={date} onChange={setDate} />
-        }
-      />
+      <Section title="날짜 선택" children={<DatePicker value={date} onChange={setDate} />} />
 
       <Spacing size={24} />
       <Border size={8} />
@@ -276,9 +269,7 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       {/* 메시지 배너 */}
-      {message && (
-        <MessageBanner type={message.type} message={message.text} />
-      )}
+      {message && <MessageBanner type={message.type} message={message.text} />}
 
       {/* 내 예약 목록 */}
       <Section
