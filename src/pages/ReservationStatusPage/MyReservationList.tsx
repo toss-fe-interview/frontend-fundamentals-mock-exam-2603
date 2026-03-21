@@ -1,10 +1,11 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useQuery, useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSuspenseQuery, useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { queryKeys, getRooms, getMyReservations, cancelReservation } from 'pages/remotes';
+import { queryKeys, cancelReservation } from 'pages/remotes';
+import { roomsQueryOptions, myReservationsQueryOptions } from './api/queries';
 import type { Room, Reservation, Equipment } from '_tosslib/server/types';
 import { Loader } from 'components/Loader';
 import { ErrorFallback } from 'components/ErrorFallback';
@@ -70,13 +71,13 @@ function ReservationMessageBanner({ message }: { message: Message | null }) {
 function MyReservationContent({ onMessage }: { onMessage: (msg: Message) => void }) {
   const [roomsQuery, myReservationsQuery] = useSuspenseQueries({
     queries: [
-      { queryKey: queryKeys.rooms.all, queryFn: getRooms },
-      { queryKey: queryKeys.myReservations.all, queryFn: getMyReservations },
+      roomsQueryOptions(),
+      myReservationsQueryOptions(),
     ],
   });
 
-  const rooms = roomsQuery.data as Room[];
-  const myReservationList = myReservationsQuery.data as Reservation[];
+  const rooms = roomsQuery.data;
+  const myReservationList = myReservationsQuery.data;
 
   return (
     <div css={css`padding: 0 24px;`}>
@@ -138,7 +139,7 @@ function MyReservationItem({ reservation, onMessage }: {
   reservation: Reservation;
   onMessage: (msg: Message) => void;
 }) {
-  const { data: rooms } = useQuery({ queryKey: queryKeys.rooms.all, queryFn: getRooms }) as { data: Room[] };
+  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
   const roomName = rooms.find(r => r.id === reservation.roomId)?.name ?? reservation.roomId;
 
   return (
