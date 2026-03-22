@@ -1,17 +1,5 @@
-export interface Room {
-  id: string;
-  name: string;
-  floor: number;
-  capacity: number;
-  equipment: string[];
-}
+import { z } from 'zod';
+import { RoomSchema, ReservationSchema } from 'pages/schemas';
 
-export interface Reservation {
-  id: string;
-  roomId: string;
-  date: string;
-  start: string;
-  end: string;
-  attendees: number;
-  equipment: string[];
-}
+export type Room = z.infer<typeof RoomSchema>;
+export type Reservation = z.infer<typeof ReservationSchema>;

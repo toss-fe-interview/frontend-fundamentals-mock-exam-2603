@@ -1,32 +1,34 @@
+import { z } from 'zod';
 import { http } from 'pages/http';
 import { Room, Reservation } from 'pages/types';
+import {
+  RoomSchema,
+  ReservationSchema,
+  CreateReservationResponseSchema,
+  CancelReservationResponseSchema,
+} from 'pages/schemas';
 
-export function getRooms() {
-  return http.get<Room[]>('/api/rooms');
+export async function getRooms(): Promise<Room[]> {
+  const data = await http.get('/api/rooms');
+  return z.array(RoomSchema).parse(data);
 }
 
-export function getReservations(date: string) {
-  return http.get<Reservation[]>(`/api/reservations?date=${date}`);
+export async function getReservations(date: string): Promise<Reservation[]> {
+  const data = await http.get(`/api/reservations?date=${date}`);
+  return z.array(ReservationSchema).parse(data);
 }
 
-export function createReservation(data: {
-  roomId: string;
-  date: string;
-  start: string;
-  end: string;
-  attendees: number;
-  equipment: string[];
-}) {
-  return http.post<typeof data, { ok: boolean; reservation?: unknown; code?: string; message?: string }>(
-    '/api/reservations',
-    data
-  );
+export async function createReservation(data: Omit<Reservation, 'id'>) {
+  const res = await http.post('/api/reservations', data);
+  return CreateReservationResponseSchema.parse(res);
 }
 
-export function getMyReservations() {
-  return http.get<Reservation[]>('/api/my-reservations');
+export async function getMyReservations(): Promise<Reservation[]> {
+  const data = await http.get('/api/my-reservations');
+  return z.array(ReservationSchema).parse(data);
 }
 
-export function cancelReservation(id: string) {
-  return http.delete<{ ok: boolean }>(`/api/reservations/${id}`);
+export async function cancelReservation(id: string) {
+  const res = await http.delete(`/api/reservations/${id}`);
+  return CancelReservationResponseSchema.parse(res);
 }
