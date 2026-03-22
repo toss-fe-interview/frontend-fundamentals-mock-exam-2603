@@ -282,3 +282,76 @@ const getRoomName = (roomId) => rooms.find(...)?.name;
 **오버 엔지니어링 판단: 카드 목록 래퍼**
 
 카드 목록의 레이아웃 div(`display: flex; flex-direction: column; gap: 10px`)도 how에 해당하지만, `ReservationCard.List` 같은 래퍼로 추상화하는 것은 이득보다 비용이 크다. 이 div 하나 때문에 시점 이동이 발생하거나 코드 이해가 어려워지지 않으므로 그대로 둔다.
+
+### 4. RoomBookingPage — URL을 Single Source of Truth로 전환
+
+**파일**: `src/pages/RoomBookingPage/index.tsx`
+
+**핵심 문제**: 필터 state 6개가 각각 `useState`로 선언되고, `useEffect`로 URL 쿼리 파라미터와 양방향 동기화하고 있었다. state와 URL이라는 **두 출처**가 존재하여 동기화 코드가 필요했고, 이 동기화 자체가 불필요한 how였다.
+
+**Before** — state와 URL 이중 관리 + useEffect 동기화
+
+```tsx
+const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
+const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
+const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
+const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
+const [equipment, setEquipment] = useState<string[]>(
+  searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
+);
+const [preferredFloor, setPreferredFloor] = useState<number | null>(
+  searchParams.get('floor') ? Number(searchParams.get('floor')) : null
+);
+
+// state → URL 동기화
+useEffect(() => {
+  const params: Record<string, string> = {};
+  if (date) params.date = date;
+  if (startTime) params.startTime = startTime;
+  // ... 6개 필드 전부 수동 매핑
+  setSearchParams(params, { replace: true });
+}, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
+
+// 필터 변경마다 호출
+const handleFilterChange = () => {
+  setSelectedRoomId(null);
+  setErrorMessage(null);
+};
+
+// onChange마다 setState + handleFilterChange 두 번 호출
+onChange={e => { setStartTime(e.target.value); handleFilterChange(); }}
+```
+
+**After** — URL이 유일한 진실의 원천
+
+```tsx
+// URL에서 직접 파생 — useState 없음
+const date = searchParams.get('date') || formatDate(new Date());
+const startTime = searchParams.get('startTime') || '';
+const endTime = searchParams.get('endTime') || '';
+const attendees = Number(searchParams.get('attendees')) || 1;
+const equipment = searchParams.get('equipment')?.split(',').filter(Boolean) ?? [];
+const preferredFloor = searchParams.get('floor') ? Number(searchParams.get('floor')) : null;
+
+// URL 업데이트 + 선택 초기화를 하나로 통합
+const updateFilter = (key: string, value: string) => {
+  setSearchParams(prev => {
+    const next = new URLSearchParams(prev);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    return next;
+  }, { replace: true });
+  setSelectedRoomId(null);
+  setErrorMessage(null);
+};
+
+// onChange가 단순해짐
+onChange={e => updateFilter('startTime', e.target.value)}
+```
+
+**판단 근거**
+- `useEffect` 제거 — state→URL 동기화라는 간접 경로가 사라졌다.
+- `handleFilterChange` 제거 — `updateFilter`에 선택 초기화가 통합되었다.
+- 6개 `useState` → 순수 파생값 — URL이 유일한 출처이므로 state 중복이 없다.
+- `selectedRoomId`와 `errorMessage`만 `useState`로 남아있다. 이 둘은 URL에 저장할 필요가 없는 UI 인터랙션 상태이므로 적절하다.
+- 기존 동작(링크 공유, 뒤로가기 시 필터 유지)이 그대로 유지된다.
