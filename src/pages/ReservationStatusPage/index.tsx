@@ -9,6 +9,7 @@ import { EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { formatDate } from 'shared/utils/reservationTime';
 import DateSelectionSection from './components/DateSelectionSection';
 import ReservationTimelineSection from './components/ReservationTimelineSection';
+import MessageBanner from './components/MessageBanner';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -94,24 +95,7 @@ export function ReservationStatusPage() {
             padding: 0 24px;
           `}
         >
-          <div
-            css={css`
-              padding: 10px 14px;
-              border-radius: 10px;
-              background: ${message.type === 'success' ? colors.blue50 : colors.red50};
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            `}
-          >
-            <Text
-              typography="t7"
-              fontWeight="medium"
-              color={message.type === 'success' ? colors.blue600 : colors.red500}
-            >
-              {message.text}
-            </Text>
-          </div>
+          <MessageBanner type={message.type} text={message.text} />
           <Spacing size={12} />
         </div>
       )}
