@@ -127,13 +127,13 @@ export function RoomBookingPage() {
 
         {/* 날짜 */}
         <div css={css`display: flex; flex-direction: column; gap: 6px;`}>
-          <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>날짜</Text>
+          <Text as="label" htmlFor="booking-date" typography="t7" fontWeight="medium" color={colors.grey600}>날짜</Text>
           <input
+            id="booking-date"
             type="date"
             value={date}
             min={formatDate(new Date())}
             onChange={e => handleFilterChange({ date: e.target.value })}
-            aria-label="날짜"
             css={inputFieldCss}
           />
         </div>
@@ -173,13 +173,13 @@ export function RoomBookingPage() {
         {/* 참석 인원 + 선호 층 */}
         <div css={css`display: flex; gap: 12px;`}>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>참석 인원</Text>
+            <Text as="label" htmlFor="booking-attendees" typography="t7" fontWeight="medium" color={colors.grey600}>참석 인원</Text>
             <input
+              id="booking-attendees"
               type="number"
               min={1}
               value={attendees}
               onChange={e => handleFilterChange({ attendees: Math.max(1, Number(e.target.value)) })}
-              aria-label="참석 인원"
               css={inputFieldCss}
             />
           </div>
