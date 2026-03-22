@@ -7,6 +7,7 @@ import { TIME_SLOTS } from 'constants/time';
 import { formatDate } from 'utils/format';
 import { roomQuery } from 'queries/room.query';
 import { InputField } from 'components/InputField';
+import { SectionTitle } from 'components/SectionTitle';
 import { ToggleGroup } from 'components/ToggleGroup';
 import type { BookingFilters } from '../hooks/useBookingFilters';
 
@@ -31,9 +32,7 @@ export function BookingFilter({ title, filters, onFilterChange }: Props) {
         padding: 0 24px;
       `}
     >
-      <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-        {title}
-      </Text>
+      <SectionTitle title={title} />
       <Spacing size={16} />
 
       <InputField.Date

@@ -7,6 +7,7 @@ import { roomQuery } from 'queries/room.query';
 import { reservationQuery } from 'queries/reservation.query';
 import { reservationMutation } from 'mutations/reservation.mutation';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
+import { SectionTitle } from 'components/SectionTitle';
 
 interface Props {
   title: string;
@@ -20,16 +21,10 @@ export function MyReservationList({ title, onCancelSuccess, onCancelError }: Pro
 
   return (
     <div css={css`padding: 0 24px;`}>
-      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          {title}
-        </Text>
-        {myReservationList.length > 0 ? (
-          <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-            {myReservationList.length}건
-          </Text>
-        ) : null}
-      </div>
+      <SectionTitle
+        title={title}
+        description={myReservationList.length > 0 ? `${myReservationList.length}건` : undefined}
+      />
       <Spacing size={16} />
 
       {myReservationList.length === 0 ? (

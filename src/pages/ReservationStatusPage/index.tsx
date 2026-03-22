@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { InputField } from 'components/InputField';
+import { SectionTitle } from 'components/SectionTitle';
 import { ReservationTimeline } from './components/ReservationTimeline';
 import { MyReservationList } from './components/MyReservationList';
 import { formatDate } from 'utils/format';
@@ -41,9 +42,7 @@ export function ReservationStatusPage() {
           padding: 0 24px;
         `}
       >
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          날짜 선택
-        </Text>
+        <SectionTitle title="날짜 선택" />
         <Spacing size={16} />
         <InputField.Date aria-label="날짜" value={date} onValueChange={setDate} min={TODAY} />
       </div>

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomQuery } from 'queries/room.query';
+import { SectionTitle } from 'components/SectionTitle';
 import { reservationQuery } from 'queries/reservation.query';
 import type { ReservationDto } from 'models/reservation.dto';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
@@ -27,9 +28,7 @@ export function ReservationTimeline({ title, date }: Props) {
         padding: 0 24px;
       `}
     >
-      <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-        {title}
-      </Text>
+      <SectionTitle title={title} />
       <Spacing size={16} />
 
       <div
