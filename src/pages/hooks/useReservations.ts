@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { getReservations } from 'pages/remotes';
+import { queryKeys } from 'pages/queryKeys';
 
 export function useReservations(date: string) {
-  return useQuery(['reservations', date], () => getReservations(date), {
+  return useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), {
     enabled: !!date,
   });
 }

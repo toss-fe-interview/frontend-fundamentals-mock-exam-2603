@@ -1,13 +1,14 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { cancelReservation } from 'pages/remotes';
+import { queryKeys } from 'pages/queryKeys';
 
 export function useCancelReservation() {
   const queryClient = useQueryClient();
 
   return useMutation((id: string) => cancelReservation(id), {
     onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
+      queryClient.invalidateQueries(queryKeys.reservations.all);
+      queryClient.invalidateQueries(queryKeys.myReservations);
     },
   });
 }
