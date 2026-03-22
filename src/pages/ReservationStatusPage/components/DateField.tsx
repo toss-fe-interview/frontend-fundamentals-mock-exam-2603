@@ -20,6 +20,7 @@ export function DateField({ label, onValueChange, ...inputProps }: Props) {
         {label}
       </Text>
       <Spacing size={16} />
+
       <input
         type="date"
         {...inputProps}

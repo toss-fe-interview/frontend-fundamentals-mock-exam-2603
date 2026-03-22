@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -8,6 +8,7 @@ import { reservationQuery } from 'queries/reservation.query';
 import type { ReservationDto } from 'models/reservation.dto';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
 import { TOTAL_MINUTES, timeToMinutes } from 'constants/time';
+import { groupBy } from 'es-toolkit';
 
 interface Props {
   label: string;
@@ -17,6 +18,8 @@ interface Props {
 export function ReservationTimeline({ label, date }: Props) {
   const { data: rooms = [] } = useQuery(roomQuery.list());
   const { data: reservations = [] } = useQuery(reservationQuery.list({ date }));
+
+  const reservationsByRoom = useMemo(() => groupBy(reservations, reservation => reservation.roomId), [reservations]);
 
   return (
     <div
@@ -37,16 +40,17 @@ export function ReservationTimeline({ label, date }: Props) {
         `}
       >
         <TimelineHeader start={9} end={20} />
-
-        {/* 회의실별 예약 행 */}
-        {rooms.map((room, index) => (
-          <ReservationRow
-            key={room.id}
-            roomName={room.name}
-            reservations={reservations.filter(reservation => reservation.roomId === room.id)}
-            index={index}
-          />
-        ))}
+        <div
+          css={css`
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+          `}
+        >
+          {rooms.map(room => (
+            <ReservationRow key={room.id} roomName={room.name} timeBlocks={reservationsByRoom[room.id] ?? []} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -109,11 +113,10 @@ function TimelineHeader({ start, end }: TimelineHeaderProps) {
 
 interface ReservationRowProps {
   roomName: string;
-  reservations: ReservationDto[];
-  index: number;
+  timeBlocks: ReservationDto[];
 }
 
-function ReservationRow({ roomName, reservations, index }: ReservationRowProps) {
+function ReservationRow({ roomName, timeBlocks }: ReservationRowProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
 
   return (
@@ -122,7 +125,6 @@ function ReservationRow({ roomName, reservations, index }: ReservationRowProps) 
         display: flex;
         align-items: center;
         height: 32px;
-        ${index > 0 ? 'margin-top: 4px;' : ''}
       `}
     >
       <div
@@ -154,7 +156,7 @@ function ReservationRow({ roomName, reservations, index }: ReservationRowProps) 
           overflow: visible;
         `}
       >
-        {reservations.map(reservation => {
+        {timeBlocks.map(reservation => {
           const left = toTimelinePosition(reservation.start);
           const width = toTimelinePosition(reservation.end) - toTimelinePosition(reservation.start);
           const isActive = activeId === reservation.id;
@@ -186,6 +188,7 @@ function ReservationRow({ roomName, reservations, index }: ReservationRowProps) 
                   }
                 `}
               />
+              {/* TODO: Tooltip 컴포넌트 로 정의 */}
               {isActive && (
                 <div
                   role="tooltip"

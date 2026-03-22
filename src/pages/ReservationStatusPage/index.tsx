@@ -1,11 +1,10 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Button } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { DateField } from './components/DateField';
 import { ReservationTimeline } from './components/ReservationTimeline';
-import { MessageBanner } from './components/MessageBanner';
 import { MyReservationList } from './components/MyReservationList';
 import { formatDate } from 'utils/format';
 import { useFlashMessage } from './hooks/useFlashMessage';
@@ -74,5 +73,25 @@ function Divider() {
       <Border size={8} />
       <Spacing size={24} />
     </>
+  );
+}
+
+interface MessageBannerProps {
+  message: string;
+  variant: 'success' | 'error';
+}
+
+function MessageBanner({ message, variant }: MessageBannerProps) {
+  const isSuccess = variant === 'success';
+
+  return (
+    <div css={css`padding: 0 24px;`}>
+      <div css={css`padding: 10px 14px; border-radius: 10px; background: ${isSuccess ? colors.blue50 : colors.red50}; display: flex; align-items: center; gap: 8px;`}>
+        <Text typography="t7" fontWeight="medium" color={isSuccess ? colors.blue600 : colors.red500}>
+          {message}
+        </Text>
+      </div>
+      <Spacing size={12} />
+    </div>
   );
 }

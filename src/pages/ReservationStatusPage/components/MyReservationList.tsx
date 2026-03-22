@@ -1,5 +1,4 @@
 import { css } from '@emotion/react';
-import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Mutation } from '@suspensive/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
@@ -18,8 +17,6 @@ interface Props {
 export function MyReservationList({ label, onCancelSuccess, onCancelError }: Props) {
   const { data: rooms = [] } = useQuery(roomQuery.list());
   const { data: myReservationList = [] } = useQuery(reservationQuery.myList());
-
-  const roomMap = useMemo(() => new Map(rooms.map(room => [room.id, room.name])), [rooms]);
 
   return (
     <div css={css`padding: 0 24px;`}>
@@ -44,7 +41,7 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
       ) : (
         <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
           {myReservationList.map(reservation => {
-            const roomName = roomMap.get(reservation.roomId) ?? '';
+            const roomName = rooms.find(room => room.id === reservation.roomId)?.name ?? '';
             const equipmentText =
               reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음';
             const description = `${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${equipmentText}`;
