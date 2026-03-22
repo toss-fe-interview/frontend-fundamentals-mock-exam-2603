@@ -1,22 +1,28 @@
 import { http } from './http';
 import type { Reservation } from 'models/reservation.model';
 
-export function getReservations(date: string) {
-  return http.get<Reservation[]>(`/api/reservations?date=${date}`);
-}
-
-export function createReservation(data: {
+export interface CreateReservationRequest {
   roomId: string;
   date: string;
   start: string;
   end: string;
   attendees: number;
   equipment: string[];
-}) {
-  return http.post<typeof data, { ok: boolean; reservation?: unknown; code?: string; message?: string }>(
-    '/api/reservations',
-    data
-  );
+}
+
+export interface CreateReservationResponse {
+  ok: boolean;
+  reservation?: unknown;
+  code?: string;
+  message?: string;
+}
+
+export function getReservations(date: string) {
+  return http.get<Reservation[]>(`/api/reservations?date=${date}`);
+}
+
+export function createReservation(data: CreateReservationRequest) {
+  return http.post<CreateReservationRequest, CreateReservationResponse>('/api/reservations', data);
 }
 
 export function getMyReservations() {
