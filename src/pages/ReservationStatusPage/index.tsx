@@ -6,6 +6,7 @@ import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import type { Room, Reservation } from 'pages/remotes';
+import { AlertBanner } from 'pages/components/AlertBanner';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'pages/constants';
 import { formatDate, timeToMinutes } from 'pages/utils';
 
@@ -183,21 +184,7 @@ export function ReservationStatusPage() {
       {/* 메시지 배너 */}
       {message && (
         <div css={css`padding: 0 24px;`}>
-          <div
-            css={css`
-              padding: 10px 14px; border-radius: 10px;
-              background: ${message.type === 'success' ? colors.blue50 : colors.red50};
-              display: flex; align-items: center; gap: 8px;
-            `}
-          >
-            <Text
-              typography="t7"
-              fontWeight="medium"
-              color={message.type === 'success' ? colors.blue600 : colors.red500}
-            >
-              {message.text}
-            </Text>
-          </div>
+          <AlertBanner type={message.type} text={message.text} onDismiss={() => setMessage(null)} />
           <Spacing size={12} />
         </div>
       )}

@@ -9,6 +9,7 @@ import type { Equipment } from 'pages/remotes';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
 import { useBookingFilter } from './useBookingFilter';
 import { useAvailableRooms } from './useAvailableRooms';
+import { AlertBanner } from 'pages/components/AlertBanner';
 import { formatDate } from 'pages/utils';
 import axios from 'axios';
 
@@ -44,13 +45,18 @@ export function RoomBookingPage() {
 
   const { validationError, isFilterComplete, availableRooms, floors } = useAvailableRooms(rooms, reservations, filter);
 
+  const showError = (msg: string) => {
+    setErrorMessage(msg);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const handleBook = async () => {
     if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
+      showError('회의실을 선택해주세요.');
       return;
     }
     if (!startTime || !endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
+      showError('시작 시간과 종료 시간을 선택해주세요.');
       return;
     }
 
@@ -70,7 +76,7 @@ export function RoomBookingPage() {
       }
 
       const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
+      showError(errResult.message ?? '예약에 실패했습니다.');
       setSelectedRoomId(null);
     } catch (err: unknown) {
       let serverMessage = '예약에 실패했습니다.';
@@ -78,7 +84,7 @@ export function RoomBookingPage() {
         const data = err.response?.data as { message?: string } | undefined;
         serverMessage = data?.message ?? serverMessage;
       }
-      setErrorMessage(serverMessage);
+      showError(serverMessage);
       setSelectedRoomId(null);
     }
   };
@@ -105,14 +111,7 @@ export function RoomBookingPage() {
       {errorMessage && (
         <div css={css`padding: 0 24px;`}>
           <Spacing size={12} />
-          <div
-            css={css`
-              padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
-              display: flex; align-items: center; gap: 8px;
-            `}
-          >
-            <Text typography="t7" fontWeight="medium" color={colors.red500}>{errorMessage}</Text>
-          </div>
+          <AlertBanner type="error" text={errorMessage} onDismiss={() => setErrorMessage(null)} />
         </div>
       )}
 
