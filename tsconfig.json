@@ -37,7 +37,8 @@
       "utils/*": ["utils/*"],
       "hooks/*": ["hooks/*"],
       "stores/*": ["stores/*"],
-      "apis/*": ["apis/*"]
+      "apis/*": ["apis/*"],
+      "queries/*": ["queries/*"]
     }
   },
   "include": ["src"],
