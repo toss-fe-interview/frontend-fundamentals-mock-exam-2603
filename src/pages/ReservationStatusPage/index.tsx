@@ -71,6 +71,11 @@ export function ReservationStatusPage() {
       <Top.Top03 css={css`padding-left: 24px; padding-right: 24px;`}>
         회의실 예약
       </Top.Top03>
+      <div css={css`padding: 0 24px;`}>
+        <Text typography="t7" color={colors.grey400}>
+          현황을 확인하고, 원하는 시간대에 예약해보세요
+        </Text>
+      </div>
 
       <Spacing size={24} />
 
@@ -149,7 +154,12 @@ export function ReservationStatusPage() {
                     const width = ((timeToMinutes(res.end) - timeToMinutes(res.start)) / TOTAL_MINUTES) * 100;
                     const isActive = activeReservation === res.id;
                     return (
-                      <div key={res.id} css={css`position: absolute; left: ${left}%; width: ${width}%; height: 100%;`}>
+                      <div
+                        key={res.id}
+                        css={css`position: absolute; left: ${left}%; width: ${width}%; height: 100%;`}
+                        onMouseEnter={() => setActiveReservation(res.id)}
+                        onMouseLeave={() => { if (activeReservation === res.id) setActiveReservation(null); }}
+                      >
                         <button
                           type="button"
                           aria-label={`${room.name} ${res.start}-${res.end} 예약 상세`}
