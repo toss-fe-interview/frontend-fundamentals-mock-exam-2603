@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { Border, Spacing, Text, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import axios from 'axios';
 import { useReservationsByDateQuery } from 'pages/ReservationStatusPage/hooks/useReservationsByDateQuery';
 import { useRoomsQuery } from 'pages/ReservationStatusPage/hooks/useRoomsQuery';
 import { useState } from 'react';
@@ -9,7 +8,7 @@ import { useNavigate } from 'react-router-dom';
 import AvailableRoomsSection from './components/AvailableRoomsSection';
 import BookingFiltersSection from './components/BookingFiltersSection';
 import { useBookingFiltersState } from './hooks/useBookingFiltersState';
-import { useCreateReservationMutation } from './hooks/useCreateReservationMutation';
+import { useBookingSubmission } from './hooks/useBookingSubmission';
 import { getAvailableFloors, getAvailableRooms, validateBookingFilters } from './utils/bookingFilters';
 
 export function RoomBookingPage() {
@@ -30,16 +29,23 @@ export function RoomBookingPage() {
     setStartTime,
   } = useBookingFiltersState();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { rooms } = useRoomsQuery();
   const { reservations } = useReservationsByDateQuery(date);
-  const { createReservation, isPending } = useCreateReservationMutation();
+  const { clearErrorMessage, errorMessage, handleBook, isPending } = useBookingSubmission({
+    attendees,
+    date,
+    endTime,
+    equipment,
+    onResetSelection: () => setSelectedRoomId(null),
+    selectedRoomId,
+    startTime,
+  });
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
     setSelectedRoomId(null);
-    setErrorMessage(null);
+    clearErrorMessage();
   };
 
   const updateFilter =
@@ -75,45 +81,6 @@ export function RoomBookingPage() {
     rooms,
     startTime,
   });
-
-  const handleBook = async () => {
-    if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
-      return;
-    }
-    if (!startTime || !endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
-      return;
-    }
-
-    try {
-      const result = await createReservation({
-        roomId: selectedRoomId,
-        date,
-        start: startTime,
-        end: endTime,
-        attendees,
-        equipment,
-      });
-
-      if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
-        return;
-      }
-
-      const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
-      setSelectedRoomId(null);
-    } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
-      if (axios.isAxiosError(err)) {
-        const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
-      }
-      setErrorMessage(serverMessage);
-      setSelectedRoomId(null);
-    }
-  };
 
   return (
     <div
