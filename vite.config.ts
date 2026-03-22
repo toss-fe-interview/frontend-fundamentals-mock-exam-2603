@@ -33,6 +33,9 @@ export default defineConfig({
       utils: path.resolve(__dirname, 'src/utils'),
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
+      lib: path.resolve(__dirname, 'src/lib'),
+      queries: path.resolve(__dirname, 'src/queries'),
+      mutations: path.resolve(__dirname, 'src/mutations'),
     },
   },
   server: {
