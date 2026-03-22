@@ -6,7 +6,7 @@ import { colors } from '_tosslib/constants/colors';
 import { useCreateReservation } from 'hooks/mutations';
 import { MessageBanner } from 'components/MessageBanner';
 import axios from 'axios';
-import type { FilterValues } from '../BookingFilter/BookingFilterForm';
+import type { FilterValues } from '../../types';
 import { RoomCard } from './RoomCard';
 import { useAvailableRooms } from '../../hooks/useAvailableRooms';
 

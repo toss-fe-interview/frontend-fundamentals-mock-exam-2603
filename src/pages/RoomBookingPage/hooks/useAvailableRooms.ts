@@ -1,5 +1,5 @@
 import { useSuspenseRooms, useSuspenseReservations } from 'hooks/queries';
-import type { FilterValues } from '../components/BookingFilter/BookingFilterForm';
+import type { FilterValues } from '../types';
 
 export function useAvailableRooms(filters: FilterValues) {
   const { data: rooms } = useSuspenseRooms();

@@ -3,29 +3,21 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { formatDate } from 'utils/date';
 import { AsyncErrorBoundary } from 'components/AsyncErrorBoundary';
 import { AvailableRoomCount, AvailableRoomList, AvailableRoomListSkeleton, BookingFilterForm } from './components';
-import type { FilterValues } from './components/BookingFilter/BookingFilterForm';
-
-function parseInitialFilters(): FilterValues & { isComplete: boolean } {
-  const params = new URLSearchParams(window.location.search);
-  const date = params.get('date') || formatDate(new Date());
-  const startTime = params.get('startTime') || '';
-  const endTime = params.get('endTime') || '';
-  const attendees = Number(params.get('attendees')) || 1;
-  const equipment = params.get('equipment') ? params.get('equipment')!.split(',').filter(Boolean) : [];
-  const preferredFloor = params.get('floor') ? Number(params.get('floor')) : null;
-
-  const hasTime = startTime !== '' && endTime !== '';
-  const isComplete = hasTime && endTime > startTime && attendees >= 1;
-
-  return { date, startTime, endTime, attendees, equipment, preferredFloor, isComplete };
-}
+import type { FilterValues } from './types';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const [filterValues, setFilterValues] = useState(parseInitialFilters);
+  const [filterValues, setFilterValues] = useState<FilterValues & { isComplete: boolean }>({
+    date: '',
+    startTime: '',
+    endTime: '',
+    attendees: 1,
+    equipment: [],
+    preferredFloor: null,
+    isComplete: false,
+  });
 
   return (
     <div css={containerStyle}>

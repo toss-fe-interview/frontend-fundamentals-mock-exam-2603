@@ -1,6 +1,6 @@
 import { Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import type { FilterValues } from '../BookingFilter/BookingFilterForm';
+import type { FilterValues } from '../../types';
 import { useAvailableRooms } from '../../hooks/useAvailableRooms';
 
 interface AvailableRoomCountProps {
