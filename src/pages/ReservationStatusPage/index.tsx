@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
@@ -50,6 +50,19 @@ export function ReservationStatusPage() {
   };
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
+
+  const dismissTooltip = useCallback(() => setActiveReservation(null), []);
+
+  useEffect(() => {
+    if (!activeReservation) return;
+    const handleKey = (e: KeyboardEvent) => { if (e.key === 'Escape') dismissTooltip(); };
+    document.addEventListener('keydown', handleKey);
+    document.addEventListener('click', dismissTooltip);
+    return () => {
+      document.removeEventListener('keydown', handleKey);
+      document.removeEventListener('click', dismissTooltip);
+    };
+  }, [activeReservation, dismissTooltip]);
 
   const getRoomName = (roomId: string) => rooms.find(r => r.id === roomId)?.name ?? roomId;
 
@@ -140,7 +153,7 @@ export function ReservationStatusPage() {
                         <button
                           type="button"
                           aria-label={`${room.name} ${res.start}-${res.end} 예약 상세`}
-                          onClick={() => setActiveReservation(isActive ? null : res.id)}
+                          onClick={e => { e.stopPropagation(); setActiveReservation(isActive ? null : res.id); }}
                           css={css`
                             all: unset; box-sizing: border-box;
                             width: 100%; height: 100%; background: ${colors.blue400}; border-radius: 4px;
