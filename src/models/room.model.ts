@@ -14,6 +14,7 @@ export type Room = z.infer<typeof RoomSchema>;
 export const RoomArraySchema = z.array(RoomSchema);
 
 export type FilterRoom = (room: Room) => boolean;
+export type OrderByRoom = (a: Room, b: Room) => number;
 
 export function filterByCapacity(room: Room, attendees: number) {
   return room.capacity >= attendees;

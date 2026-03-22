@@ -2,18 +2,19 @@ import { css } from '@emotion/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
 import { Text, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { type FilterRoom } from 'models/room.model';
+import { type FilterRoom, type OrderByRoom } from 'models/room.model';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { useSelectedRoomId } from 'hooks/use-selected-room-id';
 import { EQUIPMENT_LABELS } from 'constants/reservation';
 
 interface RoomListProps {
   filters?: FilterRoom[];
+  orderBy?: OrderByRoom;
   limit?: number;
 }
 
-export function RoomList({ filters, limit }: RoomListProps) {
-  const { data } = useSuspenseQuery(roomsQueryOptions({ filters, limit }));
+export function RoomList({ filters, orderBy, limit }: RoomListProps) {
+  const { data } = useSuspenseQuery(roomsQueryOptions({ filters, orderBy, limit }));
 
   if (data.length === 0) {
     return <RoomList.Empty />;
