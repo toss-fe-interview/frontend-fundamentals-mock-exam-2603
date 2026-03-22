@@ -9,6 +9,7 @@ import { formatDateToYYYYMMDD } from 'utils/format';
 import { useNavigationMessage, type NavigationMessage } from 'hooks/use-navigation-message';
 import { Timeline } from 'components/Timeline';
 import { ReservationList } from 'components/ReservationList';
+import { queryKeys } from 'queries/query-keys';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -54,7 +55,7 @@ export function ReservationStatusPage() {
         <ErrorBoundary
           FallbackComponent={ReservationList.Error}
           onReset={() => {
-            queryClient.invalidateQueries({ queryKey: ['myReservations'] });
+            queryClient.invalidateQueries({ queryKey: queryKeys.reservations.my() });
           }}
         >
           <Suspense fallback={<ReservationList.Loading />}>

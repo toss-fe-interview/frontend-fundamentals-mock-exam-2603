@@ -1,9 +1,10 @@
 import { queryOptions } from '@tanstack/react-query';
 import { getReservations, getMyReservations } from 'apis/reservations';
+import { queryKeys } from './query-keys';
 
 export function reservationsQueryOptions(date: string) {
   return queryOptions({
-    queryKey: ['reservations', date] as const,
+    queryKey: queryKeys.reservations.byDate(date),
     queryFn: () => getReservations(date),
     enabled: !!date,
   });
@@ -11,7 +12,7 @@ export function reservationsQueryOptions(date: string) {
 
 export function myReservationsQueryOptions() {
   return queryOptions({
-    queryKey: ['myReservations'] as const,
+    queryKey: queryKeys.reservations.my(),
     queryFn: getMyReservations,
   });
 }

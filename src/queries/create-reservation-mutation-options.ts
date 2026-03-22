@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createReservation } from 'apis/reservations';
+import { createReservation, type CreateReservationRequest } from 'apis/reservations';
+import { queryKeys } from './query-keys';
 
 interface UseCreateReservationOptions {
   onSuccess?: () => void;
@@ -10,11 +11,10 @@ export function useCreateReservationMutation(options?: UseCreateReservationOptio
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
+    mutationFn: (data: CreateReservationRequest) => createReservation(data),
     onSuccess: (result, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['reservations', variables.date] });
-      queryClient.invalidateQueries({ queryKey: ['myReservations'] });
+      queryClient.invalidateQueries({ queryKey: queryKeys.reservations.byDate(variables.date) });
+      queryClient.invalidateQueries({ queryKey: queryKeys.reservations.my() });
 
       if ('ok' in result && result.ok) {
         options?.onSuccess?.();

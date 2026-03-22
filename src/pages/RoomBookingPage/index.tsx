@@ -19,6 +19,7 @@ import { useBookingEquipment } from 'hooks/use-booking-equipment';
 import { useBookingFloor } from 'hooks/use-booking-floor';
 import { useSelectedRoomId } from 'hooks/use-selected-room-id';
 import { RoomList } from 'components/RoomList';
+import { queryKeys } from 'queries/query-keys';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -126,7 +127,7 @@ export function RoomBookingPage() {
 
           <ErrorBoundary
             FallbackComponent={RoomList.Error}
-            onReset={() => queryClient.invalidateQueries({ queryKey: ['rooms'] })}
+            onReset={() => queryClient.invalidateQueries({ queryKey: queryKeys.rooms() })}
           >
             <Suspense fallback={<RoomList.Loading />}>
               <RoomList
