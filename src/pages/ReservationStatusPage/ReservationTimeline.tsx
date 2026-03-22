@@ -4,7 +4,7 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
-import { getTimeSlots } from 'utils/time';
+import { getTimeSlots, TIMELINE_START_HOUR, TIMELINE_END_HOUR } from 'utils/time';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -14,14 +14,12 @@ const EQUIPMENT_LABELS: Record<string, string> = {
 };
 
 const HOUR_LABELS = getTimeSlots().filter(t => t.endsWith(':00'));
-const TIMELINE_START = 9;
-const TIMELINE_END = 20;
-const TOTAL_MINUTES = (TIMELINE_END - TIMELINE_START) * 60;
+const TOTAL_MINUTES = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60;
 
 function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
 
-  return (h - TIMELINE_START) * 60 + m;
+  return (h - TIMELINE_START_HOUR) * 60 + m;
 }
 
 interface ReservationTimelineProps {
@@ -167,6 +165,7 @@ export function ReservationTimeline({ date }: ReservationTimelineProps) {
                         }
                       `}
                     />
+
                     {isActive && (
                       <div
                         role="tooltip"
@@ -190,7 +189,9 @@ export function ReservationTimeline({ date }: ReservationTimelineProps) {
                         <div>
                           {res.start} ~ {res.end}
                         </div>
+
                         <div>{res.attendees}명</div>
+
                         {res.equipment.length > 0 && (
                           <div>{res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}</div>
                         )}
