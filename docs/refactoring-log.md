@@ -419,3 +419,69 @@ onChange={e => updateFilter('startTime', e.target.value)}
 - `Chip`의 props(`selected`, `onClick`, `children`)로 "선택 가능한 칩"임을 예측할 수 있다. selected/unselected 스타일 분기는 내부 관심사다.
 - 장비 목록의 map, toggle 로직은 페이지에 그대로 남아있어서 **어떤 칩이 있고 클릭하면 어떻게 동작하는지** 외부에서 읽힌다.
 - `ChipGroup`으로 묶지 않은 이유: 묶으면 어떤 칩이 렌더링되는지 외부에서 보이지 않는다. `ChipGroup`의 `options` props는 인터페이스가 아니라 데이터 통로일 뿐이다.
+
+### 6. validateFilters, getAvailableRooms 순수 함수 추출 + RoomCard 분리
+
+**파일**: `src/pages/RoomBookingPage/index.tsx` (순수 함수), `src/pages/components/RoomCard.tsx`
+
+**핵심 문제**: 입력 검증 로직과 필터링/정렬 로직이 컴포넌트 본문에 인라인으로 존재하여, 페이지가 "what"이 아닌 "how"를 읽게 만들고 있었다. 회의실 카드도 selected/unselected CSS + ListRow 조합이 노출되어 있었다.
+
+**Before** — 검증·필터링 로직이 인라인으로 노출
+
+```tsx
+// 입력 검증: 조건 분기가 인라인
+let validationError: string | null = null;
+const hasTimeInputs = startTime !== '' && endTime !== '';
+if (hasTimeInputs) {
+  if (endTime <= startTime) {
+    validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
+  } else if (attendees < 1) {
+    validationError = '참석 인원은 1명 이상이어야 합니다.';
+  }
+}
+
+// 필터링: 5가지 조건 + 정렬이 18줄에 걸쳐 인라인
+const availableRooms = isFilterComplete
+  ? rooms
+      .filter(room => {
+        if (room.capacity < attendees) return false;
+        if (!equipment.every(...)) return false;
+        if (preferredFloor !== null && ...) return false;
+        const hasConflict = reservations.some(...);
+        ...
+      })
+      .sort(...)
+  : [];
+
+// 회의실 카드: CSS + ListRow 조합이 인라인
+<div css={css`border: 2px solid ${isSelected ? colors.blue500 : ...}; ...`}>
+  <ListRow contents={<ListRow.Text2Rows top={room.name} bottom={...} />} ... />
+</div>
+```
+
+**After** — what만 보임
+
+```tsx
+// 검증: "필터를 검증한다"
+const validationError = hasTimeInputs ? validateFilters({ startTime, endTime, attendees }) : null;
+
+// 필터링: "가능한 회의실을 가져온다"
+const availableRooms = isFilterComplete
+  ? getAvailableRooms(rooms, reservations, { date, startTime, endTime, attendees, equipment, preferredFloor })
+  : [];
+
+// 카드: props로 UI 예측 가능
+<RoomCard
+  name={room.name}
+  floor={room.floor}
+  capacity={room.capacity}
+  equipment={room.equipment}
+  selected={selectedRoomId === room.id}
+  onClick={() => setSelectedRoomId(room.id)}
+/>
+```
+
+**판단 근거**
+- `validateFilters`와 `getAvailableRooms`는 순수 함수로, 컴포넌트에 의존하지 않는다. 페이지에서는 함수 이름만으로 "무엇을 하는지" 읽힌다.
+- `RoomCard`의 props(`name`, `floor`, `capacity`, `equipment`, `selected`, `onClick`)로 "이름, 층, 인원, 장비를 보여주는 선택 가능한 카드"임을 예측할 수 있다. `room` 객체를 통째로 넘기지 않은 이유: 내부에서 어떤 필드를 쓰는지 궁금해지기 때문이다.
+- CSS(selected/unselected 스타일) + ListRow 조합은 `RoomCard` 내부에 숨겨졌다.
