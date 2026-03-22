@@ -1,17 +1,15 @@
 import { css } from '@emotion/react';
 import { useQuery } from '@tanstack/react-query';
-import { Text, Spacing, ListRow } from '_tosslib/components';
+import { Text, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { myReservationsQueryOptions } from 'queries/reservations-query-options';
+import { useCancelReservationMutation } from 'queries/cancel-reservation-mutation-options';
+import { useNavigationMessage } from 'hooks/use-navigation-message';
 import { EQUIPMENT_LABELS } from 'constants/reservation';
 import { RoomPolicy } from 'models/room.model';
 
-export function ReservationList({
-  right,
-}: {
-  right?: (reservationId: string) => React.ReactNode;
-}) {
+export function ReservationList() {
   const { data: rooms = [] } = useQuery(roomsQueryOptions());
   const { data: reservations = [] } = useQuery(myReservationsQueryOptions());
 
@@ -24,9 +22,9 @@ export function ReservationList({
       {reservations.map(res => (
         <ReservationList.Item
           key={res.id}
+          id={res.id}
           top={RoomPolicy.getRoomName(rooms, res.roomId)}
           bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'}`}
-          right={right?.(res.id)}
         />
       ))}
     </div>
@@ -34,14 +32,26 @@ export function ReservationList({
 }
 
 ReservationList.Item = function Item({
+  id,
   top,
   bottom,
-  right,
 }: {
+  id: string;
   top: string;
   bottom: string;
-  right?: React.ReactNode;
 }) {
+  const cancelMutation = useCancelReservationMutation();
+  const [, setMessage] = useNavigationMessage();
+
+  const handleCancel = async () => {
+    try {
+      await cancelMutation.mutateAsync(id);
+      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+    } catch {
+      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+    }
+  };
+
   return (
     <div css={css`padding: 14px 16px; border-radius: 14px; background: ${colors.grey50}; border: 1px solid ${colors.grey200};`}>
       <ListRow
@@ -53,7 +63,21 @@ ReservationList.Item = function Item({
             bottomProps={{ typography: 't7', color: colors.grey600 }}
           />
         }
-        right={right}
+        right={
+          <Button
+            type="danger"
+            style="weak"
+            size="small"
+            onClick={(e) => {
+              e.stopPropagation();
+              if (window.confirm('정말 취소하시겠습니까?')) {
+                handleCancel();
+              }
+            }}
+          >
+            취소
+          </Button>
+        }
       />
     </div>
   );
