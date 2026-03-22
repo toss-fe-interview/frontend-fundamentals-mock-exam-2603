@@ -1,14 +1,14 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import type { Room, Reservation } from '_tosslib/server/types';
-import { cancelReservation } from 'pages/remotes';
 import { useRooms } from '../../hooks/useRooms';
 import { useReservations } from '../../hooks/useReservations';
 import { useMyReservations } from '../../hooks/useMyReservations';
+import { useCancelReservation } from '../../hooks/useCancelReservation';
+import { useLocationMessage } from '../../hooks/useLocationMessage';
 import { EQUIPMENT_LABELS, TIME_SLOTS } from '../../constants';
 import { formatDate } from '../../utils';
 import { Section } from 'components/Section';
@@ -27,33 +27,16 @@ function timeToMinutes(time: string): number {
 }
 
 export function ReservationStatusPage() {
-  const navigate = useNavigate();
-  const location = useLocation();
-  const queryClient = useQueryClient();
-
-  const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
-
-  useEffect(() => {
-    if (locationState?.message) {
-      window.history.replaceState({}, '');
-    }
-  }, [locationState]);
-
   const [date, setDate] = useState(formatDate(new Date()));
+  const [activeReservation, setActiveReservation] = useState<string | null>(null);
+
+  const navigate = useNavigate();
+  const { message, setMessage } = useLocationMessage();
+  const cancelMutation = useCancelReservation();
 
   const { data: rooms = [] } = useRooms();
   const { data: reservations = [] } = useReservations(date);
   const { data: myReservationList = [] } = useMyReservations();
-
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
 
   const handleCancel = async (id: string) => {
     try {
@@ -63,8 +46,6 @@ export function ReservationStatusPage() {
       setMessage({ type: 'error', text: '취소에 실패했습니다.' });
     }
   };
-
-  const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
   const getRoomName = (roomId: string) => rooms.find((r: Room) => r.id === roomId)?.name ?? roomId;
 

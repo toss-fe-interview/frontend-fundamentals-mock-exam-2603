@@ -1,14 +1,13 @@
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import type { Room } from '_tosslib/server/types';
-import { createReservation } from 'pages/remotes';
 import { useRooms } from '../../hooks/useRooms';
 import { useReservations } from '../../hooks/useReservations';
 import { useBookingForm } from '../../hooks/useBookingForm';
 import { useAvailableRooms } from '../../hooks/useAvailableRooms';
+import { useCreateReservation } from '../../hooks/useCreateReservation';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from '../../constants';
 import { Section } from 'components/Section';
 import { DatePicker } from 'components/DatePicker';
@@ -21,7 +20,6 @@ import axios from 'axios';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const { filters, setters, selection, validation, error } = useBookingForm();
   const { date, startTime, endTime, attendees, equipment, preferredFloor } = filters;
@@ -34,21 +32,18 @@ export function RoomBookingPage() {
   const { data: reservations = [] } = useReservations(date);
 
   const availableRooms = useAvailableRooms(rooms, reservations, {
-    date, startTime, endTime, attendees, equipment, preferredFloor, isFilterComplete,
+    date,
+    startTime,
+    endTime,
+    attendees,
+    equipment,
+    preferredFloor,
+    isFilterComplete,
   });
 
   const floors = [...new Set(rooms.map((r: Room) => r.floor))].sort((a: number, b: number) => a - b);
 
-  const createMutation = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
-      },
-    }
-  );
+  const createMutation = useCreateReservation();
 
   const handleBook = async () => {
     if (!selectedRoomId) {
@@ -154,11 +149,7 @@ export function RoomBookingPage() {
           `}
         >
           <FormField label="시작 시간">
-            <Select
-              value={startTime}
-              onChange={e => setStartTime(e.target.value)}
-              aria-label="시작 시간"
-            >
+            <Select value={startTime} onChange={e => setStartTime(e.target.value)} aria-label="시작 시간">
               <option value="">선택</option>
               {TIME_SLOTS.slice(0, -1).map(t => (
                 <option key={t} value={t}>
@@ -168,11 +159,7 @@ export function RoomBookingPage() {
             </Select>
           </FormField>
           <FormField label="종료 시간">
-            <Select
-              value={endTime}
-              onChange={e => setEndTime(e.target.value)}
-              aria-label="종료 시간"
-            >
+            <Select value={endTime} onChange={e => setEndTime(e.target.value)} aria-label="종료 시간">
               <option value="">선택</option>
               {TIME_SLOTS.slice(1).map(t => (
                 <option key={t} value={t}>
@@ -254,9 +241,7 @@ export function RoomBookingPage() {
                   key={eq}
                   type="button"
                   onClick={() => {
-                    setEquipment(
-                      selected ? equipment.filter(e => e !== eq) : [...equipment, eq]
-                    );
+                    setEquipment(selected ? equipment.filter(e => e !== eq) : [...equipment, eq]);
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
                   aria-pressed={selected}
