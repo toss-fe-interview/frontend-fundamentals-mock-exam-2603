@@ -1,10 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQueries } from '@tanstack/react-query';
 
 import { Reservation } from '_tosslib/server/types';
-import {
-  MyReservationsList,
-  ReservationWithRoomName,
-} from 'pages/components/MyReservationsList';
+import { MyReservationsList } from 'pages/components/MyReservationsList';
 import { cancelReservation } from 'pages/remotes';
 import { reservationQueries } from 'pages/reservation/queries';
 import { ReservationFeedback } from 'pages/reservation/types';
@@ -33,11 +30,6 @@ export function MyReservationsSection({
     return acc;
   }, {});
 
-  const reservations: ReservationWithRoomName[] = myReservationsQuery.data.map(reservation => ({
-    ...reservation,
-    roomName: roomNameById[reservation.roomId] ?? reservation.roomId,
-  }));
-
   const handleCancel = async (reservation: Reservation) => {
     try {
       await cancelMutation.mutateAsync(reservation.id);
@@ -58,9 +50,18 @@ export function MyReservationsSection({
 
   return (
     <MyReservationsList
-      reservations={reservations}
+      reservations={myReservationsQuery.data}
+      roomNameById={roomNameById}
       isCancelling={cancelMutation.isLoading}
-      onCancel={reservation => {
+      onCancel={reservationId => {
+        const reservation = myReservationsQuery.data.find(
+          myReservation => myReservation.id === reservationId
+        );
+
+        if (reservation === undefined) {
+          return;
+        }
+
         if (window.confirm('정말 취소하시겠습니까?')) {
           handleCancel(reservation);
         }

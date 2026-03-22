@@ -5,17 +5,19 @@ import { colors } from '_tosslib/constants/colors';
 import { Reservation } from '_tosslib/server/types';
 import { EQUIPMENT_LABELS } from 'pages/reservation/constants';
 
-export interface ReservationWithRoomName extends Reservation {
-  roomName: string;
-}
-
 interface MyReservationsListProps {
-  reservations: ReservationWithRoomName[];
-  onCancel: (reservation: Reservation) => void;
+  reservations: Reservation[];
+  roomNameById: Record<string, string>;
+  onCancel: (reservationId: string) => void;
   isCancelling: boolean;
 }
 
-export function MyReservationsList({ reservations, onCancel, isCancelling }: MyReservationsListProps) {
+export function MyReservationsList({
+  reservations,
+  roomNameById,
+  onCancel,
+  isCancelling,
+}: MyReservationsListProps) {
   return (
     <div>
       <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
@@ -49,7 +51,7 @@ export function MyReservationsList({ reservations, onCancel, isCancelling }: MyR
               <ListRow
                 contents={
                   <ListRow.Text2Rows
-                    top={reservation.roomName}
+                    top={roomNameById[reservation.roomId] ?? reservation.roomId}
                     topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
                     bottom={`${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${
                       reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음'
@@ -65,7 +67,7 @@ export function MyReservationsList({ reservations, onCancel, isCancelling }: MyR
                     disabled={isCancelling}
                     onClick={event => {
                       event.stopPropagation();
-                      onCancel(reservation);
+                      onCancel(reservation.id);
                     }}
                   >
                     취소
