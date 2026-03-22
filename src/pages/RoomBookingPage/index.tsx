@@ -16,7 +16,6 @@ import { useBookingStartTime, useBookingEndTime } from 'hooks/use-booking-time';
 import { useBookingAttendees } from 'hooks/use-booking-attendees';
 import { useBookingEquipment } from 'hooks/use-booking-equipment';
 import { useBookingFloor } from 'hooks/use-booking-floor';
-import axios from 'axios';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -34,7 +33,10 @@ export function RoomBookingPage() {
   const { data: rooms = [] } = useQuery(roomsQueryOptions());
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
 
-  const createMutation = useCreateReservationMutation();
+  const createMutation = useCreateReservationMutation({
+    onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
+    onError: (message) => { setErrorMessage(message); setSelectedRoomId(null); },
+  });
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
@@ -59,43 +61,25 @@ export function RoomBookingPage() {
       ])
     : [];
 
-  const handleBook = async () => {
+  const handleBook = () => {
     if (!selectedRoomId) {
       setErrorMessage('회의실을 선택해주세요.');
       return;
     }
+
     if (!startTime || !endTime) {
       setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
       return;
     }
 
-    try {
-      const result = await createMutation.mutateAsync({
-        roomId: selectedRoomId,
-        date,
-        start: startTime,
-        end: endTime,
-        attendees,
-        equipment,
-      });
-
-      if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
-        return;
-      }
-
-      const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
-      setSelectedRoomId(null);
-    } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
-      if (axios.isAxiosError(err)) {
-        const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
-      }
-      setErrorMessage(serverMessage);
-      setSelectedRoomId(null);
-    }
+    createMutation.mutate({
+      roomId: selectedRoomId,
+      date,
+      start: startTime,
+      end: endTime,
+      attendees,
+      equipment,
+    });
   };
 
   return (
