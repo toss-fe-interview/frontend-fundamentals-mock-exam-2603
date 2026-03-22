@@ -7,6 +7,8 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { DatePicker } from 'pages/components/DatePicker';
+import { Chip } from 'pages/components/Chip';
+import { NumberInput } from 'pages/components/NumberInput';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -232,21 +234,14 @@ export function RoomBookingPage() {
         <div css={css`display: flex; gap: 12px;`}>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>참석 인원</Text>
-            <input
-              type="number"
-              min={1}
+            <NumberInput
               value={attendees}
-              onChange={e => {
-                const v = Math.max(1, Number(e.target.value));
-                updateFilter('attendees', v > 1 ? String(v) : '');
+              min={1}
+              onChange={v => {
+                const clamped = Math.max(1, v);
+                updateFilter('attendees', clamped > 1 ? String(clamped) : '');
               }}
               aria-label="참석 인원"
-              css={css`
-                box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
-                background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
-                width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
-                transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
-              `}
             />
           </div>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
@@ -273,26 +268,17 @@ export function RoomBookingPage() {
             {ALL_EQUIPMENT.map(eq => {
               const selected = equipment.includes(eq);
               return (
-                <button
+                <Chip
                   key={eq}
-                  type="button"
+                  selected={selected}
                   onClick={() => {
                     const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
                     updateFilter('equipment', next.join(','));
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
-                  aria-pressed={selected}
-                  css={css`
-                    padding: 8px 16px; border-radius: 20px;
-                    border: 1px solid ${selected ? colors.blue500 : colors.grey200};
-                    background: ${selected ? colors.blue50 : colors.grey50};
-                    color: ${selected ? colors.blue600 : colors.grey700};
-                    font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;
-                    &:hover { border-color: ${selected ? colors.blue500 : colors.grey400}; }
-                  `}
                 >
                   {EQUIPMENT_LABELS[eq]}
-                </button>
+                </Chip>
               );
             })}
           </div>

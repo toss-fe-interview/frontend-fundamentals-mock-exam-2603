@@ -355,3 +355,67 @@ onChange={e => updateFilter('startTime', e.target.value)}
 - 6개 `useState` → 순수 파생값 — URL이 유일한 출처이므로 state 중복이 없다.
 - `selectedRoomId`와 `errorMessage`만 `useState`로 남아있다. 이 둘은 URL에 저장할 필요가 없는 UI 인터랙션 상태이므로 적절하다.
 - 기존 동작(링크 공유, 뒤로가기 시 필터 유지)이 그대로 유지된다.
+
+### 5. Chip, NumberInput 분리 — 입력 컴포넌트 추상화 레벨 통일
+
+**파일**: `src/pages/components/Chip.tsx`, `src/pages/components/NumberInput.tsx`
+
+**핵심 문제**: 페이지에 사용되는 입력 컴포넌트의 추상화 레벨이 불균일했다. `Select`는 tosslib에서 제공되어 CSS가 숨겨져 있고, `DatePicker`도 분리했지만, `<input type="number">`와 장비 토글 `<button>`은 CSS가 그대로 노출되어 있었다.
+
+**고민 과정**
+
+1. `ChipGroup` — `options`, `selected`, `onChange`를 받아 내부에서 렌더링. 하지만 어떤 칩이 있는지 외부에서 안 보인다. 기각.
+2. **개별 `Chip`** — CSS만 숨기고 현재 구조(map, toggle 로직)는 그대로 유지. 외부에서 각 칩이 보인다. 채택.
+
+**Before** — CSS가 인라인으로 노출
+
+```tsx
+{/* number input: CSS 7줄 인라인 */}
+<input
+  type="number" min={1} value={attendees}
+  onChange={e => { ... }}
+  css={css`
+    box-sizing: border-box; font-size: 16px; font-weight: 500; ...
+    background-color: ${colors.grey50}; border-radius: 12px; ...
+    &:focus { border-color: ${colors.blue500}; }
+  `}
+/>
+
+{/* 장비 토글: selected/unselected 분기 스타일 인라인 */}
+<button
+  aria-pressed={selected}
+  css={css`
+    border: 1px solid ${selected ? colors.blue500 : colors.grey200};
+    background: ${selected ? colors.blue50 : colors.grey50};
+    color: ${selected ? colors.blue600 : colors.grey700};
+    &:hover { border-color: ${selected ? colors.blue500 : colors.grey400}; }
+  `}
+>
+  {EQUIPMENT_LABELS[eq]}
+</button>
+```
+
+**After** — CSS가 컴포넌트 안으로, 구조는 그대로
+
+```tsx
+<NumberInput
+  value={attendees}
+  min={1}
+  onChange={v => { ... }}
+  aria-label="참석 인원"
+/>
+
+<Chip
+  selected={selected}
+  onClick={() => { ... }}
+  aria-label={EQUIPMENT_LABELS[eq]}
+>
+  {EQUIPMENT_LABELS[eq]}
+</Chip>
+```
+
+**판단 근거**
+- `NumberInput`의 props(`value`, `min`, `onChange`)로 "숫자 입력"임을 예측할 수 있다. CSS는 DatePicker, Select와 동일한 레벨로 내부에 숨겨졌다.
+- `Chip`의 props(`selected`, `onClick`, `children`)로 "선택 가능한 칩"임을 예측할 수 있다. selected/unselected 스타일 분기는 내부 관심사다.
+- 장비 목록의 map, toggle 로직은 페이지에 그대로 남아있어서 **어떤 칩이 있고 클릭하면 어떻게 동작하는지** 외부에서 읽힌다.
+- `ChipGroup`으로 묶지 않은 이유: 묶으면 어떤 칩이 렌더링되는지 외부에서 보이지 않는다. `ChipGroup`의 `options` props는 인터페이스가 아니라 데이터 통로일 뿐이다.
