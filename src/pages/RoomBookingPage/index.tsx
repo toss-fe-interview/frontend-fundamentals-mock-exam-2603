@@ -24,6 +24,8 @@ export function RoomBookingPage() {
 
   const createMutation = useMutation(reservationMutation.create());
 
+  const isFilterValid = bookingFilterSchema.safeParse(filters).success;
+
   function handleFilterChange(partialFilters: Partial<BookingFilters>) {
     setFilters(partialFilters);
     setSelectedRoomId(null);
@@ -112,7 +114,7 @@ export function RoomBookingPage() {
 
       <Divider />
 
-      {bookingFilterSchema.safeParse(filters).success && (
+      {isFilterValid && (
         <>
           <AvailableRoomList
             title="예약 가능 회의실"
