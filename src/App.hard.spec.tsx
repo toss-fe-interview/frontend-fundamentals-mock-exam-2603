@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import App from './App';
-import * as remotes from 'pages/remotes';
+import * as remotes from 'shared/api';
 
 describe('예약 현황 심화', () => {
   afterEach(() => {
@@ -26,7 +26,7 @@ describe('예약 현황 심화', () => {
     renderApp();
     await waitForPageLoad();
 
-    const dateInput = screen.getByLabelText('날짜');
+    const dateInput = screen.getByLabelText('날짜 선택');
     await userEvent.clear(dateInput);
     await userEvent.type(dateInput, '2026-03-10');
 
