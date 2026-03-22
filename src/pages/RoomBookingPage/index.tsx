@@ -11,6 +11,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { TIME_SLOTS } from 'shared/constants/reservation';
 import { formatDate } from 'shared/utils/reservationTime';
+import { getAvailableFloors, getAvailableRooms, validateBookingFilters } from './utils/bookingFilters';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -58,39 +59,24 @@ export function RoomBookingPage() {
     setErrorMessage(null);
   };
 
-  // 입력 검증
-  let validationError: string | null = null;
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (hasTimeInputs) {
-    if (endTime <= startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
-    }
-  }
-  const isFilterComplete = hasTimeInputs && !validationError;
+  const { isFilterComplete, validationError } = validateBookingFilters({
+    attendees,
+    endTime,
+    startTime,
+  });
 
-  // 필터링
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
-  const availableRooms = isFilterComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
-    : [];
+  const floors = getAvailableFloors(rooms);
+  const availableRooms = getAvailableRooms({
+    attendees,
+    date,
+    endTime,
+    equipment,
+    isFilterComplete,
+    preferredFloor,
+    reservations,
+    rooms,
+    startTime,
+  });
 
   const handleBook = async () => {
     if (!selectedRoomId) {
