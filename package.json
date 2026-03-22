@@ -12,6 +12,7 @@
     "axios": "^0.27.2",
     "classnames": "^2.3.1",
     "emotion-normalize": "^11.0.1",
+    "es-toolkit": "^1.45.1",
     "framer-motion": "^4",
     "lottie-web": "^5.7.14",
     "nuqs": "^2.8.9",
