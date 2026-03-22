@@ -75,11 +75,11 @@ function SelectField({ label, onValueChange, children, ...selectProps }: SelectF
 
 // ── Compound Export ──
 
-export const InputField = {
+export const InputField = Object.assign(() => null, {
   Date: DateField,
   Number: NumberField,
   Select: SelectField,
-};
+});
 
 const inputStyle = css`
   box-sizing: border-box;
@@ -104,4 +104,5 @@ const fieldLayoutStyle = css`
   display: flex;
   flex-direction: column;
   gap: 6px;
+  flex: 1;
 `;
