@@ -13,12 +13,23 @@ type Props = PropsWithChildren<{
   disabled?: boolean;
 }>;
 function Button(props: Props) {
-  const { type = 'primary', style = 'fill', size = 'big', display = 'inline', disabled, className, children, ...rest } = props;
+  const {
+    type = 'primary',
+    style = 'fill',
+    size = 'big',
+    display = 'inline',
+    disabled,
+    className,
+    children,
+    ...rest
+  } = props;
   const buttonId = useId();
 
   return (
     <button
       id={buttonId}
+      disabled={disabled}
+      aria-disabled={disabled}
       className={classNames(
         'button',
         `button--size-${size}`,
