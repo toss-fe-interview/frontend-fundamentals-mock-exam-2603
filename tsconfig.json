@@ -36,7 +36,10 @@
       "styles/*": ["styles/*"],
       "utils/*": ["utils/*"],
       "hooks/*": ["hooks/*"],
-      "stores/*": ["stores/*"]
+      "stores/*": ["stores/*"],
+      "shared/*": ["shared/*"],
+      "entities/*": ["entities/*"],
+      "features/*": ["features/*"]
     }
   },
   "include": ["src"],

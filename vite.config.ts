@@ -1,5 +1,4 @@
-/// <reference types="vitest" />
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 import path from 'path';
 
@@ -33,6 +32,9 @@ export default defineConfig({
       utils: path.resolve(__dirname, 'src/utils'),
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
+      shared: path.resolve(__dirname, 'src/shared'),
+      entities: path.resolve(__dirname, 'src/entities'),
+      features: path.resolve(__dirname, 'src/features'),
     },
   },
   server: {
