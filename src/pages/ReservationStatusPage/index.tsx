@@ -3,11 +3,17 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useRooms, useReservations, useMyReservations } from 'hooks/queries';
-import { useCancelReservation } from 'hooks/mutations';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector, ReservationTimeline, MyReservationList } from './components';
+import { AsyncErrorBoundary } from 'components/AsyncErrorBoundary';
+import {
+  DateSelector,
+  ReservationTimeline,
+  MyReservationList,
+  MyReservationCount,
+  TimelineSkeleton,
+  MyReservationListSkeleton,
+} from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -24,21 +30,6 @@ export function ReservationStatusPage() {
       window.history.replaceState({}, '');
     }
   }, [locationState]);
-
-  const { data: rooms = [] } = useRooms();
-  const { data: reservations = [] } = useReservations(date);
-  const { data: myReservationList = [] } = useMyReservations();
-
-  const cancelMutation = useCancelReservation();
-
-  const handleCancel = async (id: string) => {
-    try {
-      await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
-    }
-  };
 
   return (
     <div css={containerStyle}>
@@ -66,7 +57,13 @@ export function ReservationStatusPage() {
         </Text>
         <Spacing size={16} />
 
-        <ReservationTimeline rooms={rooms} reservations={reservations} />
+        <AsyncErrorBoundary
+          pendingFallback={<TimelineSkeleton />}
+          rejectedFallback={({ error, reset }) => <ErrorFallback message={error.message} onRetry={reset} />}
+          resetKeys={[date]}
+        >
+          <ReservationTimeline date={date} />
+        </AsyncErrorBoundary>
       </div>
 
       <Spacing size={24} />
@@ -87,15 +84,18 @@ export function ReservationStatusPage() {
           <Text typography="t5" fontWeight="bold" color={colors.grey900}>
             내 예약
           </Text>
-          {myReservationList.length > 0 && (
-            <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-              {myReservationList.length}건
-            </Text>
-          )}
+          <AsyncErrorBoundary pendingFallback={null} rejectedFallback={() => null}>
+            <MyReservationCount />
+          </AsyncErrorBoundary>
         </div>
         <Spacing size={16} />
 
-        <MyReservationList reservations={myReservationList} rooms={rooms} onCancel={handleCancel} />
+        <AsyncErrorBoundary
+          pendingFallback={<MyReservationListSkeleton />}
+          rejectedFallback={({ error, reset }) => <ErrorFallback message={error.message} onRetry={reset} />}
+        >
+          <MyReservationList onMessage={setMessage} />
+        </AsyncErrorBoundary>
       </div>
 
       <Spacing size={24} />
@@ -109,6 +109,23 @@ export function ReservationStatusPage() {
         </Button>
       </div>
       <Spacing size={24} />
+    </div>
+  );
+}
+
+function ErrorFallback({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div css={errorFallbackStyle}>
+      <Text typography="t6" color={colors.grey600}>
+        데이터를 불러오지 못했습니다.
+      </Text>
+      <Text typography="t7" color={colors.grey400}>
+        {message}
+      </Text>
+      <Spacing size={12} />
+      <Button size="small" style="weak" onClick={onRetry}>
+        다시 시도
+      </Button>
     </div>
   );
 }
@@ -133,3 +150,12 @@ const sectionHeaderStyle = css`
   gap: 6px;
 `;
 
+const errorFallbackStyle = css`
+  padding: 40px 0;
+  text-align: center;
+  background: ${colors.grey50};
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+`;
