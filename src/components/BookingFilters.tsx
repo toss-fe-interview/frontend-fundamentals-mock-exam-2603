@@ -1,4 +1,5 @@
 import { css } from '@emotion/react';
+import { ComponentProps } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Text, Spacing, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -27,7 +28,6 @@ export function BookingFilters() {
   const hasTimeInputs = startTime !== '' && endTime !== '';
   const validationError = hasTimeInputs ? validateTimeRange(startTime, endTime, attendees) : null;
 
-
   return (
     <>
       <div css={css`padding: 0 24px;`}>
@@ -38,18 +38,11 @@ export function BookingFilters() {
 
         <div css={css`display: flex; flex-direction: column; gap: 6px;`}>
           <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>날짜</Text>
-          <input
-            type="date"
+          <DateInput
             value={date}
+            onChange={setDate}
             min={formatDateToYYYYMMDD(new Date())}
-            onChange={e => setDate(e.target.value)}
             aria-label="날짜"
-            css={css`
-              box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
-              background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
-              width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
-              transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
-            `}
           />
         </div>
         <Spacing size={14} />
@@ -87,18 +80,11 @@ export function BookingFilters() {
         <div css={css`display: flex; gap: 12px;`}>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>참석 인원</Text>
-            <input
-              type="number"
-              min={1}
+            <NumberInput
               value={attendees}
-              onChange={e => setAttendees(Math.max(1, Number(e.target.value)))}
+              onChange={v => setAttendees(Math.max(1, v))}
+              min={1}
               aria-label="참석 인원"
-              css={css`
-                box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
-                background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
-                width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
-                transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
-              `}
             />
           </div>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
@@ -157,5 +143,44 @@ export function BookingFilters() {
         </div>
       )}
     </>
+  );
+}
+
+// 지역 컴포넌트
+
+const inputStyle = css`
+  box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
+  background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
+  width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
+  transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
+`;
+
+interface DateInputProps extends Omit<ComponentProps<'input'>, 'onChange' | 'type'> {
+  onChange?: (value: string) => void;
+}
+
+function DateInput({ onChange, ...props }: DateInputProps) {
+  return (
+    <input
+      type="date"
+      onChange={e => onChange?.(e.target.value)}
+      css={inputStyle}
+      {...props}
+    />
+  );
+}
+
+interface NumberInputProps extends Omit<ComponentProps<'input'>, 'onChange' | 'type'> {
+  onChange?: (value: number) => void;
+}
+
+function NumberInput({ onChange, ...props }: NumberInputProps) {
+  return (
+    <input
+      type="number"
+      onChange={e => onChange?.(Number(e.target.value))}
+      css={inputStyle}
+      {...props}
+    />
   );
 }

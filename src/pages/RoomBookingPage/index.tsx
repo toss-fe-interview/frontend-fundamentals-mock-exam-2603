@@ -74,6 +74,7 @@ export function RoomBookingPage() {
           ← 예약 현황으로
         </button>
       </div>
+
       <Top.Top03 css={css`padding-left: 24px; padding-right: 24px;`}>
         예약하기
       </Top.Top03>
@@ -93,6 +94,7 @@ export function RoomBookingPage() {
               예약 가능 회의실
             </Text>
           </div>
+
           <Spacing size={16} />
 
           <RoomList
@@ -105,6 +107,7 @@ export function RoomBookingPage() {
           />
 
           <Spacing size={16} />
+
           {errorMessage && (
             <>
               <div
@@ -118,6 +121,7 @@ export function RoomBookingPage() {
               <Spacing size={12} />
             </>
           )}
+
           <Button display="full" onClick={handleBook} disabled={createMutation.isPending}>
             {createMutation.isPending ? '예약 중...' : '확정'}
           </Button>
