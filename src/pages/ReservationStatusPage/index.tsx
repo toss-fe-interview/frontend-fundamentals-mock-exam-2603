@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
+import { Top, Spacing, Border, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { InputField } from 'components/InputField';
 import { SectionTitle } from 'components/SectionTitle';
@@ -10,6 +10,7 @@ import { MyReservationList } from './components/MyReservationList';
 import { formatDate } from 'utils/format';
 import { useFlashMessage } from './hooks/useFlashMessage';
 import { Divider } from 'components/Divider';
+import { MessageBanner } from 'components/MessageBanner';
 
 const TODAY = formatDate(new Date());
 
@@ -51,7 +52,12 @@ export function ReservationStatusPage() {
       <ReservationTimeline title="예약 현황" date={date} />
       <Divider />
 
-      {message != null ? <MessageBanner message={message.text} variant={message.type} /> : null}
+      {message != null ? (
+        <>
+          <MessageBanner message={message.text} variant={message.type} />
+          <Spacing size={12} />
+        </>
+      ) : null}
 
       <MyReservationList
         title="내 예약"
@@ -74,35 +80,3 @@ export function ReservationStatusPage() {
   );
 }
 
-interface MessageBannerProps {
-  message: string;
-  variant: 'success' | 'error';
-}
-
-function MessageBanner({ message, variant }: MessageBannerProps) {
-  const isSuccess = variant === 'success';
-
-  return (
-    <div
-      css={css`
-        padding: 0 24px;
-      `}
-    >
-      <div
-        css={css`
-          padding: 10px 14px;
-          border-radius: 10px;
-          background: ${isSuccess ? colors.blue50 : colors.red50};
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        `}
-      >
-        <Text typography="t7" fontWeight="medium" color={isSuccess ? colors.blue600 : colors.red500}>
-          {message}
-        </Text>
-      </div>
-      <Spacing size={12} />
-    </div>
-  );
-}

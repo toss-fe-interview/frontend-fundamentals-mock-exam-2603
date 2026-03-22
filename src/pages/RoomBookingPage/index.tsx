@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
-import { Top, Spacing, Button, Text } from '_tosslib/components';
+import { Top, Spacing, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { reservationMutation } from 'mutations/reservation.mutation';
 import { extractErrorMessage } from 'utils/error';
@@ -12,6 +12,7 @@ import { BookingFilter } from './components/BookingFilter';
 import { bookingFilterSchema } from 'types/booking-filter.schema';
 import { AvailableRoomList } from './components/AvailableRoomList';
 import { Divider } from 'components/Divider';
+import { MessageBanner } from 'components/MessageBanner';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -99,7 +100,12 @@ export function RoomBookingPage() {
         예약하기
       </Top.Top03>
 
-      {errorMessage != null && <MessageBanner message={errorMessage} variant="error" />}
+      {errorMessage != null && (
+        <>
+          <Spacing size={12} />
+          <MessageBanner message={errorMessage} variant="error" />
+        </>
+      )}
       <Spacing size={24} />
 
       <BookingFilter title="예약 조건" filters={filters} onFilterChange={handleFilterChange} />
@@ -130,35 +136,3 @@ export function RoomBookingPage() {
   );
 }
 
-interface MessageBannerProps {
-  message: string;
-  variant: 'success' | 'error';
-}
-
-function MessageBanner({ message, variant }: MessageBannerProps) {
-  const isSuccess = variant === 'success';
-
-  return (
-    <div
-      css={css`
-        padding: 0 24px;
-      `}
-    >
-      <Spacing size={12} />
-      <div
-        css={css`
-          padding: 10px 14px;
-          border-radius: 10px;
-          background: ${isSuccess ? colors.blue50 : colors.red50};
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        `}
-      >
-        <Text typography="t7" fontWeight="medium" color={isSuccess ? colors.blue600 : colors.red500}>
-          {message}
-        </Text>
-      </div>
-    </div>
-  );
-}
