@@ -196,17 +196,14 @@ function NumberInput({ label, onChange, ...props }: NumberInputProps) {
   );
 }
 
-function TimeRangeSelect({
-  startTime,
-  endTime,
-  onStartTimeChange,
-  onEndTimeChange,
-}: {
+interface TimeRangeSelectProps {
   startTime: string;
   endTime: string;
   onStartTimeChange: (value: string) => void;
   onEndTimeChange: (value: string) => void;
-}) {
+}
+
+function TimeRangeSelect({ startTime, endTime, onStartTimeChange, onEndTimeChange }: TimeRangeSelectProps) {
   return (
     <div css={css`display: flex; gap: 12px;`}>
       <div css={fieldStyle}>
@@ -227,15 +224,13 @@ function TimeRangeSelect({
   );
 }
 
-function FloorSelect({
-  label,
-  value,
-  onChange,
-}: {
+interface FloorSelectProps {
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
-}) {
+}
+
+function FloorSelect({ label, value, onChange }: FloorSelectProps) {
   const { data: rooms = [] } = useQuery(roomsQueryOptions());
   const floors = RoomPolicy.getFloors(rooms);
 
@@ -254,13 +249,12 @@ function FloorSelect({
   );
 }
 
-function EquipmentToggle({
-  value,
-  onChange,
-}: {
+interface EquipmentToggleProps {
   value: string[];
   onChange: (value: string[]) => void;
-}) {
+}
+
+function EquipmentToggle({ value, onChange }: EquipmentToggleProps) {
   return (
     <div>
       <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>필요 장비</Text>
