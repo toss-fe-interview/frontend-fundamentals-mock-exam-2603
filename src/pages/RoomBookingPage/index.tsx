@@ -6,9 +6,9 @@ import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations, useCreateReservation } from 'pages/hooks';
 import { useBookingFilter } from 'pages/hooks/useBookingFilter';
 import { useAvailableRooms } from 'pages/hooks/useAvailableRooms';
+import { getUniqueFloors, validateBooking } from 'pages/utils';
 import { FilterPanel } from 'pages/components/FilterPanel';
 import { AvailableRoomList } from 'pages/components/AvailableRoomList';
-import type { Room } from 'pages/types';
 import axios from 'axios';
 
 export function RoomBookingPage() {
@@ -22,7 +22,7 @@ export function RoomBookingPage() {
   const { data: reservations = [] } = useReservations(filter.date);
   const createMutation = useCreateReservation();
 
-  const floors = [...new Set(rooms.map((r: Room) => r.floor))].sort((a, b) => a - b);
+  const floors = getUniqueFloors(rooms);
 
   const availableRooms = useAvailableRooms(rooms, reservations, filter, isFilterComplete);
 
@@ -32,18 +32,19 @@ export function RoomBookingPage() {
   };
 
   const handleBook = async () => {
-    if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
-      return;
-    }
-    if (!filter.startTime || !filter.endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
+    const validationMsg = validateBooking({
+      selectedRoomId,
+      startTime: filter.startTime,
+      endTime: filter.endTime,
+    });
+    if (validationMsg) {
+      setErrorMessage(validationMsg);
       return;
     }
 
     try {
       const result = await createMutation.mutateAsync({
-        roomId: selectedRoomId,
+        roomId: selectedRoomId!,
         date: filter.date,
         start: filter.startTime,
         end: filter.endTime,
