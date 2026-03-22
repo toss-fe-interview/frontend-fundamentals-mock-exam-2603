@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Spacing, Border, Button, Text } from '_tosslib/components';
+import { Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
@@ -13,25 +13,26 @@ import { RoomBookingHeader } from './components/RoomBookingHeader';
 import { formatDate } from 'utils/formatDate';
 import { getAvailableRooms } from 'domain/getAvailableRooms';
 import { validateBookingInputs } from 'domain/validateBookingInputs';
-import { Equipment } from '_tosslib/server/types';
+import { useBookingFilters } from './hooks/useBookingFilters';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<string[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
-  );
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const {
+    date,
+    startTime,
+    endTime,
+    attendees,
+    equipment,
+    preferredFloor,
+    selectedRoomId,
+    errorMessage,
+    setSelectedRoomId,
+    setErrorMessage,
+    handleFieldChange,
+  } = useBookingFilters(searchParams);
 
   // URL 쿼리 파라미터 동기화
   useEffect(() => {
@@ -60,41 +61,6 @@ export function RoomBookingPage() {
       },
     }
   );
-
-  // 필터 변경 시 선택 초기화
-  const handleFilterChange = () => {
-    setSelectedRoomId(null);
-    setErrorMessage(null);
-  };
-
-  const handleFieldChange = (
-    field: 'date' | 'startTime' | 'endTime' | 'attendees' | 'preferredFloor' | 'equipment',
-    value: string | number | null | string[]
-  ) => {
-    switch (field) {
-      case 'date':
-        setDate(value as string);
-        break;
-      case 'startTime':
-        setStartTime(value as string);
-        break;
-      case 'endTime':
-        setEndTime(value as string);
-        break;
-      case 'attendees':
-        setAttendees(value as number);
-        break;
-      case 'preferredFloor':
-        setPreferredFloor(value as number | null);
-        break;
-      case 'equipment':
-        setEquipment(value as Equipment[]);
-        break;
-      default:
-        break;
-    }
-    handleFilterChange();
-  };
 
   // 입력 검증
   const { validationError, isFilterComplete } = validateBookingInputs({
