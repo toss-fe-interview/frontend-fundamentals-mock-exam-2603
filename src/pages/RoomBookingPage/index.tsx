@@ -1,11 +1,11 @@
 import { css } from '@emotion/react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Border, Button, ListRow, Select, Spacing, Text, Top } from '_tosslib/components';
+import { colors } from '_tosslib/constants/colors';
+import axios from 'axios';
+import { createReservation, CreateReservationInput, getReservations, getRooms } from 'pages/remotes';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, createReservation } from 'pages/remotes';
-import axios from 'axios';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { TIME_SLOTS } from 'shared/constants/reservation';
 import { formatDate } from 'shared/utils/reservationTime';
@@ -45,16 +45,12 @@ export function RoomBookingPage() {
     enabled: !!date,
   });
 
-  const createMutation = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
-      },
-    }
-  );
+  const createMutation = useMutation((data: CreateReservationInput) => createReservation(data), {
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries(['reservations', variables.date]);
+      queryClient.invalidateQueries(['myReservations']);
+    },
+  });
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
