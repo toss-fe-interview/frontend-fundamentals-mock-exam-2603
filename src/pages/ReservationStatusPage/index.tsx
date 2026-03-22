@@ -121,7 +121,6 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 메시지 배너 */}
       {message && <MessageBanner type={message.type} message={message.text} />}
 
       {/* 내 예약 목록 */}
