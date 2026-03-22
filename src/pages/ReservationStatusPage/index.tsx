@@ -1,15 +1,14 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
+import { QueryErrorResetBoundary } from '@tanstack/react-query';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { Button, Border, Spacing, Text, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { Reservation } from '_tosslib/server/types';
-import { MyReservationsList } from 'pages/components/MyReservationsList';
-import { ReservationTimeline } from 'pages/components/ReservationTimeline';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
-import { reservationKeys } from 'pages/reservation/queryKeys';
+import { AsyncBoundary } from 'pages/components/AsyncBoundary';
+import { MyReservationsSection } from 'pages/components/MyReservationsSection';
+import { ReservationTimelineSection } from 'pages/components/ReservationTimelineSection';
+import { SectionStatusCard } from 'pages/components/SectionStatusCard';
 import { ReservationFeedback } from 'pages/reservation/types';
 import { getTodayDateString } from 'pages/reservation/utils';
 
@@ -17,7 +16,6 @@ export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const queryClient = useQueryClient();
   const selectedDateParam = searchParams.get('date');
   const selectedDate = selectedDateParam === null ? getTodayDateString() : selectedDateParam;
 
@@ -31,45 +29,10 @@ export function ReservationStatusPage() {
     }
   }, [location.pathname, location.search, locationState?.message, navigate]);
 
-  const { data: rooms = [] } = useQuery(reservationKeys.rooms(), getRooms);
-  const { data: reservations = [] } = useQuery(
-    reservationKeys.reservations(selectedDate),
-    () => getReservations(selectedDate),
-    { enabled: !!selectedDate }
-  );
-  const { data: myReservationList = [] } = useQuery(reservationKeys.myReservations(), getMyReservations);
-
-  const cancelMutation = useMutation((id: string) => cancelReservation(id));
-
-  const handleCancel = async (reservation: Reservation) => {
-    try {
-      await cancelMutation.mutateAsync(reservation.id);
-      await Promise.all([
-        queryClient.invalidateQueries(reservationKeys.myReservations()),
-        queryClient.invalidateQueries(reservationKeys.reservations(selectedDate)),
-        reservation.date !== selectedDate
-          ? queryClient.invalidateQueries(reservationKeys.reservations(reservation.date))
-          : Promise.resolve(),
-      ]);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
-    }
-  };
-
-  const [activeReservation, setActiveReservation] = useState<string | null>(null);
-
-  const getRoomName = (roomId: string) => rooms.find(room => room.id === roomId)?.name ?? roomId;
-
   const handleDateChange = (nextDate: string) => {
     const nextSearchParams = new URLSearchParams(searchParams);
     nextSearchParams.set('date', nextDate);
     setSearchParams(nextSearchParams, { replace: true });
-    setActiveReservation(null);
-  };
-
-  const toggleReservation = (reservationId: string) => {
-    setActiveReservation(currentReservationId => (currentReservationId === reservationId ? null : reservationId));
   };
 
   return (
@@ -112,12 +75,29 @@ export function ReservationStatusPage() {
         </Text>
         <Spacing size={16} />
 
-        <ReservationTimeline
-          rooms={rooms}
-          reservations={reservations}
-          activeReservationId={activeReservation}
-          onToggleReservation={toggleReservation}
-        />
+        <QueryErrorResetBoundary>
+          {({ reset }) => (
+            <AsyncBoundary
+              onReset={reset}
+              resetKeys={[selectedDate]}
+              rejectedFallback={({ resetErrorBoundary }) => (
+                <SectionStatusCard
+                  tone="error"
+                  message="예약 현황을 불러오지 못했습니다."
+                  onRetry={resetErrorBoundary}
+                />
+              )}
+              pendingFallback={
+                <SectionStatusCard
+                  tone="loading"
+                  message="예약 현황을 불러오는 중입니다."
+                />
+              }
+            >
+              <ReservationTimelineSection selectedDate={selectedDate} />
+            </AsyncBoundary>
+          )}
+        </QueryErrorResetBoundary>
       </div>
 
       <Spacing size={24} />
@@ -146,16 +126,31 @@ export function ReservationStatusPage() {
       )}
 
       <div css={css`padding: 0 24px;`}>
-        <MyReservationsList
-          reservations={myReservationList}
-          getRoomName={getRoomName}
-          isCancelling={cancelMutation.isLoading}
-          onCancel={reservation => {
-            if (window.confirm('정말 취소하시겠습니까?')) {
-              handleCancel(reservation);
-            }
-          }}
-        />
+        <QueryErrorResetBoundary>
+          {({ reset }) => (
+            <AsyncBoundary
+              onReset={reset}
+              rejectedFallback={({ resetErrorBoundary }) => (
+                <SectionStatusCard
+                  tone="error"
+                  message="내 예약을 불러오지 못했습니다."
+                  onRetry={resetErrorBoundary}
+                />
+              )}
+              pendingFallback={
+                <SectionStatusCard
+                  tone="loading"
+                  message="내 예약을 불러오는 중입니다."
+                />
+              }
+            >
+              <MyReservationsSection
+                selectedDate={selectedDate}
+                onFeedback={nextMessage => setMessage(nextMessage)}
+              />
+            </AsyncBoundary>
+          )}
+        </QueryErrorResetBoundary>
       </div>
 
       <Spacing size={24} />

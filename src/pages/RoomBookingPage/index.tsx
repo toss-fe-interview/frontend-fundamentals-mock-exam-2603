@@ -6,8 +6,8 @@ import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { FilterPanel } from 'pages/components/FilterPanel';
 import { AvailableRoomList } from 'pages/components/AvailableRoomList';
-import { getRooms, getReservations, createReservation } from 'pages/remotes';
-import { reservationKeys } from 'pages/reservation/queryKeys';
+import { createReservation } from 'pages/remotes';
+import { reservationQueries } from 'pages/reservation/queries';
 import { BookingFilter } from 'pages/reservation/types';
 import {
   buildBookingSearchParams,
@@ -38,19 +38,20 @@ export function RoomBookingPage() {
     }
   }, [filter, searchParams, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery(reservationKeys.rooms(), getRooms);
-  const { data: reservations = [] } = useQuery(
-    reservationKeys.reservations(filter.date),
-    () => getReservations(filter.date),
-    { enabled: !!filter.date }
-  );
+  const { data: rooms = [] } = useQuery(reservationQueries.rooms());
+  const { data: reservations = [] } = useQuery({
+    ...reservationQueries.reservations(filter.date),
+    enabled: !!filter.date,
+  });
 
   const createMutation = useMutation(
     (data: Parameters<typeof createReservation>[0]) => createReservation(data),
     {
       onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(reservationKeys.reservations(variables.date));
-        queryClient.invalidateQueries(reservationKeys.myReservations());
+        queryClient.invalidateQueries({
+          queryKey: reservationQueries.reservations(variables.date).queryKey,
+        });
+        queryClient.invalidateQueries({ queryKey: reservationQueries.myReservations().queryKey });
       },
     }
   );

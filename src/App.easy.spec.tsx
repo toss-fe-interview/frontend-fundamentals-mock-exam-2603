@@ -1,8 +1,11 @@
 import { render, screen, waitFor } from '@testing-library/react';
+import { rest } from 'msw';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import App from './App';
+import { myReservations, reservations, rooms } from './_tosslib/server/data/rooms';
+import { server } from './_tosslib/server/node';
 import * as remotes from 'pages/remotes';
 
 describe('예약 현황 페이지', () => {
@@ -40,6 +43,32 @@ describe('예약 현황 페이지', () => {
     expect(screen.getAllByText('미팅룸 501').length).toBeGreaterThanOrEqual(1);
   });
 
+  test('각 섹션은 suspense fallback 아래에서 독립적으로 로딩된다', async () => {
+    server.use(
+      rest.get('/api/rooms', (_, res, ctx) => res(ctx.delay(150), ctx.status(200), ctx.json(rooms))),
+      rest.get('/api/reservations', (req, res, ctx) => {
+        const date = req.url.searchParams.get('date');
+        return res(
+          ctx.delay(150),
+          ctx.status(200),
+          ctx.json(reservations.filter(reservation => reservation.date === date))
+        );
+      }),
+      rest.get('/api/my-reservations', (_, res, ctx) =>
+        res(ctx.delay(150), ctx.status(200), ctx.json(myReservations))
+      )
+    );
+
+    renderApp();
+
+    expect(screen.getByText('예약 현황')).toBeInTheDocument();
+    expect(screen.getByText('예약 현황을 불러오는 중입니다.')).toBeInTheDocument();
+    expect(screen.getByText('내 예약을 불러오는 중입니다.')).toBeInTheDocument();
+
+    await screen.findByText('내 예약');
+    await screen.findAllByText('토스홀 A');
+  });
+
   test('날짜를 변경하면 해당 날짜의 예약 현황을 다시 불러온다', async () => {
     const spyGetReservations = vi.spyOn(remotes, 'getReservations');
 
@@ -64,6 +93,33 @@ describe('예약 현황 페이지', () => {
     await screen.findByText('내 예약');
   });
 
+  test('예약 현황 조회가 실패하면 해당 섹션만 에러 UI를 보이고 다시 시도할 수 있다', async () => {
+    let shouldFail = true;
+
+    server.use(
+      rest.get('/api/reservations', (_, res, ctx) => {
+        if (shouldFail) {
+          return res(ctx.status(500), ctx.json({ message: 'server error' }));
+        }
+
+        return res(ctx.status(200), ctx.json([]));
+      })
+    );
+
+    renderApp();
+
+    await screen.findByText('예약 현황을 불러오지 못했습니다.');
+    await screen.findByText('내 예약');
+    expect(screen.getByRole('button', { name: '예약하기' })).toBeInTheDocument();
+
+    shouldFail = false;
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    await waitFor(() =>
+      expect(screen.queryByText('예약 현황을 불러오지 못했습니다.')).not.toBeInTheDocument()
+    );
+  });
+
   test('예약을 취소하면 확인 후 목록에서 제거된다', async () => {
     const spyCancelReservation = vi.spyOn(remotes, 'cancelReservation');
     vi.spyOn(window, 'confirm').mockReturnValue(true);
@@ -80,6 +136,25 @@ describe('예약 현황 페이지', () => {
     expect(window.confirm).toHaveBeenCalledWith('정말 취소하시겠습니까?');
     await waitFor(() => expect(spyCancelReservation).toHaveBeenCalled());
     await screen.findByText('예약이 취소되었습니다.');
+  });
+
+  test('예약 취소 실패는 에러 바운더리 대신 인라인 메시지로 처리된다', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    server.use(
+      rest.delete('/api/reservations/:id', (_, res, ctx) =>
+        res(ctx.status(500), ctx.json({ ok: false }))
+      )
+    );
+
+    renderApp();
+
+    await screen.findByText('내 예약');
+
+    const cancelButtons = await screen.findAllByRole('button', { name: '취소' });
+    await userEvent.click(cancelButtons[0]);
+
+    await screen.findByText('취소에 실패했습니다.');
+    expect(screen.queryByText('내 예약을 불러오지 못했습니다.')).not.toBeInTheDocument();
   });
 
   test('예약 취소 확인 다이얼로그에서 거부하면 취소되지 않는다', async () => {

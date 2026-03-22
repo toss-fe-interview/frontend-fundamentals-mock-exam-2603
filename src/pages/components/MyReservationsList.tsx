@@ -5,19 +5,17 @@ import { colors } from '_tosslib/constants/colors';
 import { Reservation } from '_tosslib/server/types';
 import { EQUIPMENT_LABELS } from 'pages/reservation/constants';
 
+export interface ReservationWithRoomName extends Reservation {
+  roomName: string;
+}
+
 interface MyReservationsListProps {
-  reservations: Reservation[];
-  getRoomName: (roomId: string) => string;
+  reservations: ReservationWithRoomName[];
   onCancel: (reservation: Reservation) => void;
   isCancelling: boolean;
 }
 
-export function MyReservationsList({
-  reservations,
-  getRoomName,
-  onCancel,
-  isCancelling,
-}: MyReservationsListProps) {
+export function MyReservationsList({ reservations, onCancel, isCancelling }: MyReservationsListProps) {
   return (
     <div>
       <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
@@ -51,7 +49,7 @@ export function MyReservationsList({
               <ListRow
                 contents={
                   <ListRow.Text2Rows
-                    top={getRoomName(reservation.roomId)}
+                    top={reservation.roomName}
                     topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
                     bottom={`${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${
                       reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음'
