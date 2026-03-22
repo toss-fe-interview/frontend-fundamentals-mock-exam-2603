@@ -1,19 +1,15 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
+
+import { useQuery } from '@tanstack/react-query';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
+import { getRooms, getReservations } from 'pages/remotes';
 import { DatePicker } from 'pages/components/DatePicker';
 import { Timeline } from 'pages/components/ReservationTimeline';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
+import { MyReservations } from 'pages/components/MyReservations';
+import { ReservationCard } from 'pages/components/ReservationCard';
 
 function formatDate(date: Date): string {
   const y = date.getFullYear();
@@ -25,13 +21,10 @@ function formatDate(date: Date): string {
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
+  const [successMessage] = useState(locationState?.message ?? null);
 
   useEffect(() => {
     if (locationState?.message) {
@@ -43,26 +36,6 @@ export function ReservationStatusPage() {
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
     enabled: !!date,
   });
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
-
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
-
-  const handleCancel = async (id: string) => {
-    try {
-      await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
-    }
-  };
-
-  const getRoomName = (roomId: string) =>
-    rooms.find((r: { id: string; name: string }) => r.id === roomId)?.name ?? roomId;
 
   return (
     <div
@@ -138,8 +111,8 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 메시지 배너 */}
-      {message && (
+      {/* 예약 성공 메시지 */}
+      {successMessage && (
         <div
           css={css`
             padding: 0 24px;
@@ -149,18 +122,14 @@ export function ReservationStatusPage() {
             css={css`
               padding: 10px 14px;
               border-radius: 10px;
-              background: ${message.type === 'success' ? colors.blue50 : colors.red50};
+              background: ${colors.blue50};
               display: flex;
               align-items: center;
               gap: 8px;
             `}
           >
-            <Text
-              typography="t7"
-              fontWeight="medium"
-              color={message.type === 'success' ? colors.blue600 : colors.red500}
-            >
-              {message.text}
+            <Text typography="t7" fontWeight="medium" color={colors.blue600}>
+              {successMessage}
             </Text>
           </div>
           <Spacing size={12} />
@@ -173,96 +142,86 @@ export function ReservationStatusPage() {
           padding: 0 24px;
         `}
       >
-        <div
-          css={css`
-            display: flex;
-            align-items: baseline;
-            gap: 6px;
-          `}
-        >
-          <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-            내 예약
-          </Text>
-          {myReservationList.length > 0 && (
-            <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-              {myReservationList.length}건
-            </Text>
-          )}
-        </div>
-        <Spacing size={16} />
-
-        {myReservationList.length === 0 ? (
-          <div
-            css={css`
-              padding: 40px 0;
-              text-align: center;
-              background: ${colors.grey50};
-              border-radius: 14px;
-            `}
-          >
-            <Text typography="t6" color={colors.grey500}>
-              예약 내역이 없습니다.
-            </Text>
-          </div>
-        ) : (
-          <div
-            css={css`
-              display: flex;
-              flex-direction: column;
-              gap: 10px;
-            `}
-          >
-            {myReservationList.map(
-              (res: {
-                id: string;
-                roomId: string;
-                date: string;
-                start: string;
-                end: string;
-                attendees: number;
-                equipment: string[];
-              }) => (
+        <MyReservations>
+          {({ myReservations, getRoomName, handleCancel, cancelMessage }) => (
+            <>
+              {/* 취소 결과 메시지 */}
+              {cancelMessage && (
                 <div
-                  key={res.id}
                   css={css`
-                    padding: 14px 16px;
-                    border-radius: 14px;
-                    background: ${colors.grey50};
-                    border: 1px solid ${colors.grey200};
+                    padding: 10px 14px;
+                    border-radius: 10px;
+                    background: ${cancelMessage.type === 'success' ? colors.blue50 : colors.red50};
+                    margin-bottom: 12px;
                   `}
                 >
-                  <ListRow
-                    contents={
-                      <ListRow.Text2Rows
-                        top={getRoomName(res.roomId)}
-                        topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                        bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${
-                          res.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'
-                        }`}
-                        bottomProps={{ typography: 't7', color: colors.grey600 }}
-                      />
-                    }
-                    right={
-                      <Button
-                        type="danger"
-                        style="weak"
-                        size="small"
-                        onClick={e => {
-                          e.stopPropagation();
-                          if (window.confirm('정말 취소하시겠습니까?')) {
-                            handleCancel(res.id);
-                          }
-                        }}
-                      >
-                        취소
-                      </Button>
-                    }
-                  />
+                  <Text
+                    typography="t7"
+                    fontWeight="medium"
+                    color={cancelMessage.type === 'success' ? colors.blue600 : colors.red500}
+                  >
+                    {cancelMessage.text}
+                  </Text>
                 </div>
-              )
-            )}
-          </div>
-        )}
+              )}
+
+              {/* 헤더 */}
+              <div
+                css={css`
+                  display: flex;
+                  align-items: baseline;
+                  gap: 6px;
+                `}
+              >
+                <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+                  내 예약
+                </Text>
+                {myReservations.length > 0 && (
+                  <Text typography="t7" fontWeight="medium" color={colors.grey500}>
+                    {myReservations.length}건
+                  </Text>
+                )}
+              </div>
+              <Spacing size={16} />
+
+              {/* 목록 */}
+              {myReservations.length === 0 ? (
+                <div
+                  css={css`
+                    padding: 40px 0;
+                    text-align: center;
+                    background: ${colors.grey50};
+                    border-radius: 14px;
+                  `}
+                >
+                  <Text typography="t6" color={colors.grey500}>
+                    예약 내역이 없습니다.
+                  </Text>
+                </div>
+              ) : (
+                <div
+                  css={css`
+                    display: flex;
+                    flex-direction: column;
+                    gap: 10px;
+                  `}
+                >
+                  {myReservations.map(res => (
+                    <ReservationCard
+                      key={res.id}
+                      roomName={getRoomName(res.roomId)}
+                      date={res.date}
+                      time={`${res.start}~${res.end}`}
+                      attendees={res.attendees}
+                      equipment={res.equipment}
+                      onCancel={() => handleCancel(res.id)}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </MyReservations>
       </div>
 
       <Spacing size={24} />

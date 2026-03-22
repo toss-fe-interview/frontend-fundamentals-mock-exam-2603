@@ -203,3 +203,82 @@ FilterPanel → AvailableRoomList로 데이터가 흐르는 구조. 현재 코�
 - how(시간→퍼센트 변환, 블록 절대 배치, 툴팁 토글/스타일링)는 각 서브 컴포넌트 내부에 숨겨졌다.
 - 툴팁 토글 state(`isOpen`)는 각 `ReservationBlock`이 자체적으로 관리한다. Context 없이 단순하게 유지했다.
 - 페이지에서 제거된 코드: `TIME_SLOTS`, `HOUR_LABELS`, `TIMELINE_START/END`, `TOTAL_MINUTES`, `timeToMinutes`, `activeReservation` state.
+
+### 3. MyReservations + ReservationCard 분리 (Render Props)
+
+**파일**: `src/pages/components/MyReservations.tsx`, `src/pages/components/ReservationCard.tsx`
+
+**핵심 문제**: 내 예약 관련 코드(데이터 페칭, 취소 뮤테이션, 메시지 state, getRoomName)가 페이지 상단에 흩어져 있어서, 실제 UI와의 시점 이동 비용이 크다.
+
+**고민 과정**
+
+1. `useMyReservations` 훅으로 분리 — 훅이 페이지 상단에 선언되므로 UI와 여전히 멀어진다. 응집도 문제 해결 안 됨.
+2. `<MyReservations />` 통째로 감싸기 — 외부에서 UI 형태(헤더, 카드 목록, 빈 상태)가 안 보인다.
+3. **Render Props** — `MyReservations`가 데이터를 제공하고, UI 구조는 페이지에서 조합. 응집도와 가시성 모두 확보. 채택.
+
+**관심사 분리: 메시지**
+
+`message` state가 두 출처에서 사용되고 있었다:
+- 예약 성공 메시지(`location.state`) → **페이지의 관심사** (페이지 간 이동에서 발생)
+- 취소 성공/실패 메시지 → **MyReservations의 관심사** (취소 동작의 결과)
+
+이를 분리하여 페이지는 `successMessage`만, MyReservations는 `cancelMessage`만 관리한다.
+
+**Before** — 데이터와 UI가 분산 (페이지 상단 + 하단 100줄)
+
+```tsx
+// 페이지 상단: 데이터 페칭 + 뮤테이션 + 핸들러가 나열
+const { data: myReservationList } = useQuery(['myReservations'], ...);
+const cancelMutation = useMutation(...);
+const handleCancel = async (id) => { ... setMessage(...) };
+const getRoomName = (roomId) => rooms.find(...)?.name;
+
+// 한참 아래: UI에서 사용
+{myReservationList.map(res => (
+  <div css={css`/* 카드 스타일 */`}>
+    <ListRow contents={...} right={<Button onClick={...}>취소</Button>} />
+  </div>
+))}
+```
+
+**After** — 데이터와 UI가 한 블록 안에서 응집
+
+```tsx
+<MyReservations>
+  {({ myReservations, getRoomName, handleCancel, cancelMessage }) => (
+    <>
+      {cancelMessage && <div>...</div>}
+
+      <Text>내 예약</Text> <Text>{myReservations.length}건</Text>
+
+      {myReservations.length === 0 ? (
+        <Text>예약 내역이 없습니다.</Text>
+      ) : (
+        myReservations.map(res => (
+          <ReservationCard
+            key={res.id}
+            roomName={getRoomName(res.roomId)}
+            date={res.date}
+            time={`${res.start}~${res.end}`}
+            attendees={res.attendees}
+            equipment={res.equipment}
+            onCancel={() => handleCancel(res.id)}
+          />
+        ))
+      )}
+    </>
+  )}
+</MyReservations>
+```
+
+**판단 근거**
+- render props로 데이터와 UI가 **같은 블록 안에** 위치 — 시점 이동 없음.
+- UI 구조(메시지 배너, 헤더+건수, 빈 상태, 카드 목록)가 페이지에서 그대로 읽힌다.
+- `ReservationCard`의 props(`roomName`, `date`, `time`, `attendees`, `equipment`, `onCancel`)로 카드가 무엇을 보여주는지 예측 가능.
+- how(데이터 페칭, 취소 뮤테이션, 메시지 관리, roomId→이름 변환)는 `MyReservations` 내부에 숨겨짐.
+- 카드 스타일링, ListRow 조합, confirm 다이얼로그는 `ReservationCard` 내부에 숨겨짐.
+- 페이지에서 제거된 코드: `queryClient`, `useMutation`, `cancelMutation`, `handleCancel`, `getRoomName`, `EQUIPMENT_LABELS`, `getMyReservations` import.
+
+**오버 엔지니어링 판단: 카드 목록 래퍼**
+
+카드 목록의 레이아웃 div(`display: flex; flex-direction: column; gap: 10px`)도 how에 해당하지만, `ReservationCard.List` 같은 래퍼로 추상화하는 것은 이득보다 비용이 크다. 이 div 하나 때문에 시점 이동이 발생하거나 코드 이해가 어려워지지 않으므로 그대로 둔다.
