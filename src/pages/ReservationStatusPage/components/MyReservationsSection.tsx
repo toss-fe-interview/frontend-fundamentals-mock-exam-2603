@@ -6,11 +6,11 @@ import { Reservation } from 'features/reservation/types';
 
 interface MyReservationsSectionProps {
   reservations: Reservation[];
-  getRoomName: (roomId: string) => string;
+  roomNameById: Record<string, string>;
   onCancel: (reservationId: string) => Promise<void>;
 }
 
-export function MyReservationsSection({ reservations, getRoomName, onCancel }: MyReservationsSectionProps) {
+export function MyReservationsSection({ reservations, roomNameById, onCancel }: MyReservationsSectionProps) {
   return (
     <div
       css={css`
@@ -69,7 +69,7 @@ export function MyReservationsSection({ reservations, getRoomName, onCancel }: M
               <ListRow
                 contents={
                   <ListRow.Text2Rows
-                    top={getRoomName(reservation.roomId)}
+                    top={roomNameById[reservation.roomId] ?? reservation.roomId}
                     topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
                     bottom={`${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${formatEquipmentList(
                       reservation.equipment

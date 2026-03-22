@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useCallback, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { formatDate } from 'features/reservation/lib/date';
@@ -11,10 +11,6 @@ import { ReservationTimelineSection } from './components/ReservationTimelineSect
 import { StatusBanner } from './components/StatusBanner';
 import { useReservationStatusData } from './hooks/useReservationStatusData';
 import { useReservationStatusMessage } from './hooks/useReservationStatusMessage';
-
-interface ReservationStatusLocationState {
-  message?: string;
-}
 
 function createRoomNameById(rooms: Room[]) {
   const roomNameById: Record<string, string> = {};
@@ -42,31 +38,27 @@ function groupReservationsByRoomId(reservations: Reservation[]) {
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const today = formatDate(new Date());
   const [date, setDate] = useState(today);
   const [activeReservationId, setActiveReservationId] = useState<string | null>(null);
-  const locationState = location.state as ReservationStatusLocationState | null;
-  const { message, setSuccessMessage, setErrorMessage } = useReservationStatusMessage(locationState?.message);
+  const { message, setSuccessMessage, setErrorMessage } = useReservationStatusMessage();
   const { rooms, reservations, myReservations, cancelReservation } = useReservationStatusData(date);
 
-  const roomNameById = createRoomNameById(rooms);
-  const reservationsByRoomId = groupReservationsByRoomId(reservations);
+  const roomNameById = useMemo(() => createRoomNameById(rooms), [rooms]);
+  const reservationsByRoomId = useMemo(() => groupReservationsByRoomId(reservations), [reservations]);
 
-  const handleCancel = async (reservationId: string) => {
+  const handleCancel = useCallback(async (reservationId: string) => {
     try {
       await cancelReservation(reservationId);
       setSuccessMessage('예약이 취소되었습니다.');
     } catch {
       setErrorMessage('취소에 실패했습니다.');
     }
-  };
+  }, [cancelReservation, setErrorMessage, setSuccessMessage]);
 
-  const handleToggleReservation = (reservationId: string) => {
+  const handleToggleReservation = useCallback((reservationId: string) => {
     setActiveReservationId(currentReservationId => (currentReservationId === reservationId ? null : reservationId));
-  };
-
-  const getRoomName = (roomId: string) => roomNameById[roomId] ?? roomId;
+  }, []);
 
   return (
     <div
@@ -104,7 +96,7 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       <StatusBanner message={message} />
-      <MyReservationsSection reservations={myReservations} getRoomName={getRoomName} onCancel={handleCancel} />
+      <MyReservationsSection reservations={myReservations} roomNameById={roomNameById} onCancel={handleCancel} />
 
       <Spacing size={24} />
       <Border size={8} />
