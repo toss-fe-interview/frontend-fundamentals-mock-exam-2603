@@ -49,6 +49,12 @@ export const BookingPolicy = {
     return startTime !== '' && endTime !== '' && endTime > startTime;
   },
 
+  isPastReservation(reservation: Reservation): boolean {
+    const now = new Date();
+    const endDateTime = new Date(`${reservation.date}T${reservation.end}`);
+    return endDateTime < now;
+  },
+
   isFilterComplete(params: BookingFilterParams): boolean {
     const hasTimeInputs = params.startTime !== '' && params.endTime !== '';
     if (!hasTimeInputs) return false;
