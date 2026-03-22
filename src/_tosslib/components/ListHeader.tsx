@@ -1,4 +1,4 @@
-import { Text } from '_tosslib/components';
+import { Text } from '@/_tosslib/components';
 
 interface ListHeaderProps {
   className?: string;

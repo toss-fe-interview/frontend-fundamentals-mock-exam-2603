@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { Spacing, Text } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
+import { Spacing, Text } from '@/_tosslib/components';
+import { colors } from '@/_tosslib/constants/colors';
 
 export function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (

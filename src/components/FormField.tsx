@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { Text } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
+import { Text } from '@/_tosslib/components';
+import { colors } from '@/_tosslib/constants/colors';
 
 export function FormField({ label, children }: { label: string; children: React.ReactNode }) {
   return (

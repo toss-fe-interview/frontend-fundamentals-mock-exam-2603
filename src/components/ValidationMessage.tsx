@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { Spacing } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
+import { Spacing } from '@/_tosslib/components';
+import { colors } from '@/_tosslib/constants/colors';
 
 export function ValidationMessage({ message }: { message: string | null }) {
   if (!message) return null;

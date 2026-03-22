@@ -1,20 +1,13 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
-import type { Room, Reservation } from '_tosslib/server/types';
-import { useRooms } from '../../hooks/useRooms';
-import { useReservations } from '../../hooks/useReservations';
-import { useMyReservations } from '../../hooks/useMyReservations';
-import { useCancelReservation } from '../../hooks/useCancelReservation';
-import { useLocationMessage } from '../../hooks/useLocationMessage';
-import { EQUIPMENT_LABELS, TIME_SLOTS } from '../../constants';
-import { formatDate } from '../../utils';
-import { Section } from 'components/Section';
-import { DatePicker } from 'components/DatePicker';
-import { MessageBanner } from 'components/MessageBanner';
-import { EmptyState } from 'components/EmptyState';
+import { Top, Spacing, Border, Button, Text, ListRow } from '@/_tosslib/components';
+import { colors } from '@/_tosslib/constants/colors';
+import type { Room, Reservation } from '@/_tosslib/server/types';
+import { useRooms, useReservations, useMyReservations, useCancelReservation, useLocationMessage } from '@/hooks';
+import { EQUIPMENT_LABELS, TIME_SLOTS } from '@/constants';
+import { formatDate } from '@/utils';
+import { Section, DatePicker, MessageBanner, EmptyState } from '@/components';
 
 const HOUR_LABELS = TIME_SLOTS.filter(t => t.endsWith(':00'));
 const TIMELINE_START = 9;

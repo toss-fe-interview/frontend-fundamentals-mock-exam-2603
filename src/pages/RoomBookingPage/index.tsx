@@ -1,21 +1,11 @@
 import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
-import type { Room } from '_tosslib/server/types';
-import { useRooms } from '../../hooks/useRooms';
-import { useReservations } from '../../hooks/useReservations';
-import { useBookingForm } from '../../hooks/useBookingForm';
-import { useAvailableRooms } from '../../hooks/useAvailableRooms';
-import { useCreateReservation } from '../../hooks/useCreateReservation';
-import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from '../../constants';
-import { Section } from 'components/Section';
-import { DatePicker } from 'components/DatePicker';
-import { MessageBanner } from 'components/MessageBanner';
-import { FormField } from 'components/FormField';
-import { EmptyState } from 'components/EmptyState';
-import { ValidationMessage } from 'components/ValidationMessage';
-import { RoomCard } from 'components/RoomCard';
+import { Top, Spacing, Border, Button, Text, Select } from '@/_tosslib/components';
+import { colors } from '@/_tosslib/constants/colors';
+import type { Room } from '@/_tosslib/server/types';
+import { useRooms, useReservations, useBookingForm, useAvailableRooms, useCreateReservation } from '@/hooks';
+import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from '@/constants';
+import { Section, DatePicker, MessageBanner, FormField, EmptyState, ValidationMessage, RoomCard } from '@/components';
 import axios from 'axios';
 
 export function RoomBookingPage() {
@@ -319,8 +309,8 @@ export function RoomBookingPage() {
           )}
 
           <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
+          <Button display="full" onClick={handleBook} disabled={createMutation.isPending}>
+            {createMutation.isPending ? '예약 중...' : '확정'}
           </Button>
         </div>
       )}

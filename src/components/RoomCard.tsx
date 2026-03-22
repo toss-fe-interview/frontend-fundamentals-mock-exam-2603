@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
-import { Text, ListRow } from '_tosslib/components';
-import { colors } from '_tosslib/constants/colors';
-import type { Room } from '_tosslib/server/types';
-import { EQUIPMENT_LABELS } from '../constants';
+import { Text, ListRow } from '@/_tosslib/components';
+import { colors } from '@/_tosslib/constants/colors';
+import type { Room } from '@/_tosslib/server/types';
+import { EQUIPMENT_LABELS } from '@/constants';
 
 interface RoomCardProps {
   room: Room;

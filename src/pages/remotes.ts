@@ -1,5 +1,5 @@
-import type { Room, Reservation } from '_tosslib/server/types';
-import { http } from 'pages/http';
+import type { Room, Reservation } from '@/_tosslib/server/types';
+import { http } from '@/pages/http';
 
 export function getRooms() {
   return http.get<Room[]>('/api/rooms');

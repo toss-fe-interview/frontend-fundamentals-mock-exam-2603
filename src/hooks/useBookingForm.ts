@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { formatDate } from '../utils';
+import { formatDate } from '@/utils';
 
 interface FilterState {
   date: string;

@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { colors } from '_tosslib/constants/colors';
+import { colors } from '@/_tosslib/constants/colors';
 
 export const topStyle = css`
   white-space: pre-line;

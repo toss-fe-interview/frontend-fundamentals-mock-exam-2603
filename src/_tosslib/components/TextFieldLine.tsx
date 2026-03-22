@@ -1,5 +1,5 @@
 import { InputHTMLAttributes, useCallback, useRef } from 'react';
-import TextFieldLineContainer, { TextFieldLineContainerBaseProps } from '_tosslib/components/TextFieldLineContainer';
+import TextFieldLineContainer, { TextFieldLineContainerBaseProps } from '@/_tosslib/components/TextFieldLineContainer';
 
 export interface Props
   extends TextFieldLineContainerBaseProps,

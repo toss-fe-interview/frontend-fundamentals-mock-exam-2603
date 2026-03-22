@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { createReservation } from 'pages/remotes';
+import { createReservation } from '@/pages/remotes';
 
 export function useCreateReservation() {
   const queryClient = useQueryClient();

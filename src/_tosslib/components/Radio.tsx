@@ -11,7 +11,7 @@ import {
   useState,
 } from 'react';
 
-import useId from '_tosslib/hooks/useId';
+import useId from '@/_tosslib/hooks/useId';
 import RadioOption from './RadioOption';
 
 type RadioOptionElement = ReactElement<ComponentProps<typeof RadioOption>>;

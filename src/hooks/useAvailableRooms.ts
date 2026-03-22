@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import type { Room, Reservation } from '_tosslib/server/types';
+import type { Room, Reservation } from '@/_tosslib/server/types';
 
 interface FilterParams {
   date: string;

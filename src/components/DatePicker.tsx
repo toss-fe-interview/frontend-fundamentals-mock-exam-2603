@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { colors } from '_tosslib/constants/colors';
-import { formatDate } from '../utils';
+import { colors } from '@/_tosslib/constants/colors';
+import { formatDate } from '@/utils';
 
 // 모듈 레벨 상수로 호이스팅 — 매 렌더마다 new Date() 호출 방지
 const TODAY = formatDate(new Date());
