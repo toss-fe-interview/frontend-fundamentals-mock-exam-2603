@@ -4,8 +4,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import axios from 'axios';
 import { Equipment } from 'shared/constants/reservation';
 import { formatDate } from 'shared/lib/date';
-import { getRooms, Room } from 'entities/room';
-import { getReservations, createReservation } from 'entities/reservation';
+import { getRooms, getReservations, createReservation } from 'pages/remotes';
+import { Room } from 'entities/room';
 
 export function useBookRoom() {
   const navigate = useNavigate();

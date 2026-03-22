@@ -1,53 +1,38 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
-import { formatDate } from 'pages/utils';
-import { Timeline } from 'pages/components/Timeline';
-import { MyReservationList } from 'pages/components/MyReservationList';
-import { MessageBanner } from 'pages/components/MessageBanner';
+import { getRooms, getReservations, getMyReservations } from 'pages/remotes';
+import { formatDate } from 'shared/lib/date';
+import { Timeline } from 'entities/reservation';
+import { MyReservationList, useCancelReservation } from 'features/cancel-reservation';
+import { MessageBanner } from 'shared/ui/MessageBanner';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
+  const { message, setMessage, handleCancel } = useCancelReservation();
 
+  // 페이지 진입 시 location state 메시지 반영
+  const [initialized, setInitialized] = useState(false);
   useEffect(() => {
-    if (locationState?.message) {
+    if (!initialized && locationState?.message) {
+      setMessage({ type: 'success', text: locationState.message });
       window.history.replaceState({}, '');
+      setInitialized(true);
     }
-  }, [locationState]);
+  }, [initialized, locationState, setMessage]);
 
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
     enabled: !!date,
   });
   const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
-
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
-
-  const handleCancel = async (id: string) => {
-    try {
-      await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
-    }
-  };
 
   return (
     <div
