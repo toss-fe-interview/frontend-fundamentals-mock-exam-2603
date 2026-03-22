@@ -18,8 +18,7 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
   const { data: myReservationList = [] } = useQuery(reservationQuery.myList());
   const cancelMutation = useMutation(reservationMutation.cancel());
 
-  const getRoomName = (roomId: string) =>
-    rooms.find(room => room.id === roomId)?.name ?? roomId;
+  const getRoomName = (roomId: string) => rooms.find(room => room.id === roomId)?.name ?? roomId;
 
   const handleCancel = async (id: string) => {
     try {
@@ -31,8 +30,18 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
   };
 
   return (
-    <div css={css`padding: 0 24px;`}>
-      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
+    <div
+      css={css`
+        padding: 0 24px;
+      `}
+    >
+      <div
+        css={css`
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+        `}
+      >
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           {label}
         </Text>
@@ -46,48 +55,65 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
 
       {myReservationList.length === 0 ? (
         <div
-          css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}
+          css={css`
+            padding: 40px 0;
+            text-align: center;
+            background: ${colors.grey50};
+            border-radius: 14px;
+          `}
         >
           <Text typography="t6" color={colors.grey500}>
             예약 내역이 없습니다.
           </Text>
         </div>
       ) : (
-        <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
+        <div
+          css={css`
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+          `}
+        >
           {myReservationList.map(reservation => {
-            const equipmentText = reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음';
+            const equipmentText =
+              reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음';
             const summary = `${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${equipmentText}`;
             return (
-            <div
-              key={reservation.id}
-              css={css`padding: 14px 16px; border-radius: 14px; background: ${colors.grey50}; border: 1px solid ${colors.grey200};`}
-            >
-              <ListRow
-                contents={
-                  <ListRow.Text2Rows
-                    top={getRoomName(reservation.roomId)}
-                    topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                    bottom={summary}
-                    bottomProps={{ typography: 't7', color: colors.grey600 }}
-                  />
-                }
-                right={
-                  <Button
-                    type="danger"
-                    style="weak"
-                    size="small"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (window.confirm('정말 취소하시겠습니까?')) {
-                        handleCancel(reservation.id);
-                      }
-                    }}
-                  >
-                    취소
-                  </Button>
-                }
-              />
-            </div>
+              <div
+                key={reservation.id}
+                css={css`
+                  padding: 14px 16px;
+                  border-radius: 14px;
+                  background: ${colors.grey50};
+                  border: 1px solid ${colors.grey200};
+                `}
+              >
+                <ListRow
+                  contents={
+                    <ListRow.Text2Rows
+                      top={getRoomName(reservation.roomId)}
+                      topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
+                      bottom={summary}
+                      bottomProps={{ typography: 't7', color: colors.grey600 }}
+                    />
+                  }
+                  right={
+                    <Button
+                      type="danger"
+                      style="weak"
+                      size="small"
+                      onClick={event => {
+                        event.stopPropagation();
+                        if (window.confirm('정말 취소하시겠습니까?')) {
+                          handleCancel(reservation.id);
+                        }
+                      }}
+                    >
+                      취소
+                    </Button>
+                  }
+                />
+              </div>
             );
           })}
         </div>
