@@ -5,16 +5,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
+import { formatDate } from 'pages/utils';
 import { DatePickerSection } from './DatePickerSection';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
