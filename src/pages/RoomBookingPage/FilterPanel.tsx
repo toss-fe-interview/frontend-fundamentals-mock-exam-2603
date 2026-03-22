@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
 import { Text, Select, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import type { Equipment } from 'pages/types';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
+import type { Equipment } from 'pages/types';
 import { formatDate } from 'pages/utils';
 
 interface FilterValues {
@@ -10,7 +10,7 @@ interface FilterValues {
   startTime: string;
   endTime: string;
   attendees: number;
-  equipment: string[];
+  equipment: Equipment[];
   preferredFloor: number | null;
 }
 
@@ -135,7 +135,7 @@ export function FilterPanel({ values, floors, validationError, onChange }: Props
                     : [...equipment, eq];
                   onChange({ equipment: next });
                 }}
-                aria-label={EQUIPMENT_LABELS[eq as Equipment]}
+                aria-label={EQUIPMENT_LABELS[eq]}
                 aria-pressed={selected}
                 css={css`
                   padding: 8px 16px; border-radius: 20px;
@@ -146,7 +146,7 @@ export function FilterPanel({ values, floors, validationError, onChange }: Props
                   &:hover { border-color: ${selected ? colors.blue500 : colors.grey400}; }
                 `}
               >
-                {EQUIPMENT_LABELS[eq as Equipment]}
+                {EQUIPMENT_LABELS[eq]}
               </button>
             );
           })}
