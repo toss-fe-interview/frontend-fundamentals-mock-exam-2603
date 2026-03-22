@@ -55,8 +55,16 @@ export function ReservationStatusPage() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
+  // 메시지 배너 자동 제거 (5초 후)
+  useEffect(() => {
+    if (!message) return;
+    const timer = setTimeout(() => setMessage(null), 5000);
+    return () => clearTimeout(timer);
+  }, [message]);
+
+
+  const { data: rooms = [], isError: isRoomsError, refetch: refetchRooms } = useQuery(['rooms'], getRooms);
+  const { data: reservations = [], isError: isReservationsError, refetch: refetchReservations } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
   const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
 
   const cancelMutation = useMutation((id: string) => cancelReservation(id), {
@@ -98,7 +106,7 @@ export function ReservationStatusPage() {
             type="date"
             value={date}
             min={formatDate(new Date())}
-            onChange={e => setDate(e.target.value)}
+            onChange={e => { setDate(e.target.value); setMessage(null); }}
             aria-label="날짜"
             css={css`
               box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
@@ -120,6 +128,17 @@ export function ReservationStatusPage() {
           예약 현황
         </Text>
         <Spacing size={16} />
+
+        {(isRoomsError || isReservationsError) && (
+          <div css={css`padding: 24px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px; display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 12px;`}>
+            <Text typography="t6" color={colors.grey500}>
+              예약 현황을 불러오지 못했습니다.
+            </Text>
+            <Button type="primary" style="weak" size="small" onClick={() => { refetchRooms(); refetchReservations(); }}>
+              다시 시도
+            </Button>
+          </div>
+        )}
 
         <div css={css`background: ${colors.grey50}; border-radius: 14px; padding: 16px;`}>
           {/* 시간 헤더 */}
