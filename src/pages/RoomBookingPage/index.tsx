@@ -1,44 +1,24 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import type { Equipment } from 'pages/remotes';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
+import { useBookingFilter } from './useBookingFilter';
 import { formatDate } from 'pages/utils';
 import axios from 'axios';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
+  const { filter, updateFilter } = useBookingFilter();
+  const { date, startTime, endTime, attendees, equipment, preferredFloor } = filter;
 
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<Equipment[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) as Equipment[] : []
-  );
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  // URL 쿼리 파라미터 동기화
-  useEffect(() => {
-    const params: Record<string, string> = {};
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
@@ -55,7 +35,8 @@ export function RoomBookingPage() {
   );
 
   // 필터 변경 시 선택 초기화
-  const handleFilterChange = () => {
+  const handleFilterChange = (patch: Partial<typeof filter>) => {
+    updateFilter(patch);
     setSelectedRoomId(null);
     setErrorMessage(null);
   };
@@ -181,7 +162,7 @@ export function RoomBookingPage() {
             type="date"
             value={date}
             min={formatDate(new Date())}
-            onChange={e => { setDate(e.target.value); handleFilterChange(); }}
+            onChange={e => handleFilterChange({ date: e.target.value })}
             aria-label="날짜"
             css={css`
               box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
@@ -199,7 +180,7 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>시작 시간</Text>
             <Select
               value={startTime}
-              onChange={e => { setStartTime(e.target.value); handleFilterChange(); }}
+              onChange={e => handleFilterChange({ startTime: e.target.value })}
               aria-label="시작 시간"
             >
               <option value="">선택</option>
@@ -212,7 +193,7 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>종료 시간</Text>
             <Select
               value={endTime}
-              onChange={e => { setEndTime(e.target.value); handleFilterChange(); }}
+              onChange={e => handleFilterChange({ endTime: e.target.value })}
               aria-label="종료 시간"
             >
               <option value="">선택</option>
@@ -232,7 +213,7 @@ export function RoomBookingPage() {
               type="number"
               min={1}
               value={attendees}
-              onChange={e => { setAttendees(Math.max(1, Number(e.target.value))); handleFilterChange(); }}
+              onChange={e => handleFilterChange({ attendees: Math.max(1, Number(e.target.value)) })}
               aria-label="참석 인원"
               css={css`
                 box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
@@ -246,11 +227,7 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>선호 층</Text>
             <Select
               value={preferredFloor ?? ''}
-              onChange={e => {
-                const val = e.target.value;
-                setPreferredFloor(val === '' ? null : Number(val));
-                handleFilterChange();
-              }}
+              onChange={e => handleFilterChange({ preferredFloor: e.target.value === '' ? null : Number(e.target.value) })}
               aria-label="선호 층"
             >
               <option value="">전체</option>
@@ -275,8 +252,7 @@ export function RoomBookingPage() {
                   type="button"
                   onClick={() => {
                     const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    setEquipment(next);
-                    handleFilterChange();
+                    handleFilterChange({ equipment: next });
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
                   aria-pressed={selected}
