@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { Top, Spacing, Border, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useRooms, useReservations, useMyReservations, useCancelReservation } from 'pages/hooks';
+import { useRooms, useReservations, useMyReservations, useCancelReservation, useNotification } from 'pages/hooks';
 import { formatDate } from 'pages/utils';
 import { DatePicker } from 'pages/components/DatePicker';
 import { Timeline } from 'pages/components/Timeline';
@@ -16,9 +16,10 @@ export function ReservationStatusPage() {
   const [date, setDate] = useState(formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
+  const { notification: message, notify: setMessage } = useNotification({
+    autoDismissMs: 3000,
+    initial: locationState?.message ? { type: 'success', text: locationState.message } : null,
+  });
 
   useEffect(() => {
     if (locationState?.message) {
@@ -34,9 +35,9 @@ export function ReservationStatusPage() {
   const handleCancel = async (id: string) => {
     try {
       await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+      setMessage('success', '예약이 취소되었습니다.');
     } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+      setMessage('error', '취소에 실패했습니다.');
     }
   };
 
@@ -65,6 +66,7 @@ export function ReservationStatusPage() {
         reservations={myReservationList}
         rooms={rooms}
         onCancel={handleCancel}
+        isCancelling={cancelMutation.isLoading}
       />
 
       <Spacing size={24} />

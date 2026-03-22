@@ -8,6 +8,7 @@ interface MyReservationsProps {
   reservations: Reservation[];
   rooms: Room[];
   onCancel: (id: string) => void;
+  isCancelling?: boolean;
 }
 
 function getRoomName(rooms: Room[], roomId: string) {
@@ -18,10 +19,12 @@ function ReservationItem({
   reservation,
   roomName,
   onCancel,
+  isCancelling,
 }: {
   reservation: Reservation;
   roomName: string;
   onCancel: (id: string) => void;
+  isCancelling: boolean;
 }) {
   const equipmentText = reservation.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음';
 
@@ -41,6 +44,7 @@ function ReservationItem({
             type="danger"
             style="weak"
             size="small"
+            disabled={isCancelling}
             onClick={(e) => {
               e.stopPropagation();
               if (window.confirm('정말 취소하시겠습니까?')) {
@@ -56,7 +60,7 @@ function ReservationItem({
   );
 }
 
-export function MyReservations({ reservations, rooms, onCancel }: MyReservationsProps) {
+export function MyReservations({ reservations, rooms, onCancel, isCancelling = false }: MyReservationsProps) {
   return (
     <div css={css`padding: 0 24px;`}>
       <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
@@ -85,6 +89,7 @@ export function MyReservations({ reservations, rooms, onCancel }: MyReservations
               reservation={res}
               roomName={getRoomName(rooms, res.roomId)}
               onCancel={onCancel}
+              isCancelling={isCancelling}
             />
           ))}
         </div>
