@@ -1,11 +1,15 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
+import { DatePicker } from 'pages/components/DatePicker';
+import { Chip } from 'pages/components/Chip';
+import { NumberInput } from 'pages/components/NumberInput';
+import { RoomCard } from 'pages/components/RoomCard';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -31,35 +35,72 @@ function formatDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+interface Filters {
+  date: string;
+  startTime: string;
+  endTime: string;
+  attendees: number;
+  equipment: string[];
+  preferredFloor: number | null;
+}
+
+function validateFilters({ startTime, endTime, attendees }: Pick<Filters, 'startTime' | 'endTime' | 'attendees'>): string | null {
+  if (endTime <= startTime) {
+    return '종료 시간은 시작 시간보다 늦어야 합니다.';
+  }
+  if (attendees < 1) {
+    return '참석 인원은 1명 이상이어야 합니다.';
+  }
+  return null;
+}
+
+function getAvailableRooms(
+  rooms: { id: string; name: string; floor: number; capacity: number; equipment: string[] }[],
+  reservations: { roomId: string; date: string; start: string; end: string }[],
+  filters: Filters,
+) {
+  return rooms
+    .filter(room => {
+      if (room.capacity < filters.attendees) return false;
+      if (!filters.equipment.every(eq => room.equipment.includes(eq))) return false;
+      if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
+      const hasConflict = reservations.some(
+        r => r.roomId === room.id && r.date === filters.date && r.start < filters.endTime && r.end > filters.startTime
+      );
+      if (hasConflict) return false;
+      return true;
+    })
+    .sort((a, b) => {
+      if (a.floor !== b.floor) return a.floor - b.floor;
+      return a.name.localeCompare(b.name);
+    });
+}
+
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<string[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
-  );
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
+  const date = searchParams.get('date') || formatDate(new Date());
+  const startTime = searchParams.get('startTime') || '';
+  const endTime = searchParams.get('endTime') || '';
+  const attendees = Number(searchParams.get('attendees')) || 1;
+  const equipment = searchParams.get('equipment')?.split(',').filter(Boolean) ?? [];
+  const preferredFloor = searchParams.get('floor') ? Number(searchParams.get('floor')) : null;
+
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // URL 쿼리 파라미터 동기화
-  useEffect(() => {
-    const params: Record<string, string> = {};
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
+  const updateFilter = (key: string, value: string) => {
+    setSearchParams(prev => {
+      const next = new URLSearchParams(prev);
+      if (value) next.set(key, value);
+      else next.delete(key);
+      return next;
+    }, { replace: true });
+    setSelectedRoomId(null);
+    setErrorMessage(null);
+  };
 
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
@@ -75,44 +116,13 @@ export function RoomBookingPage() {
     }
   );
 
-  // 필터 변경 시 선택 초기화
-  const handleFilterChange = () => {
-    setSelectedRoomId(null);
-    setErrorMessage(null);
-  };
-
-  // 입력 검증
-  let validationError: string | null = null;
   const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (hasTimeInputs) {
-    if (endTime <= startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
-    }
-  }
+  const validationError = hasTimeInputs ? validateFilters({ startTime, endTime, attendees }) : null;
   const isFilterComplete = hasTimeInputs && !validationError;
 
-  // 필터링
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
   const availableRooms = isFilterComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
+    ? getAvailableRooms(rooms, reservations, { date, startTime, endTime, attendees, equipment, preferredFloor })
     : [];
 
   const handleBook = async () => {
@@ -199,18 +209,9 @@ export function RoomBookingPage() {
         {/* 날짜 */}
         <div css={css`display: flex; flex-direction: column; gap: 6px;`}>
           <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>날짜</Text>
-          <input
-            type="date"
+          <DatePicker
             value={date}
-            min={formatDate(new Date())}
-            onChange={e => { setDate(e.target.value); handleFilterChange(); }}
-            aria-label="날짜"
-            css={css`
-              box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
-              background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
-              width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
-              transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
-            `}
+            onChange={value => updateFilter('date', value)}
           />
         </div>
         <Spacing size={14} />
@@ -221,7 +222,7 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>시작 시간</Text>
             <Select
               value={startTime}
-              onChange={e => { setStartTime(e.target.value); handleFilterChange(); }}
+              onChange={e => updateFilter('startTime', e.target.value)}
               aria-label="시작 시간"
             >
               <option value="">선택</option>
@@ -234,7 +235,7 @@ export function RoomBookingPage() {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>종료 시간</Text>
             <Select
               value={endTime}
-              onChange={e => { setEndTime(e.target.value); handleFilterChange(); }}
+              onChange={e => updateFilter('endTime', e.target.value)}
               aria-label="종료 시간"
             >
               <option value="">선택</option>
@@ -250,29 +251,21 @@ export function RoomBookingPage() {
         <div css={css`display: flex; gap: 12px;`}>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>참석 인원</Text>
-            <input
-              type="number"
-              min={1}
+            <NumberInput
               value={attendees}
-              onChange={e => { setAttendees(Math.max(1, Number(e.target.value))); handleFilterChange(); }}
+              min={1}
+              onChange={v => {
+                const clamped = Math.max(1, v);
+                updateFilter('attendees', clamped > 1 ? String(clamped) : '');
+              }}
               aria-label="참석 인원"
-              css={css`
-                box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
-                background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
-                width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
-                transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
-              `}
             />
           </div>
           <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>선호 층</Text>
             <Select
               value={preferredFloor ?? ''}
-              onChange={e => {
-                const val = e.target.value;
-                setPreferredFloor(val === '' ? null : Number(val));
-                handleFilterChange();
-              }}
+              onChange={e => updateFilter('floor', e.target.value)}
               aria-label="선호 층"
             >
               <option value="">전체</option>
@@ -292,27 +285,17 @@ export function RoomBookingPage() {
             {ALL_EQUIPMENT.map(eq => {
               const selected = equipment.includes(eq);
               return (
-                <button
+                <Chip
                   key={eq}
-                  type="button"
+                  selected={selected}
                   onClick={() => {
                     const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    setEquipment(next);
-                    handleFilterChange();
+                    updateFilter('equipment', next.join(','));
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
-                  aria-pressed={selected}
-                  css={css`
-                    padding: 8px 16px; border-radius: 20px;
-                    border: 1px solid ${selected ? colors.blue500 : colors.grey200};
-                    background: ${selected ? colors.blue50 : colors.grey50};
-                    color: ${selected ? colors.blue600 : colors.grey700};
-                    font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;
-                    &:hover { border-color: ${selected ? colors.blue500 : colors.grey400}; }
-                  `}
                 >
                   {EQUIPMENT_LABELS[eq]}
-                </button>
+                </Chip>
               );
             })}
           </div>
@@ -351,41 +334,17 @@ export function RoomBookingPage() {
             </div>
           ) : (
             <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-              {availableRooms.map((room: { id: string; name: string; floor: number; capacity: number; equipment: string[] }) => {
-                const isSelected = selectedRoomId === room.id;
-                return (
-                  <div
-                    key={room.id}
-                    onClick={() => setSelectedRoomId(room.id)}
-                    role="button"
-                    aria-pressed={isSelected}
-                    aria-label={room.name}
-                    css={css`
-                      cursor: pointer; padding: 14px 16px; border-radius: 14px;
-                      border: 2px solid ${isSelected ? colors.blue500 : colors.grey200};
-                      background: ${isSelected ? colors.blue50 : colors.white};
-                      transition: all 0.15s;
-                      &:hover { border-color: ${isSelected ? colors.blue500 : colors.grey300}; }
-                    `}
-                  >
-                    <ListRow
-                      contents={
-                        <ListRow.Text2Rows
-                          top={room.name}
-                          topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                          bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ')}`}
-                          bottomProps={{ typography: 't7', color: colors.grey600 }}
-                        />
-                      }
-                      right={
-                        isSelected ? (
-                          <Text typography="t7" fontWeight="bold" color={colors.blue500}>선택됨</Text>
-                        ) : undefined
-                      }
-                    />
-                  </div>
-                );
-              })}
+              {availableRooms.map((room: { id: string; name: string; floor: number; capacity: number; equipment: string[] }) => (
+                <RoomCard
+                  key={room.id}
+                  name={room.name}
+                  floor={room.floor}
+                  capacity={room.capacity}
+                  equipment={room.equipment}
+                  selected={selectedRoomId === room.id}
+                  onClick={() => setSelectedRoomId(room.id)}
+                />
+              ))}
             </div>
           )}
 
