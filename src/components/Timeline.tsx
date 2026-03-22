@@ -5,7 +5,8 @@ import { Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { reservationsQueryOptions } from 'queries/reservations-query-options';
-import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'constants/reservation';
+import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, TIMELINE_START } from 'constants/reservation';
+import { timeToMinutes } from 'utils/time';
 
 interface TimelineProps {
   date: string;
@@ -28,7 +29,7 @@ export function Timeline({ date }: TimelineProps) {
           <div css={css`width: 80px; flex-shrink: 0; padding-right: 8px;`} />
           <div css={css`flex: 1; position: relative; height: 18px;`}>
             {HOUR_LABELS.map(t => {
-              const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
+              const left = (timeToMinutes(t, TIMELINE_START) / TOTAL_MINUTES) * 100;
               return (
                 <Text
                   key={t}
@@ -63,8 +64,8 @@ export function Timeline({ date }: TimelineProps) {
               </div>
               <div css={css`flex: 1; height: 24px; background: ${colors.white}; border-radius: 6px; position: relative; overflow: visible;`}>
                 {roomReservations.map(res => {
-                  const left = (timeToMinutes(res.start) / TOTAL_MINUTES) * 100;
-                  const width = ((timeToMinutes(res.end) - timeToMinutes(res.start)) / TOTAL_MINUTES) * 100;
+                  const left = (timeToMinutes(res.start, TIMELINE_START) / TOTAL_MINUTES) * 100;
+                  const width = ((timeToMinutes(res.end, TIMELINE_START) - timeToMinutes(res.start, TIMELINE_START)) / TOTAL_MINUTES) * 100;
                   const isActive = activeReservation === res.id;
                   return (
                     <div key={res.id} css={css`position: absolute; left: ${left}%; width: ${width}%; height: 100%;`}>
