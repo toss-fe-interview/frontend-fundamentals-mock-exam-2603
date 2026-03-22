@@ -1,11 +1,13 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { extractErrorMessage, formatDate } from 'pages/utils';
-import { useMyReservations, useCancelReservation } from './queries';
+import { formatDate } from 'pages/utils';
 import { useReservations, useRooms } from 'pages/queries';
+import { useMyReservations } from './queries';
+import { useLocationMessage } from 'pages/ReservationStatusPage/useLocationMessage';
+import { useCancellation } from './useCancellation';
 import { DatePickerSection } from './DatePickerSection';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
@@ -13,33 +15,13 @@ import { MessageBanner } from 'pages/MessageBanner';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [date, setDate] = useState(formatDate(new Date()));
-
-  const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
-
-  useEffect(() => {
-    if (locationState?.message) {
-      window.history.replaceState({}, '');
-    }
-  }, [locationState]);
+  const { message, setMessage } = useLocationMessage();
+  const { handleCancel } = useCancellation(setMessage);
 
   const { data: rooms = [] } = useRooms();
   const { data: reservations = [] } = useReservations(date);
   const { data: myReservationList = [] } = useMyReservations();
-  const cancelMutation = useCancelReservation();
-
-  const handleCancel = async (id: string) => {
-    try {
-      await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch (err: unknown) {
-      setMessage({ type: 'error', text: extractErrorMessage(err, '취소에 실패했습니다.') });
-    }
-  };
 
   return (
     <div
@@ -71,7 +53,6 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 에러 메시지 */}
       {message && <MessageBanner type={message.type} text={message.text} />}
 
       <MyReservationList reservations={myReservationList} rooms={rooms} onCancel={handleCancel} />
@@ -80,7 +61,6 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 예약하기 버튼 */}
       <div
         css={css`
           padding: 0 24px;
