@@ -15,6 +15,7 @@
     "noEmit": true,
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react",
+    "types": ["@testing-library/jest-dom"],
 
     /* Linting */
     "strict": true,
@@ -27,16 +28,13 @@
     "paths": {
       "_tosslib/*": ["_tosslib/*"],
       "pages/*": ["pages/*"],
-      "containers/*": ["containers/*"],
-      "components/*": ["components/*"],
-      "sections/*": ["sections/*"],
-      "constants/*": ["constants/*"],
+      "api/*": ["api/*"],
       "models/*": ["models/*"],
-      "remotes/*": ["remotes/*"],
-      "styles/*": ["styles/*"],
-      "utils/*": ["utils/*"],
+      "queries/*": ["queries/*"],
       "hooks/*": ["hooks/*"],
-      "stores/*": ["stores/*"]
+      "constants/*": ["constants/*"],
+      "utils/*": ["utils/*"],
+      "shared/*": ["shared/*"]
     }
   },
   "include": ["src"],
