@@ -8,6 +8,7 @@ import { useCancelReservationMutation } from 'queries/cancel-reservation-mutatio
 import { useNavigationMessage } from 'hooks/use-navigation-message';
 import { EQUIPMENT_LABELS } from 'constants/reservation';
 import { RoomPolicy } from 'models/room.model';
+import type { FallbackProps } from 'react-error-boundary';
 
 export function ReservationList() {
   const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
@@ -97,11 +98,12 @@ ReservationList.Loading = () => (
   </div>
 );
 
-ReservationList.Error = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: (...args: unknown[]) => void }) => (
-  <div css={css`padding: 20px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+ReservationList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
+  const message = error instanceof Error ? error.message : '예약 내역을 불러오는 중 오류가 발생했습니다.';
+  return (
     <ListRow
-      contents={<ListRow.Text2Rows top={error?.message || '예약 내역을 불러오는 중 오류가 발생했습니다.'} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
+      contents={<ListRow.Text2Rows top={message} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
       right={<Button size="small" onClick={() => resetErrorBoundary()}>재시도</Button>}
     />
-  </div>
-);
+  );
+};

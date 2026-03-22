@@ -6,6 +6,7 @@ import { type FilterRoom, type OrderByRoom } from 'models/room.model';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { useSelectedRoomId } from 'hooks/use-selected-room-id';
 import { EQUIPMENT_LABELS } from 'constants/reservation';
+import type { FallbackProps } from 'react-error-boundary';
 
 interface RoomListProps {
   filters?: FilterRoom[];
@@ -93,11 +94,12 @@ RoomList.Loading = () => (
   </div>
 );
 
-RoomList.Error = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: (...args: unknown[]) => void }) => (
-  <div css={css`padding: 20px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+RoomList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
+  const message = error instanceof Error ? error.message : '회의실을 불러오는 중 오류가 발생했습니다.';
+  return (
     <ListRow
-      contents={<ListRow.Text2Rows top={error?.message || '회의실을 불러오는 중 오류가 발생했습니다.'} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
+      contents={<ListRow.Text2Rows top={message} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
       right={<Button size="small" onClick={() => resetErrorBoundary()}>재시도</Button>}
     />
-  </div>
-);
+  );
+};
