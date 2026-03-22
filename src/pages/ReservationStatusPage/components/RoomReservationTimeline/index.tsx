@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { colors } from '_tosslib/constants/colors';
-import { EQUIPMENT_LABELS } from 'room-reservation/constants';
+import { EQUIPMENT_LABELS } from 'pages/ReservationStatusPage/constants';
 import { TimelineHeader } from './TimelineHeader';
 import { RoomLabel } from './RoomLabel';
 import { ReservationBlock } from './ReservationBlock';

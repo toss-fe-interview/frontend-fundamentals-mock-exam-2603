@@ -36,8 +36,7 @@
       "styles/*": ["styles/*"],
       "utils/*": ["utils/*"],
       "hooks/*": ["hooks/*"],
-      "stores/*": ["stores/*"],
-      "room-reservation/*": ["room-reservation/*"]
+      "stores/*": ["stores/*"]
     }
   },
   "include": ["src"],

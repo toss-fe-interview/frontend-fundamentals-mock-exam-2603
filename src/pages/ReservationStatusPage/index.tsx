@@ -7,8 +7,8 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { DateInput } from 'components/DateInput';
 import { MessageBanner } from 'components/MessageBanner';
-import { RoomReservationTimeline } from 'room-reservation/components/RoomReservationTimeline';
-import { EQUIPMENT_LABELS } from 'room-reservation/constants';
+import { RoomReservationTimeline } from 'pages/ReservationStatusPage/components/RoomReservationTimeline';
+import { EQUIPMENT_LABELS } from 'pages/ReservationStatusPage/constants';
 
 function formatDate(date: Date): string {
   const y = date.getFullYear();
