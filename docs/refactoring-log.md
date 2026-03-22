@@ -1,0 +1,205 @@
+# 리팩토링 과정 기록
+
+## 원칙
+
+`refactoring-perspective.md` 기반으로 진행한다.
+
+- **what(목적)을 밖으로, how(세부사항)를 안으로** 추상화한다.
+- **props가 인터페이스 역할**을 하여, 외부만 봐도 어떤 UI인지 예측 가능하게 한다.
+- **관심사가 동일한 것끼리 가까이** 두어 시점 이동 비용을 줄인다.
+- 기획서의 문장이 코드에 그대로 대응되도록 한다.
+
+---
+
+## ReservationStatusPage 분석
+
+### 기획서 기준 관심사 4가지
+
+```
+1. 날짜를 선택한다
+2. 해당 날짜의 예약 현황을 타임라인으로 본다 (블록 클릭 → 상세)
+3. 내 예약 목록을 본다 + 취소할 수 있다
+4. "예약하기" 버튼으로 예약 페이지로 이동한다
+```
+
+### 현재 문제
+
+- 4가지 관심사가 하나의 파일(약 480줄)에 how까지 전부 펼쳐져 있다.
+- 데이터 페칭(useQuery, useMutation)이 파일 상단에 몰려 있고, 실제 사용하는 UI와 멀리 떨어져 있어 시점 이동 비용이 발생한다.
+
+### 리팩토링 후 목표하는 페이지 모습
+
+```tsx
+export function ReservationStatusPage() {
+  const [date, setDate] = useState(formatDate(new Date()));
+
+  return (
+    <div>
+      <Top.Top03>회의실 예약</Top.Top03>
+      <SuccessMessage />
+      <DatePicker value={date} onChange={setDate} />
+      <ReservationTimeline date={date} />
+      <MyReservations />
+      <Button onClick={() => navigate('/booking')}>예약하기</Button>
+    </div>
+  );
+}
+```
+
+### 분리 대상
+
+| 컴포넌트 | what (외부에 드러남) | how (내부에 숨겨짐) |
+|---|---|---|
+| `DatePicker` | value, onChange | input[type=date], min 제한, 스타일링 |
+| `ReservationTimeline` | date | rooms/reservations 페칭, 시간→퍼센트 변환, 블록 배치, 툴팁 토글 |
+| `MyReservations` | - | myReservations 페칭, cancelMutation, confirm, 빈 상태 |
+| `SuccessMessage` | - | location.state 처리, 메시지 타입별 스타일 |
+
+---
+
+## RoomBookingPage 분석
+
+### 기획서 기준 관심사 4가지
+
+```
+1. 뒤로가기 → 예약 현황으로 돌아간다
+2. 예약 조건을 입력한다 (날짜, 시간, 인원, 장비, 선호 층) + URL 쿼리 동기화
+3. 조건에 맞는 예약 가능 회의실 목록을 본다 + 하나를 선택한다
+4. 예약을 확정한다 (성공 → 이동, 실패 → 에러)
+```
+
+### 현재 문제
+
+- state 10개가 파일 상단에 나열되어 있고, 관심사가 다른 state가 섞여 있다.
+  - `selectedRoomId`는 회의실 목록의 관심사인데 필터 state들 사이에 있다.
+  - `errorMessage`는 예약 확정의 관심사인데 역시 섞여 있다.
+- 필터링/정렬 로직 20줄이 렌더링 사이에 인라인으로 존재한다.
+
+### 분리 대상
+
+| 컴포넌트 | what (외부에 드러남) | how (내부에 숨겨짐) |
+|---|---|---|
+| `FilterPanel` | filters(결과값) 제공 | 6개 state 관리, URL 쿼리 동기화, 검증 로직, handleFilterChange |
+| `AvailableRoomList` | filters를 받아 표시 | rooms/reservations 페칭, 필터링·정렬, selectedRoomId, createMutation, 에러 처리 |
+
+### 핵심 설계 포인트
+
+FilterPanel → AvailableRoomList로 데이터가 흐르는 구조. 현재 코드가 이미 URL 쿼리 동기화를 하고 있으므로, **FilterPanel이 URL을 업데이트하고 AvailableRoomList가 URL에서 읽는 구조**가 자연스럽다. 링크 공유 기능도 유지된다.
+
+---
+
+## 작업 기록
+
+### 1. DatePicker 분리
+
+**파일**: `src/pages/components/DatePicker.tsx`
+
+**Before** — ReservationStatusPage 내부에 how가 노출 (44줄)
+
+```tsx
+<div css={css`padding: 0 24px;`}>
+  <Text ...>날짜 선택</Text>
+  <Spacing size={16} />
+  <div css={css`display: flex; flex-direction: column; gap: 6px;`}>
+    <input
+      type="date" value={date} min={formatDate(new Date())}
+      onChange={e => setDate(e.target.value)}
+      aria-label="날짜"
+      css={css`/* 스타일 15줄 */`}
+    />
+  </div>
+</div>
+```
+
+**After** — what만 노출
+
+```tsx
+<div css={css`padding: 0 24px;`}>
+  <Text ...>날짜 선택</Text>
+  <Spacing size={16} />
+  <DatePicker value={date} onChange={setDate} />
+</div>
+```
+
+**판단 근거**
+- props(`value`, `onChange`)만으로 "날짜를 선택하는 컴포넌트"임을 알 수 있다.
+- 과거 날짜 방지(`min`), input 스타일링은 DatePicker의 내부 관심사다.
+- RoomBookingPage에도 동일한 날짜 input이 있으므로 재사용 가능하다.
+
+### 2. Timeline 분리 (Compound Component)
+
+**파일**: `src/pages/components/ReservationTimeline.tsx`
+
+처음에 `<ReservationTimeline date={date} />` 형태로 데이터 페칭까지 통째로 감싸는 방향을 고려했지만, 이렇게 하면 외부에서 **UI가 어떤 형태인지 예측이 불가능**하다는 문제가 있었다. props가 `date` 하나뿐이면 인터페이스가 아니라 그냥 통로일 뿐이다.
+
+**고민 과정**
+
+1. `<ReservationTimeline date={date} />` — 너무 추상화됨. 외부에서 UI 형태 예측 불가.
+2. `<ReservationTimeline rooms={rooms} reservations={reservations} />` — 여전히 "타임라인이 어떤 구조인지" 안 보임.
+3. **Compound Component** — 시간 헤더, 회의실 행, 예약 블록이라는 UI 구조가 외부에서 읽힘. 채택.
+
+**Before** — 175줄의 how가 페이지에 노출
+
+```tsx
+{/* 시간→퍼센트 계산, 블록 절대 배치, 툴팁 토글, 스타일링이 전부 인라인 */}
+<div css={css`background: ...; border-radius: 14px; padding: 16px;`}>
+  <div> {/* 시간 헤더 */}
+    {HOUR_LABELS.map(t => {
+      const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
+      return <Text css={css`position: absolute; left: ${left}%; ...`}>{t.slice(0, 2)}</Text>
+    })}
+  </div>
+  {rooms.map(room => {
+    const roomReservations = reservations.filter(...);
+    return (
+      <div> {/* 회의실 행 */}
+        <Text>{room.name}</Text>
+        <div> {/* 바 영역 */}
+          {roomReservations.map(res => {
+            const left = (timeToMinutes(res.start) / TOTAL_MINUTES) * 100;
+            const width = ...;
+            return (
+              <div css={css`position: absolute; left: ${left}%; width: ${width}%; ...`}>
+                <div role="button" onClick={...} css={css`/* 블록 스타일 */`} />
+                {isActive && <div role="tooltip" css={css`/* 툴팁 스타일 15줄 */`}>...</div>}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    );
+  })}
+</div>
+```
+
+**After** — UI 구조가 읽히는 22줄
+
+```tsx
+<Timeline>
+  <Timeline.HourHeader />
+  {rooms.map(room => {
+    const roomReservations = reservations.filter(r => r.roomId === room.id);
+    return (
+      <Timeline.RoomRow key={room.id} roomName={room.name}>
+        {roomReservations.map(res => (
+          <Timeline.ReservationBlock
+            key={res.id}
+            roomName={room.name}
+            start={res.start}
+            end={res.end}
+            attendees={res.attendees}
+            equipment={res.equipment}
+          />
+        ))}
+      </Timeline.RoomRow>
+    );
+  })}
+</Timeline>
+```
+
+**판단 근거**
+- 외부에서 UI 구조가 읽힌다: "시간 헤더가 있고, 회의실별 행이 있고, 각 행에 예약 블록이 있다."
+- `ReservationBlock`의 props(`start`, `end`, `attendees`, `equipment`)로 블록이 무엇을 보여주는지 예측 가능하다.
+- how(시간→퍼센트 변환, 블록 절대 배치, 툴팁 토글/스타일링)는 각 서브 컴포넌트 내부에 숨겨졌다.
+- 툴팁 토글 state(`isOpen`)는 각 `ReservationBlock`이 자체적으로 관리한다. Context 없이 단순하게 유지했다.
+- 페이지에서 제거된 코드: `TIME_SLOTS`, `HOUR_LABELS`, `TIMELINE_START/END`, `TOTAL_MINUTES`, `timeToMinutes`, `activeReservation` state.
