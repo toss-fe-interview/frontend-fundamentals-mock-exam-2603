@@ -6,7 +6,8 @@ import { useRoomsQuery } from 'pages/ReservationStatusPage/hooks/useRoomsQuery';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import AvailableRoomsSection from './components/AvailableRoomsSection';
-import BookingFiltersSection from './components/BookingFiltersSection';
+import BookingDateTimeFields from './components/BookingDateTimeFields';
+import BookingOptionFields from './components/BookingOptionFields';
 import { useBookingFiltersState } from './hooks/useBookingFiltersState';
 import { useBookingSubmission } from './hooks/useBookingSubmission';
 import { getAvailableFloors, getAvailableRooms, validateBookingFilters } from './utils/bookingFilters';
@@ -146,22 +147,42 @@ export function RoomBookingPage() {
           padding: 0 24px;
         `}
       >
-        <BookingFiltersSection
-          attendees={attendees}
+        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+          예약 조건
+        </Text>
+        <Spacing size={16} />
+        <BookingDateTimeFields
           date={date}
           endTime={endTime}
+          onDateChange={updateFilter(changeDate)}
+          onEndTimeChange={updateFilter(changeEndTime)}
+          onStartTimeChange={updateFilter(changeStartTime)}
+          startTime={startTime}
+        />
+        <Spacing size={14} />
+        <BookingOptionFields
+          attendees={attendees}
           equipment={equipment}
           floors={floors}
           onAttendeesChange={updateFilter(changeAttendees)}
-          onDateChange={updateFilter(changeDate)}
-          onEndTimeChange={updateFilter(changeEndTime)}
           onEquipmentToggle={updateFilter(toggleEquipment)}
           onPreferredFloorChange={updateFilter(changePreferredFloor)}
-          onStartTimeChange={updateFilter(changeStartTime)}
           preferredFloor={preferredFloor}
-          startTime={startTime}
-          validationError={validationError}
         />
+        {validationError && (
+          <>
+            <Spacing size={8} />
+            <span
+              css={css`
+                color: ${colors.red500};
+                font-size: 14px;
+              `}
+              role="alert"
+            >
+              {validationError}
+            </span>
+          </>
+        )}
       </div>
 
       <Spacing size={24} />
