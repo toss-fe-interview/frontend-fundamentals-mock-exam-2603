@@ -3,6 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { formatDate } from 'pages/utils';
+import { queryKeys } from 'pages/queryKeys';
 
 export function useReservationStatus() {
   const location = useLocation();
@@ -21,14 +22,14 @@ export function useReservationStatus() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
+  const { data: rooms = [] } = useQuery(queryKeys.rooms(), getRooms);
+  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), { enabled: !!date });
+  const { data: myReservationList = [] } = useQuery(queryKeys.myReservations(), getMyReservations);
 
   const cancelMutation = useMutation((id: string) => cancelReservation(id), {
     onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
+      queryClient.invalidateQueries(queryKeys.reservations.all());
+      queryClient.invalidateQueries(queryKeys.myReservations());
     },
   });
 

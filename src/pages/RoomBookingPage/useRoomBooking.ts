@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import type { Room } from 'pages/types';
 import { formatDate } from 'pages/utils';
+import { queryKeys } from 'pages/queryKeys';
 import axios from 'axios';
 
 export function useRoomBooking() {
@@ -35,16 +36,16 @@ export function useRoomBooking() {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
+  const { data: rooms = [] } = useQuery(queryKeys.rooms(), getRooms);
+  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), { enabled: !!date });
 
   const createMutation = useMutation(
     (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
       createReservation(data),
     {
       onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
+        queryClient.invalidateQueries(queryKeys.reservations.byDate(variables.date));
+        queryClient.invalidateQueries(queryKeys.myReservations());
       },
     }
   );
