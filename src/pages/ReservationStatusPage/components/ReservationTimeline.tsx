@@ -37,6 +37,10 @@ export function ReservationTimeline({ rooms, equipmentLabels, date }: Reservatio
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
+  const handleReservationClick = (reservationId: string) => {
+    setActiveReservation(prev => (prev === reservationId ? null : reservationId));
+  };
+
   return (
     <div
       css={css`
@@ -160,7 +164,7 @@ export function ReservationTimeline({ rooms, equipmentLabels, date }: Reservatio
                       <div
                         role="button"
                         aria-label={`${room.name} ${reservation.start}-${reservation.end} 예약 상세`}
-                        onClick={() => setActiveReservation(isActive ? null : reservation.id)}
+                        onClick={() => handleReservationClick(reservation.id)}
                         css={css`
                           width: 100%;
                           height: 100%;
@@ -210,6 +214,7 @@ export function ReservationTimeline({ rooms, equipmentLabels, date }: Reservatio
             </div>
           );
         })}
+        {/* 회의실별 타임라인 끝*/}
       </div>
     </div>
   );
