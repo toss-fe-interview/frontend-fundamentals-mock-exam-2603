@@ -4,44 +4,29 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
+import { createReservation, getReservations, getRooms } from 'features/reservation/api/reservationApi';
+import { formatDate } from 'features/reservation/lib/date';
+import { ALL_EQUIPMENT, EQUIPMENT_LABELS, formatEquipmentList } from 'features/reservation/lib/equipment';
+import { TIME_SLOTS } from 'features/reservation/lib/timeline';
+import { CreateReservationInput, Equipment } from 'features/reservation/types';
 
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-const ALL_EQUIPMENT = ['tv', 'whiteboard', 'video', 'speaker'];
-
-const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+function isEquipment(value: string): value is Equipment {
+  return ALL_EQUIPMENT.includes(value as Equipment);
 }
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const equipmentParam = searchParams.get('equipment');
 
   const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
   const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
   const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<string[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
+  const [equipment, setEquipment] = useState<Equipment[]>(() =>
+    equipmentParam ? equipmentParam.split(',').filter(isEquipment) : []
   );
   const [preferredFloor, setPreferredFloor] = useState<number | null>(
     searchParams.get('floor') ? Number(searchParams.get('floor')) : null
@@ -66,16 +51,12 @@ export function RoomBookingPage() {
     enabled: !!date,
   });
 
-  const createMutation = useMutation(
-    (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries(['reservations', variables.date]);
-        queryClient.invalidateQueries(['myReservations']);
-      },
-    }
-  );
+  const createMutation = useMutation((data: CreateReservationInput) => createReservation(data), {
+    onSuccess: (_data, variables) => {
+      queryClient.invalidateQueries(['reservations', variables.date]);
+      queryClient.invalidateQueries(['myReservations']);
+    },
+  });
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
@@ -96,22 +77,25 @@ export function RoomBookingPage() {
   const isFilterComplete = hasTimeInputs && !validationError;
 
   // 필터링
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
+  const floors = [...new Set(rooms.map(room => room.floor))].sort((a, b) => a - b);
 
   const availableRooms = isFilterComplete
     ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
+        .filter(room => {
           if (room.capacity < attendees) return false;
           if (!equipment.every(eq => room.equipment.includes(eq))) return false;
           if (preferredFloor !== null && room.floor !== preferredFloor) return false;
           const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
+            reservation =>
+              reservation.roomId === room.id &&
+              reservation.date === date &&
+              reservation.start < endTime &&
+              reservation.end > startTime
           );
           if (hasConflict) return false;
           return true;
         })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
+        .sort((a, b) => {
           if (a.floor !== b.floor) return a.floor - b.floor;
           return a.name.localeCompare(b.name);
         })
@@ -534,7 +518,7 @@ export function RoomBookingPage() {
               `}
             >
               {availableRooms.map(
-                (room: { id: string; name: string; floor: number; capacity: number; equipment: string[] }) => {
+                room => {
                   const isSelected = selectedRoomId === room.id;
                   return (
                     <div
@@ -560,9 +544,7 @@ export function RoomBookingPage() {
                           <ListRow.Text2Rows
                             top={room.name}
                             topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                            bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment
-                              .map((e: string) => EQUIPMENT_LABELS[e])
-                              .join(', ')}`}
+                            bottom={`${room.floor}층 · ${room.capacity}명 · ${formatEquipmentList(room.equipment)}`}
                             bottomProps={{ typography: 't7', color: colors.grey600 }}
                           />
                         }

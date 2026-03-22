@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { cancelReservation as cancelReservationRequest, getMyReservations, getReservations, getRooms } from 'pages/remotes';
+import {
+  cancelReservation as cancelReservationRequest,
+  getMyReservations,
+  getReservations,
+  getRooms,
+} from 'features/reservation/api/reservationApi';
 
 export function useReservationStatusData(date: string) {
   const queryClient = useQueryClient();
