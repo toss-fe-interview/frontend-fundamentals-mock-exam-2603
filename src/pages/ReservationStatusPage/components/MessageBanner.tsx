@@ -12,12 +12,19 @@ export function MessageBanner({ message }: Props) {
   return match(message)
     .with(P.nullish, () => null)
     .with({ type: 'success' }, ({ text }) => (
-      <div css={css`padding: 0 24px;`}>
+      <div
+        css={css`
+          padding: 0 24px;
+        `}
+      >
         <div
           css={css`
-            padding: 10px 14px; border-radius: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
             background: ${colors.blue50};
-            display: flex; align-items: center; gap: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
           `}
         >
           <Text typography="t7" fontWeight="medium" color={colors.blue600}>
@@ -28,12 +35,19 @@ export function MessageBanner({ message }: Props) {
       </div>
     ))
     .with({ type: 'error' }, ({ text }) => (
-      <div css={css`padding: 0 24px;`}>
+      <div
+        css={css`
+          padding: 0 24px;
+        `}
+      >
         <div
           css={css`
-            padding: 10px 14px; border-radius: 10px;
+            padding: 10px 14px;
+            border-radius: 10px;
             background: ${colors.red50};
-            display: flex; align-items: center; gap: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
           `}
         >
           <Text typography="t7" fontWeight="medium" color={colors.red500}>
