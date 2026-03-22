@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useBookingParams, formatDate } from 'hooks/useBookingParams';
 import { useQuery } from '@tanstack/react-query';
@@ -7,7 +7,7 @@ import { Top, Spacing, Border, Text, Select } from '_tosslib/components';
 import { FixedBottomCTA } from 'shared/FixedBottomCTA';
 import { Chip } from 'shared/Chip';
 import { colors } from '_tosslib/constants/colors';
-import { roomsQueryConfig } from 'queries/rooms';
+import { getRoomsQueryOptions } from 'queries/rooms';
 import { useCreateReservationMutation } from 'queries/mutations';
 import { AvailableRoomList } from './AvailableRoomList';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT_KEYS } from 'constants/equipment';
@@ -21,7 +21,7 @@ export function RoomBookingPage() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data: rooms = [] } = useQuery(roomsQueryConfig());
+  const { data: rooms = [] } = useQuery(getRoomsQueryOptions());
 
   const createMutation = useCreateReservationMutation();
 
@@ -239,19 +239,21 @@ export function RoomBookingPage() {
             </>
           )}
 
-          <AvailableRoomList
-            params={bookingParams}
-            selectedRoomId={selectedRoomId}
-            onSelect={setSelectedRoomId}
-          />
+          <Suspense fallback={<AvailableRoomList.Loading />}>
+            <AvailableRoomList
+              params={bookingParams}
+              selectedRoomId={selectedRoomId}
+              onSelect={setSelectedRoomId}
+            />
+          </Suspense>
         </div>
       )}
 
       <Spacing size={48} />
 
       {isFilterComplete && (
-        <FixedBottomCTA display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-          {createMutation.isLoading ? '예약 중...' : '확정'}
+        <FixedBottomCTA display="full" onClick={handleBook} disabled={createMutation.isPending}>
+          {createMutation.isPending ? '예약 중...' : '확정'}
         </FixedBottomCTA>
       )}
     </div>

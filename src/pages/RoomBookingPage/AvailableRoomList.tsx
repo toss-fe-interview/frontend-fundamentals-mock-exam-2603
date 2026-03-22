@@ -1,10 +1,10 @@
 import { css } from '@emotion/react';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
-import { roomsQueryConfig } from 'queries/rooms';
-import { reservationsQueryConfig } from 'queries/reservations';
+import { getRoomsQueryOptions } from 'queries/rooms';
+import { getReservationsQueryOptions } from 'queries/reservations';
 import { BookingPolicy } from 'models/booking.policy';
 import type { useBookingParams } from 'hooks/useBookingParams';
 
@@ -17,8 +17,8 @@ interface AvailableRoomListProps {
 }
 
 export function AvailableRoomList({ params, selectedRoomId, onSelect }: AvailableRoomListProps) {
-  const { data: rooms = [] } = useQuery(roomsQueryConfig());
-  const { data: reservations = [] } = useQuery(reservationsQueryConfig(params.date));
+  const { data: rooms } = useSuspenseQuery(getRoomsQueryOptions());
+  const { data: reservations } = useSuspenseQuery(getReservationsQueryOptions(params.date));
 
   const availableRooms = rooms
     .filter(room => BookingPolicy.isRoomAvailable(room, reservations, params))

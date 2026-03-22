@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { roomsQueryConfig } from 'queries/rooms';
-import { myReservationsQueryConfig } from 'queries/reservations';
+import { getRoomsQueryOptions } from 'queries/rooms';
+import { getMyReservationsQueryOptions } from 'queries/reservations';
 import { useCancelReservationMutation } from 'queries/mutations';
 import type { Reservation } from 'models/types';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
@@ -18,8 +18,8 @@ interface MyReservationListProps {
 }
 
 export function MyReservationList({ setMessage }: MyReservationListProps) {
-  const { data: myReservationList = [] } = useQuery(myReservationsQueryConfig());
-  const { data: rooms = [] } = useQuery(roomsQueryConfig());
+  const { data: myReservationList } = useSuspenseQuery(getMyReservationsQueryOptions());
+  const { data: rooms } = useSuspenseQuery(getRoomsQueryOptions());
 
   const cancelMutation = useCancelReservationMutation();
 

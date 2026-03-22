@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Top, Spacing, Border, Text } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { FixedBottomCTA } from 'shared/FixedBottomCTA';
+import { AsyncBoundary } from 'shared/AsyncBoundary';
 import { colors } from '_tosslib/constants/colors';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
@@ -63,7 +64,20 @@ export function ReservationStatusPage() {
           예약 현황
         </Text>
         <Spacing size={16} />
-        {date && <ReservationTimeline date={date} />}
+        {date && (
+          <AsyncBoundary
+            loadingFallback={<ReservationTimeline.Loading />}
+            errorFallback={({ resetErrorBoundary }) => (
+              <div>
+                <ReservationTimeline.Error />
+                <Spacing size={8} />
+                <Button size="small" onClick={resetErrorBoundary}>다시 시도</Button>
+              </div>
+            )}
+          >
+            <ReservationTimeline date={date} />
+          </AsyncBoundary>
+        )}
       </div>
 
       <Spacing size={24} />
@@ -91,7 +105,20 @@ export function ReservationStatusPage() {
         </div>
       )}
 
-      <MyReservationList setMessage={setMessage} />
+      <AsyncBoundary
+        loadingFallback={<MyReservationList.Loading />}
+        errorFallback={({ resetErrorBoundary }) => (
+          <div>
+            <MyReservationList.Error />
+            <Spacing size={8} />
+            <div css={css`padding: 0 24px;`}>
+              <Button size="small" onClick={resetErrorBoundary}>다시 시도</Button>
+            </div>
+          </div>
+        )}
+      >
+        <MyReservationList setMessage={setMessage} />
+      </AsyncBoundary>
 
       <Spacing size={48} />
 

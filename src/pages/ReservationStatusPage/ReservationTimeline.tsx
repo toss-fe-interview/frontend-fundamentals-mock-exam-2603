@@ -1,17 +1,17 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { roomsQueryConfig } from 'queries/rooms';
-import { reservationsQueryConfig } from 'queries/reservations';
+import { getRoomsQueryOptions } from 'queries/rooms';
+import { getReservationsQueryOptions } from 'queries/reservations';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
 import { HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'utils/time.utils';
 import type { Room, Reservation } from 'models/types';
 
 export function ReservationTimeline({ date }: { date: string }) {
-  const { data: rooms = [] } = useQuery(roomsQueryConfig());
-  const { data: reservations = [] } = useQuery(reservationsQueryConfig(date));
+  const { data: rooms } = useSuspenseQuery(getRoomsQueryOptions());
+  const { data: reservations } = useSuspenseQuery(getReservationsQueryOptions(date));
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 

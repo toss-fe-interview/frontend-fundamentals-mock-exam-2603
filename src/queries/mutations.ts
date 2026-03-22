@@ -7,8 +7,8 @@ export const useCreateReservationMutation = () => {
   return useMutation({
     mutationFn: createReservation,
     onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries(QUERY_KEYS.reservations(variables.date));
-      queryClient.invalidateQueries(QUERY_KEYS.myReservations);
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.reservations(variables.date) });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myReservations });
     },
   });
 };
@@ -18,8 +18,8 @@ export const useCancelReservationMutation = () => {
   return useMutation({
     mutationFn: cancelReservation,
     onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(QUERY_KEYS.myReservations);
+      queryClient.invalidateQueries({ queryKey: ['reservations'] });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.myReservations });
     },
   });
 };
