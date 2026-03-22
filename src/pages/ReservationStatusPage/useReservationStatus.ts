@@ -22,9 +22,9 @@ export function useReservationStatus() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(queryKeys.rooms(), getRooms);
-  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), { enabled: !!date });
-  const { data: myReservationList = [] } = useQuery(queryKeys.myReservations(), getMyReservations);
+  const { data: rooms = [] } = useQuery(queryKeys.rooms(), getRooms, { suspense: true });
+  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), { enabled: !!date, suspense: true });
+  const { data: myReservationList = [] } = useQuery(queryKeys.myReservations(), getMyReservations, { suspense: true });
 
   const cancelMutation = useMutation((id: string) => cancelReservation(id), {
     onSuccess: () => {
