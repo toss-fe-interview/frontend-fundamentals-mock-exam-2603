@@ -9,7 +9,7 @@ import { formatDate } from 'utils/date';
 import { DatePicker } from '../../components/DatePicker';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
-import { useStatusMessage } from './useStatusMessage';
+import { useStatusMessage } from './hooks/useStatusMessage';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -144,6 +144,7 @@ export function ReservationStatusPage() {
               <Text typography="t5" fontWeight="bold" color={colors.grey900}>
                 내 예약
               </Text>
+
               {list.length > 0 && (
                 <Text typography="t7" fontWeight="medium" color={colors.grey500}>
                   {list.length}건
