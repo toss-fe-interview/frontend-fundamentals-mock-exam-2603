@@ -12,6 +12,7 @@ import { ErrorBanner } from './components/ErrorBanner';
 import { RoomBookingHeader } from './components/RoomBookingHeader';
 import { formatDate } from 'utils/formatDate';
 import { getAvailableRooms } from 'domain/getAvailableRooms';
+import { validateBookingInputs } from 'domain/validateBookingInputs';
 import { Equipment } from '_tosslib/server/types';
 
 export function RoomBookingPage() {
@@ -96,16 +97,11 @@ export function RoomBookingPage() {
   };
 
   // 입력 검증
-  let validationError: string | null = null;
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (hasTimeInputs) {
-    if (endTime <= startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
-    }
-  }
-  const isFilterComplete = hasTimeInputs && !validationError;
+  const { validationError, isFilterComplete } = validateBookingInputs({
+    startTime,
+    endTime,
+    attendees,
+  });
 
   // 필터링
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
