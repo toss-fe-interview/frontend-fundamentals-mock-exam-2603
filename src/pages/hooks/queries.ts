@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { getRooms, getReservations } from './remotes';
+import { getRooms, getReservations } from 'pages/api/remotes';
 
 export function useRooms() {
   return useQuery(['rooms'], getRooms);

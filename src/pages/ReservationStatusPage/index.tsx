@@ -4,14 +4,14 @@ import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { formatDate } from 'pages/utils';
-import { useReservations, useRooms } from 'pages/queries';
-import { useMyReservations } from './queries';
-import { useLocationMessage } from 'pages/ReservationStatusPage/useLocationMessage';
-import { useCancellation } from './useCancellation';
-import { DatePickerSection } from './DatePickerSection';
-import { ReservationTimeline } from './ReservationTimeline';
-import { MyReservationList } from './MyReservationList';
-import { MessageBanner } from 'pages/MessageBanner';
+import { useReservations, useRooms } from 'pages/hooks/queries';
+import { useMyReservations } from './hooks/queries';
+import { useLocationMessage } from './hooks/useLocationMessage';
+import { useCancellation } from './hooks/useCancellation';
+import { DatePickerSection } from './components/DatePickerSection';
+import { ReservationTimeline } from './components/ReservationTimeline';
+import { MyReservationList } from './components/MyReservationList';
+import { MessageBanner } from 'pages/components/MessageBanner';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();

@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { http } from 'pages/http';
-import { Room, Reservation } from 'pages/types';
+import { http } from 'pages/api/http';
+import { Room, Reservation } from 'pages/model/types';
 import {
   RoomSchema,
   ReservationSchema,
   CreateReservationResponseSchema,
   CancelReservationResponseSchema,
-} from 'pages/schemas';
+} from 'pages/model/schemas';
 
 export async function getRooms(): Promise<Room[]> {
   const data = await http.get('/api/rooms');

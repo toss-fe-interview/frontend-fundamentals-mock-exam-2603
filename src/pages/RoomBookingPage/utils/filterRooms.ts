@@ -1,5 +1,5 @@
-import type { Room, Reservation } from 'pages/types';
-import type { BookingFilters } from './useBookingFilters';
+import type { Room, Reservation } from 'pages/model/types';
+import type { BookingFilters } from '../hooks/useBookingFilters';
 
 const hasEnoughCapacity = (room: Room, filters: BookingFilters) => room.capacity >= filters.attendees;
 

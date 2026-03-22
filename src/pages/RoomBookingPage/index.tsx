@@ -2,13 +2,13 @@ import { css } from '@emotion/react';
 import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useReservations, useRooms } from 'pages/queries';
-import { BookingFilterSection } from './BookingFilterSection';
-import { AvailableRoomList } from './AvailableRoomList';
-import { useBookingFilters } from './useBookingFilters';
-import { useBooking } from './useBooking';
-import { MessageBanner } from 'pages/MessageBanner';
-import { getFloors, getAvailableRooms, validateBookingFilters } from './filterRooms';
+import { useReservations, useRooms } from 'pages/hooks/queries';
+import { BookingFilterSection } from './components/BookingFilterSection';
+import { AvailableRoomList } from './components/AvailableRoomList';
+import { useBookingFilters } from './hooks/useBookingFilters';
+import { useBooking } from './hooks/useBooking';
+import { MessageBanner } from 'pages/components/MessageBanner';
+import { getFloors, getAvailableRooms, validateBookingFilters } from './utils/filterRooms';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();

@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { Text, Spacing, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
+import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/model/constants';
 import { formatDate } from 'pages/utils';
-import type { BookingFilters } from './useBookingFilters';
+import type { BookingFilters } from '../hooks/useBookingFilters';
 
 interface BookingFilterSectionProps {
   filters: BookingFilters;

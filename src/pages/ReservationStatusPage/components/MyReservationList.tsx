@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { Text, Spacing, Button, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { EQUIPMENT_LABELS } from 'pages/constants';
+import { EQUIPMENT_LABELS } from 'pages/model/constants';
 
 interface MyReservationListProps {
   reservations: {
