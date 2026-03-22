@@ -1,4 +1,4 @@
-import { colors } from '_tosslib/constants/colors';
+import { colors } from '@/_tosslib/constants/colors';
 import classnames from 'classnames';
 import React, { ReactNode, AllHTMLAttributes, forwardRef, Ref, CSSProperties } from 'react';
 

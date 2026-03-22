@@ -1,7 +1,7 @@
 import { ComponentProps, ReactNode } from 'react';
 import Text from './Text';
 import { css } from '@emotion/react';
-import Icon from '_tosslib/components/Icon';
+import Icon from '@/_tosslib/components/Icon';
 
 interface ListRowProps {
   className?: string;

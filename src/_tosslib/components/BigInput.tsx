@@ -1,4 +1,4 @@
-import { colors } from '_tosslib/constants/colors';
+import { colors } from '@/_tosslib/constants/colors';
 import styled from '@emotion/styled';
 
 const BigInput = styled.input`

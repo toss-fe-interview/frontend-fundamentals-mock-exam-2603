@@ -1,5 +1,5 @@
 import { PropsWithChildren } from 'react';
-import useId from '_tosslib/hooks/useId';
+import useId from '@/_tosslib/hooks/useId';
 import classNames from 'classnames';
 
 type Props = PropsWithChildren<{

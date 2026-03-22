@@ -1,6 +1,6 @@
 import cx from 'classnames';
 import { forwardRef, InputHTMLAttributes, Ref } from 'react';
-import useId from '_tosslib/hooks/useId';
+import useId from '@/_tosslib/hooks/useId';
 
 function RadioOption(
   { className, children, checked, id: elementId, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>,

@@ -1,4 +1,4 @@
-import { Room, Reservation } from '../types';
+import { Room, Reservation } from '@/_tosslib/server/types';
 
 export const rooms: Room[] = [
   { id: 'room-1', name: '토스홀 A', floor: 3, capacity: 10, equipment: ['tv', 'whiteboard', 'video', 'speaker'] },

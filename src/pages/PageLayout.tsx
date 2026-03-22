@@ -1,4 +1,4 @@
-import { colors } from '_tosslib/constants/colors';
+import { colors } from '@/_tosslib/constants/colors';
 import { css } from '@emotion/react';
 
 import { ReactNode } from 'react';
