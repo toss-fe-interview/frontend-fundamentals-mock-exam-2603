@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useRooms, useReservations } from 'hooks/queries';
+import { useRooms } from 'hooks/queries';
 import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
 import { formatDate } from 'utils/date';
@@ -34,7 +34,6 @@ export function RoomBookingPage() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: rooms = [] } = useRooms();
-  const { data: reservations = [] } = useReservations(filterValues.date);
 
   const createMutation = useCreateReservation();
 
@@ -44,30 +43,7 @@ export function RoomBookingPage() {
     setErrorMessage(null);
   };
 
-  // 필터링
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
-  const availableRooms = filterValues.isComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < filterValues.attendees) return false;
-          if (!filterValues.equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (filterValues.preferredFloor !== null && room.floor !== filterValues.preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id &&
-              r.date === filterValues.date &&
-              r.start < filterValues.endTime &&
-              r.end > filterValues.startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
-    : [];
 
   const handleBook = async () => {
     if (!selectedRoomId) {
@@ -147,7 +123,7 @@ export function RoomBookingPage() {
       {filterValues.isComplete && (
         <div css={sectionStyle}>
           <AvailableRoomList
-            rooms={availableRooms}
+            filters={filterValues}
             selectedRoomId={selectedRoomId}
             onSelect={setSelectedRoomId}
             onBook={handleBook}

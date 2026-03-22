@@ -1,11 +1,12 @@
 import { css } from '@emotion/react';
 import { Spacing, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import type { Room } from 'models/room';
+import { useRooms, useReservations } from 'hooks/queries';
+import type { FilterValues } from './BookingFilterForm';
 import { RoomCard } from './RoomCard';
 
 interface AvailableRoomListProps {
-  rooms: Room[];
+  filters: FilterValues;
   selectedRoomId: string | null;
   onSelect: (roomId: string) => void;
   onBook: () => void;
@@ -13,12 +14,35 @@ interface AvailableRoomListProps {
 }
 
 export function AvailableRoomList({
-  rooms,
+  filters,
   selectedRoomId,
   onSelect,
   onBook,
   isBooking,
 }: AvailableRoomListProps) {
+  const { data: rooms = [] } = useRooms();
+  const { data: reservations = [] } = useReservations(filters.date);
+
+  const availableRooms = rooms
+    .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
+      if (room.capacity < filters.attendees) return false;
+      if (!filters.equipment.every(eq => room.equipment.includes(eq))) return false;
+      if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
+      const hasConflict = reservations.some(
+        (r: { roomId: string; date: string; start: string; end: string }) =>
+          r.roomId === room.id &&
+          r.date === filters.date &&
+          r.start < filters.endTime &&
+          r.end > filters.startTime
+      );
+      if (hasConflict) return false;
+      return true;
+    })
+    .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
+      if (a.floor !== b.floor) return a.floor - b.floor;
+      return a.name.localeCompare(b.name);
+    });
+
   return (
     <>
       <div css={headerStyle}>
@@ -26,12 +50,12 @@ export function AvailableRoomList({
           예약 가능 회의실
         </Text>
         <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-          {rooms.length}개
+          {availableRooms.length}개
         </Text>
       </div>
       <Spacing size={16} />
 
-      {rooms.length === 0 ? (
+      {availableRooms.length === 0 ? (
         <div css={emptyStateStyle}>
           <Text typography="t6" color={colors.grey500}>
             조건에 맞는 회의실이 없습니다.
@@ -39,7 +63,7 @@ export function AvailableRoomList({
         </div>
       ) : (
         <div css={listStyle}>
-          {rooms.map(room => (
+          {availableRooms.map(room => (
             <RoomCard
               key={room.id}
               room={room}
