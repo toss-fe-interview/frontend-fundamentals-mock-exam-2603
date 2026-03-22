@@ -1,6 +1,6 @@
-import { ReservationStatusPage } from './ReservationStatusPage';
-import { RoomBookingPage } from './RoomBookingPage';
-import { Route, Routes as ReactRouterRoutes, Navigate } from 'react-router-dom';
+import { Navigate, Route, Routes as ReactRouterRoutes } from 'react-router-dom';
+import { ReservationStatusPage } from 'features/meeting-room-reservation/pages/ReservationStatusPage';
+import { RoomBookingPage } from 'features/meeting-room-reservation/pages/RoomBookingPage';
 
 export const Routes = () => {
   return (
