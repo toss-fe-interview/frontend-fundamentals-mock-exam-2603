@@ -8,8 +8,8 @@ import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from '../../reservation/equipment';
 import { createTimeSlots, TIMELINE_END, TIMELINE_START } from '../../reservation/schedule';
 import axios from 'axios';
+import { formatDate } from '../../utils';
 import { useBookingFilter } from './hooks';
-import { formatDate } from './utils';
 
 const TIME_SLOTS = createTimeSlots(TIMELINE_START, TIMELINE_END);
 

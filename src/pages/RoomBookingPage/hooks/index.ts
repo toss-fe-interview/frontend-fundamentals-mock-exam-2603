@@ -4,7 +4,7 @@ import qs from 'qs';
 import { z } from 'zod';
 import { ALL_EQUIPMENT } from '../../../reservation/equipment';
 import { createTimeSlots, TIMELINE_END, TIMELINE_START } from '../../../reservation/schedule';
-import { formatDate } from '../utils';
+import { formatDate } from '../../../utils';
 
 type BookingFilter = {
   date: string;

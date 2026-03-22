@@ -7,18 +7,12 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { EQUIPMENT_LABELS } from '../../reservation/equipment';
 import { TIMELINE_END, TIMELINE_START, createTimeSlots } from '../../reservation/schedule';
+import { formatDate } from '../../utils';
 
 const TIME_SLOTS = createTimeSlots(TIMELINE_START, TIMELINE_END);
 
 const HOUR_LABELS = TIME_SLOTS.filter(t => t.endsWith(':00'));
 const TOTAL_MINUTES = (TIMELINE_END - TIMELINE_START) * 60;
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
 
 function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
