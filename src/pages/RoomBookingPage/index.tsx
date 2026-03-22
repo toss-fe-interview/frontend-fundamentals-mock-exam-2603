@@ -6,6 +6,8 @@ import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/co
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
+import { useReservationQueries } from '../../api/query/reservation';
+import { useRoomsQueries } from '../../api/query/room';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
   tv: 'TV',
@@ -61,8 +63,8 @@ export function RoomBookingPage() {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
+  const { data: rooms = [] } = useQuery(useRoomsQueries.list());
+  const { data: reservations = [] } = useQuery(useReservationQueries.byDate(date));
 
   const createMutation = useMutation(
     (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
