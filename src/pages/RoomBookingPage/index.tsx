@@ -1,30 +1,44 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Text } from '_tosslib/components';
+import { useQuery } from '@tanstack/react-query';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
+import { type Room, filterByCapacity, filterByEquipment, filterByFloor } from 'models/room.model';
+import { validateTimeRange, hasTimeConflict } from 'models/reservation.model';
+import { reservationsQueryOptions } from 'queries/reservations-query-options';
 import { useCreateReservationMutation } from 'queries/create-reservation-mutation-options';
 import { useBookingDate } from 'hooks/use-booking-date';
 import { useBookingStartTime, useBookingEndTime } from 'hooks/use-booking-time';
 import { useBookingAttendees } from 'hooks/use-booking-attendees';
 import { useBookingEquipment } from 'hooks/use-booking-equipment';
+import { useBookingFloor } from 'hooks/use-booking-floor';
+import { useSelectedRoomId } from 'hooks/use-selected-room-id';
 import { BookingFilters } from 'components/BookingFilters';
-import { AvailableRoomList } from 'components/AvailableRoomList';
+import { RoomList } from 'components/RoomList';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const createMutation = useCreateReservationMutation({
-    onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
-    onError: (msg) => { setErrorMessage(msg); setSelectedRoomId(null); },
-  });
 
   const [date] = useBookingDate();
   const [startTime] = useBookingStartTime();
   const [endTime] = useBookingEndTime();
   const [attendees] = useBookingAttendees();
   const [equipment] = useBookingEquipment();
+  const [preferredFloor] = useBookingFloor();
+  const [selectedRoomId] = useSelectedRoomId();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
+
+  const createMutation = useCreateReservationMutation({
+    onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
+    onError: (msg) => setErrorMessage(msg),
+  });
+
+  const hasTimeInputs = startTime !== '' && endTime !== '';
+  const validationError = hasTimeInputs ? validateTimeRange(startTime, endTime, attendees) : null;
+  const isFilterComplete = hasTimeInputs && !validationError;
 
   const handleBook = () => {
     if (!selectedRoomId) {
@@ -64,41 +78,53 @@ export function RoomBookingPage() {
         예약하기
       </Top.Top03>
 
-      {errorMessage && <ErrorBanner text={errorMessage} />}
-
       <Spacing size={24} />
 
-      <BookingFilters onFilterChange={() => { setSelectedRoomId(null); setErrorMessage(null); }} />
+      <BookingFilters />
 
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
 
-      <AvailableRoomList
-        selectedRoomId={selectedRoomId}
-        onSelect={setSelectedRoomId}
-        onBook={handleBook}
-        isPending={createMutation.isPending}
-      />
+      {isFilterComplete && (
+        <div css={css`padding: 0 24px;`}>
+          <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
+            <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+              예약 가능 회의실
+            </Text>
+          </div>
+          <Spacing size={16} />
+
+          <RoomList
+            filters={[
+              (room: Room) => filterByCapacity(room, attendees),
+              (room: Room) => filterByEquipment(room, equipment),
+              (room: Room) => filterByFloor(room, preferredFloor),
+              (room: Room) => !hasTimeConflict(reservations, room.id, date, startTime, endTime),
+            ]}
+          />
+
+          <Spacing size={16} />
+          {errorMessage && (
+            <>
+              <div
+                css={css`
+                  padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
+                  display: flex; align-items: center; gap: 8px;
+                `}
+              >
+                <Text typography="t7" fontWeight="medium" color={colors.red500}>{errorMessage}</Text>
+              </div>
+              <Spacing size={12} />
+            </>
+          )}
+          <Button display="full" onClick={handleBook} disabled={createMutation.isPending}>
+            {createMutation.isPending ? '예약 중...' : '확정'}
+          </Button>
+        </div>
+      )}
 
       <Spacing size={24} />
-    </div>
-  );
-}
-
-
-function ErrorBanner({ text }: { text: string }) {
-  return (
-    <div css={css`padding: 0 24px;`}>
-      <Spacing size={12} />
-      <div
-        css={css`
-          padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
-          display: flex; align-items: center; gap: 8px;
-        `}
-      >
-        <Text typography="t7" fontWeight="medium" color={colors.red500}>{text}</Text>
-      </div>
     </div>
   );
 }

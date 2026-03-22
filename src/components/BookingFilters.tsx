@@ -13,11 +13,7 @@ import { useBookingAttendees } from 'hooks/use-booking-attendees';
 import { useBookingEquipment } from 'hooks/use-booking-equipment';
 import { useBookingFloor } from 'hooks/use-booking-floor';
 
-interface BookingFiltersProps {
-  onFilterChange?: () => void;
-}
-
-export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
+export function BookingFilters() {
   const [date, setDate] = useBookingDate();
   const [startTime, setStartTime] = useBookingStartTime();
   const [endTime, setEndTime] = useBookingEndTime();
@@ -31,10 +27,6 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
   const hasTimeInputs = startTime !== '' && endTime !== '';
   const validationError = hasTimeInputs ? validateTimeRange(startTime, endTime, attendees) : null;
 
-  const handleChange = <T,>(setter: (value: T) => void) => (value: T) => {
-    setter(value);
-    onFilterChange?.();
-  };
 
   return (
     <>
@@ -50,7 +42,7 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
             type="date"
             value={date}
             min={formatDateToYYYYMMDD(new Date())}
-            onChange={e => handleChange(setDate)(e.target.value)}
+            onChange={e => setDate(e.target.value)}
             aria-label="날짜"
             css={css`
               box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
@@ -67,7 +59,7 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>시작 시간</Text>
             <Select
               value={startTime}
-              onChange={e => handleChange(setStartTime)(e.target.value)}
+              onChange={e => setStartTime(e.target.value)}
               aria-label="시작 시간"
             >
               <option value="">선택</option>
@@ -80,7 +72,7 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>종료 시간</Text>
             <Select
               value={endTime}
-              onChange={e => handleChange(setEndTime)(e.target.value)}
+              onChange={e => setEndTime(e.target.value)}
               aria-label="종료 시간"
             >
               <option value="">선택</option>
@@ -99,7 +91,7 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
               type="number"
               min={1}
               value={attendees}
-              onChange={e => handleChange(setAttendees)(Math.max(1, Number(e.target.value)))}
+              onChange={e => setAttendees(Math.max(1, Number(e.target.value)))}
               aria-label="참석 인원"
               css={css`
                 box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
@@ -113,7 +105,7 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>선호 층</Text>
             <Select
               value={preferredFloor ?? ''}
-              onChange={e => handleChange(setPreferredFloor)(e.target.value === '' ? null : Number(e.target.value))}
+              onChange={e => setPreferredFloor(e.target.value === '' ? null : Number(e.target.value))}
               aria-label="선호 층"
             >
               <option value="">전체</option>
@@ -137,7 +129,7 @@ export function BookingFilters({ onFilterChange }: BookingFiltersProps) {
                   type="button"
                   onClick={() => {
                     const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    handleChange(setEquipment)(next);
+                    setEquipment(next);
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
                   aria-pressed={selected}

@@ -7,7 +7,7 @@ import { formatDateToYYYYMMDD } from 'utils/format';
 import { useCancelReservationMutation } from 'queries/cancel-reservation-mutation-options';
 import { useNavigationMessage, type NavigationMessage } from 'hooks/use-navigation-message';
 import { Timeline } from 'components/Timeline';
-import { MyReservationList } from 'components/MyReservationList';
+import { ReservationList } from 'components/ReservationList';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -46,7 +46,29 @@ export function ReservationStatusPage() {
 
       {message && <MessageBanner type={message.type} text={message.text} />}
 
-      <MyReservationList onCancel={handleCancel} />
+      <div css={css`padding: 0 24px;`}>
+        <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
+          <Text typography="t5" fontWeight="bold" color={colors.grey900}>내 예약</Text>
+          <Spacing size={16} />
+        </div>
+        <ReservationList
+          right={(id) => (
+            <Button
+              type="danger"
+              style="weak"
+              size="small"
+              onClick={(e) => {
+                e.stopPropagation();
+                if (window.confirm('정말 취소하시겠습니까?')) {
+                  handleCancel(id);
+                }
+              }}
+            >
+              취소
+            </Button>
+          )}
+        />
+      </div>
 
       <Spacing size={24} />
       <Border size={8} />
@@ -62,6 +84,7 @@ export function ReservationStatusPage() {
   );
 }
 
+// 지역 컴포넌트
 
 function DateInput({ value, onChange }: { value: string; onChange: (value: string) => void }) {
   return (
