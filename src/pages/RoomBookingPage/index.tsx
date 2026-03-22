@@ -4,9 +4,9 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { createReservation } from 'apis/reservations';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { reservationsQueryOptions } from 'queries/reservations-query-options';
+import { createReservationMutationOptions } from 'queries/create-reservation-mutation-options';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
 import { type Room, filterByCapacity, filterByEquipment, filterByFloor, RoomPolicy } from 'models/room.model';
@@ -47,8 +47,7 @@ export function RoomBookingPage() {
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
 
   const createMutation = useMutation({
-    mutationFn: (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) =>
-      createReservation(data),
+    ...createReservationMutationOptions(),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['reservations', variables.date] });
       queryClient.invalidateQueries({ queryKey: ['myReservations'] });

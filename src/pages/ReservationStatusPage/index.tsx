@@ -4,9 +4,9 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { cancelReservation } from 'apis/reservations';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { reservationsQueryOptions, myReservationsQueryOptions } from 'queries/reservations-query-options';
+import { cancelReservationMutationOptions } from 'queries/cancel-reservation-mutation-options';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
 import { RoomPolicy } from 'models/room.model';
@@ -35,7 +35,7 @@ export function ReservationStatusPage() {
   const { data: myReservationList = [] } = useQuery(myReservationsQueryOptions());
 
   const cancelMutation = useMutation({
-    mutationFn: (id: string) => cancelReservation(id),
+    ...cancelReservationMutationOptions(),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reservations'] });
       queryClient.invalidateQueries({ queryKey: ['myReservations'] });
