@@ -2,10 +2,11 @@ import { css } from '@emotion/react';
 import { useState } from 'react';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'shared/constants/reservation';
+import { HOUR_LABELS, TOTAL_MINUTES } from 'shared/constants/reservation';
 import { timeToMinutes } from 'shared/lib/date';
 import { Room } from 'entities/room';
 import { Reservation } from '../model/types';
+import { ReservationBlock } from './ReservationBlock';
 
 interface TimelineProps {
   rooms: Room[];
@@ -120,69 +121,15 @@ export function Timeline({ rooms, reservations }: TimelineProps) {
                   overflow: visible;
                 `}
               >
-                {roomReservations.map(res => {
-                  const left = (timeToMinutes(res.start) / TOTAL_MINUTES) * 100;
-                  const width = ((timeToMinutes(res.end) - timeToMinutes(res.start)) / TOTAL_MINUTES) * 100;
-                  const isActive = activeReservation === res.id;
-                  return (
-                    <div
-                      key={res.id}
-                      css={css`
-                        position: absolute;
-                        left: ${left}%;
-                        width: ${width}%;
-                        height: 100%;
-                      `}
-                    >
-                      <div
-                        role="button"
-                        aria-label={`${room.name} ${res.start}-${res.end} 예약 상세`}
-                        onClick={() => setActiveReservation(isActive ? null : res.id)}
-                        css={css`
-                          width: 100%;
-                          height: 100%;
-                          background: ${colors.blue400};
-                          border-radius: 4px;
-                          opacity: ${isActive ? 1 : 0.75};
-                          cursor: pointer;
-                          transition: opacity 0.15s;
-                          &:hover {
-                            opacity: 1;
-                          }
-                        `}
-                      />
-                      {isActive && (
-                        <div
-                          role="tooltip"
-                          css={css`
-                            position: absolute;
-                            top: 100%;
-                            left: 50%;
-                            transform: translateX(-50%);
-                            margin-top: 6px;
-                            background: ${colors.grey900};
-                            color: ${colors.white};
-                            padding: 8px 12px;
-                            border-radius: 8px;
-                            font-size: 12px;
-                            white-space: nowrap;
-                            z-index: 10;
-                            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-                            line-height: 1.6;
-                          `}
-                        >
-                          <div>
-                            {res.start} ~ {res.end}
-                          </div>
-                          <div>{res.attendees}명</div>
-                          {res.equipment.length > 0 && (
-                            <div>{res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}</div>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+                {roomReservations.map(res => (
+                  <ReservationBlock
+                    key={res.id}
+                    reservation={res}
+                    roomName={room.name}
+                    isActive={activeReservation === res.id}
+                    onToggle={() => setActiveReservation(activeReservation === res.id ? null : res.id)}
+                  />
+                ))}
               </div>
             </div>
           );
