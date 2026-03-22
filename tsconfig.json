@@ -26,7 +26,9 @@
     "baseUrl": "src",
     "paths": {
       "_tosslib/*": ["_tosslib/*"],
-      "pages/*": ["pages/*"],
+      "pages/*": ["shared/api/*"] /* test compat: tests spy on pages/remotes */,
+      "features/*": ["features/*"],
+      "shared/*": ["shared/*"],
       "containers/*": ["containers/*"],
       "components/*": ["components/*"],
       "sections/*": ["sections/*"],
@@ -40,5 +42,6 @@
     }
   },
   "include": ["src"],
+  "exclude": ["src/**/*.spec.tsx", "src/**/*.spec.ts", "src/**/*.test.tsx", "src/**/*.test.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

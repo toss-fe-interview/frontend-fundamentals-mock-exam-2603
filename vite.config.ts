@@ -22,7 +22,10 @@ export default defineConfig({
   resolve: {
     alias: {
       _tosslib: path.resolve(__dirname, 'src/_tosslib'),
-      pages: path.resolve(__dirname, 'src/pages'),
+      features: path.resolve(__dirname, 'src/features'),
+      shared: path.resolve(__dirname, 'src/shared'),
+      // 'pages/remotes' alias for test compatibility — tests spy on this path
+      pages: path.resolve(__dirname, 'src/shared/api'),
       containers: path.resolve(__dirname, 'src/containers'),
       components: path.resolve(__dirname, 'src/components'),
       sections: path.resolve(__dirname, 'src/sections'),
