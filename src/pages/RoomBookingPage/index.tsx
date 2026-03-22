@@ -58,6 +58,8 @@ function RoomBookingPageContent() {
     date: new Date(),
   });
   const { date, startTime, endTime, attendees, equipment, preferredFloor } = bookingFilter;
+
+  const endTimeOptions = startTime === '' ? TIME_SLOTS.slice(1) : TIME_SLOTS.filter(time => time > startTime);
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
     enabled: !!date,
   });
@@ -290,7 +292,11 @@ function RoomBookingPageContent() {
             <Select
               value={startTime}
               onChange={e => {
-                updateBookingFilterAndReset({ startTime: e.target.value });
+                const nextStartTime = e.target.value;
+                updateBookingFilterAndReset({
+                  startTime: nextStartTime,
+                  endTime: endTime !== '' && endTime <= nextStartTime ? '' : endTime,
+                });
               }}
               aria-label="시작 시간"
             >
@@ -321,7 +327,7 @@ function RoomBookingPageContent() {
               aria-label="종료 시간"
             >
               <option value="">선택</option>
-              {TIME_SLOTS.slice(1).map(t => (
+              {endTimeOptions.map(t => (
                 <option key={t} value={t}>
                   {t}
                 </option>
