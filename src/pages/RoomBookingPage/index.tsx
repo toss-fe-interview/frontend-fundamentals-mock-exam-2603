@@ -1,16 +1,16 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from '../../reservation/equipment';
-import { TIMELINE_END, TIMELINE_START, createTimeSlots } from '../../reservation/schedule';
+import { createTimeSlots, TIMELINE_END, TIMELINE_START } from '../../reservation/schedule';
 import axios from 'axios';
+import { useBookingFilter } from './hooks';
 
 const TIME_SLOTS = createTimeSlots(TIMELINE_START, TIMELINE_END);
-
 function formatDate(date: Date): string {
   const y = date.getFullYear();
   const m = String(date.getMonth() + 1).padStart(2, '0');
@@ -21,39 +21,16 @@ function formatDate(date: Date): string {
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<typeof ALL_EQUIPMENT>(() => {
-    const value = searchParams.get('equipment');
-    if (!value) {
-      return [];
-    }
-
-    return value.split(',').filter((item): item is (typeof ALL_EQUIPMENT)[number] => item in EQUIPMENT_LABELS);
-  });
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // URL 쿼리 파라미터 동기화
-  useEffect(() => {
-    const params: Record<string, string> = {};
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
-
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);
+  const floors = [...new Set(rooms.map(r => r.floor))].sort((a: number, b: number) => a - b);
+  const { value: bookingFilter, updateValue: updateBookingFilter } = useBookingFilter({
+    floor: floors,
+    date: new Date(),
+  });
+  const { date, startTime, endTime, attendees, equipment, preferredFloor } = bookingFilter;
   const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
     enabled: !!date,
   });
@@ -71,6 +48,11 @@ export function RoomBookingPage() {
     setErrorMessage(null);
   };
 
+  const updateBookingFilterAndReset = (patch: Partial<typeof bookingFilter>) => {
+    updateBookingFilter(patch);
+    handleFilterChange();
+  };
+
   // 입력 검증
   let validationError: string | null = null;
   const hasTimeInputs = startTime !== '' && endTime !== '';
@@ -84,7 +66,6 @@ export function RoomBookingPage() {
   const isFilterComplete = hasTimeInputs && !validationError;
 
   // 필터링
-  const floors = [...new Set(rooms.map(r => r.floor))].sort((a: number, b: number) => a - b);
 
   const availableRooms = isFilterComplete
     ? rooms
@@ -236,8 +217,7 @@ export function RoomBookingPage() {
             value={date}
             min={formatDate(new Date())}
             onChange={e => {
-              setDate(e.target.value);
-              handleFilterChange();
+              updateBookingFilterAndReset({ date: e.target.value });
             }}
             aria-label="날짜"
             css={css`
@@ -283,8 +263,7 @@ export function RoomBookingPage() {
             <Select
               value={startTime}
               onChange={e => {
-                setStartTime(e.target.value);
-                handleFilterChange();
+                updateBookingFilterAndReset({ startTime: e.target.value });
               }}
               aria-label="시작 시간"
             >
@@ -310,8 +289,7 @@ export function RoomBookingPage() {
             <Select
               value={endTime}
               onChange={e => {
-                setEndTime(e.target.value);
-                handleFilterChange();
+                updateBookingFilterAndReset({ endTime: e.target.value });
               }}
               aria-label="종료 시간"
             >
@@ -349,8 +327,7 @@ export function RoomBookingPage() {
               min={1}
               value={attendees}
               onChange={e => {
-                setAttendees(Math.max(1, Number(e.target.value)));
-                handleFilterChange();
+                updateBookingFilterAndReset({ attendees: Math.max(1, Number(e.target.value)) });
               }}
               aria-label="참석 인원"
               css={css`
@@ -388,8 +365,7 @@ export function RoomBookingPage() {
               value={preferredFloor ?? ''}
               onChange={e => {
                 const val = e.target.value;
-                setPreferredFloor(val === '' ? null : Number(val));
-                handleFilterChange();
+                updateBookingFilterAndReset({ preferredFloor: val === '' ? null : Number(val) });
               }}
               aria-label="선호 층"
             >
@@ -425,8 +401,7 @@ export function RoomBookingPage() {
                   type="button"
                   onClick={() => {
                     const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    setEquipment(next);
-                    handleFilterChange();
+                    updateBookingFilterAndReset({ equipment: next });
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
                   aria-pressed={selected}
