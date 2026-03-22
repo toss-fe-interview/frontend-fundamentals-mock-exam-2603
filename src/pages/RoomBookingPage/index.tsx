@@ -1,11 +1,11 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Text } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { formatDate } from 'utils/date';
-import { MessageBanner } from 'components/MessageBanner';
-import { AvailableRoomCount, AvailableRoomList, BookingFilterForm } from './components';
+import { AsyncErrorBoundary } from 'components/AsyncErrorBoundary';
+import { AvailableRoomCount, AvailableRoomList, AvailableRoomListSkeleton, BookingFilterForm } from './components';
 import type { FilterValues } from './components/BookingFilter/BookingFilterForm';
 
 function parseInitialFilters(): FilterValues & { isComplete: boolean } {
@@ -25,14 +25,7 @@ function parseInitialFilters(): FilterValues & { isComplete: boolean } {
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-
   const [filterValues, setFilterValues] = useState(parseInitialFilters);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-
-  const handleFilterChange = (filters: FilterValues & { isComplete: boolean }) => {
-    setFilterValues(filters);
-    setErrorMessage(null);
-  };
 
   return (
     <div css={containerStyle}>
@@ -43,13 +36,6 @@ export function RoomBookingPage() {
       </div>
       <Top.Top03 css={topPaddingStyle}>예약하기</Top.Top03>
 
-      {errorMessage && (
-        <div css={sectionStyle}>
-          <Spacing size={12} />
-          <MessageBanner message={{ type: 'error', text: errorMessage }} />
-        </div>
-      )}
-
       <Spacing size={24} />
 
       {/* 예약 조건 입력 */}
@@ -59,7 +45,7 @@ export function RoomBookingPage() {
         </Text>
         <Spacing size={16} />
 
-        <BookingFilterForm onFilterChange={handleFilterChange} />
+        <BookingFilterForm onFilterChange={setFilterValues} />
       </div>
 
       <Spacing size={24} />
@@ -73,18 +59,40 @@ export function RoomBookingPage() {
             <Text typography="t5" fontWeight="bold" color={colors.grey900}>
               예약 가능 회의실
             </Text>
-            <AvailableRoomCount filters={filterValues} />
+            <AsyncErrorBoundary pendingFallback={null} rejectedFallback={() => null}>
+              <AvailableRoomCount filters={filterValues} />
+            </AsyncErrorBoundary>
           </div>
           <Spacing size={16} />
 
-          <AvailableRoomList
-            filters={filterValues}
-            onError={setErrorMessage}
-          />
+          <AsyncErrorBoundary
+            pendingFallback={<AvailableRoomListSkeleton />}
+            rejectedFallback={({ error, reset }) => <ErrorFallback message={error.message} onRetry={reset} />}
+            resetKeys={[filterValues.date, filterValues.startTime, filterValues.endTime]}
+          >
+            <AvailableRoomList filters={filterValues} />
+          </AsyncErrorBoundary>
         </div>
       )}
 
       <Spacing size={24} />
+    </div>
+  );
+}
+
+function ErrorFallback({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div css={errorFallbackStyle}>
+      <Text typography="t6" color={colors.grey600}>
+        데이터를 불러오지 못했습니다.
+      </Text>
+      <Text typography="t7" color={colors.grey400}>
+        {message}
+      </Text>
+      <Spacing size={12} />
+      <Button size="small" style="weak" onClick={onRetry}>
+        다시 시도
+      </Button>
     </div>
   );
 }
@@ -123,4 +131,14 @@ const sectionHeaderStyle = css`
   display: flex;
   align-items: baseline;
   gap: 6px;
+`;
+
+const errorFallbackStyle = css`
+  padding: 40px 0;
+  text-align: center;
+  background: ${colors.grey50};
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 `;

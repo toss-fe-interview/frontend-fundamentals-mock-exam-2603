@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Spacing, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useCreateReservation } from 'hooks/mutations';
+import { MessageBanner } from 'components/MessageBanner';
 import axios from 'axios';
 import type { FilterValues } from '../BookingFilter/BookingFilterForm';
 import { RoomCard } from './RoomCard';
@@ -11,20 +12,20 @@ import { useAvailableRooms } from '../../hooks/useAvailableRooms';
 
 interface AvailableRoomListProps {
   filters: FilterValues;
-  onError: (message: string) => void;
 }
 
-export function AvailableRoomList({ filters, onError }: AvailableRoomListProps) {
+export function AvailableRoomList({ filters }: AvailableRoomListProps) {
   const navigate = useNavigate();
 
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [mutationError, setMutationError] = useState<string | null>(null);
 
   const availableRooms = useAvailableRooms(filters);
   const createMutation = useCreateReservation();
 
   const handleBook = async () => {
     if (!selectedRoomId) {
-      onError('회의실을 선택해주세요.');
+      setMutationError('회의실을 선택해주세요.');
       return;
     }
 
@@ -44,7 +45,7 @@ export function AvailableRoomList({ filters, onError }: AvailableRoomListProps) 
       }
 
       const errResult = result as { message?: string };
-      onError(errResult.message ?? '예약에 실패했습니다.');
+      setMutationError(errResult.message ?? '예약에 실패했습니다.');
       setSelectedRoomId(null);
     } catch (err: unknown) {
       let serverMessage = '예약에 실패했습니다.';
@@ -52,13 +53,20 @@ export function AvailableRoomList({ filters, onError }: AvailableRoomListProps) 
         const data = err.response?.data as { message?: string } | undefined;
         serverMessage = data?.message ?? serverMessage;
       }
-      onError(serverMessage);
+      setMutationError(serverMessage);
       setSelectedRoomId(null);
     }
   };
 
   return (
     <>
+      {mutationError && (
+        <>
+          <MessageBanner message={{ type: 'error', text: mutationError }} />
+          <Spacing size={12} />
+        </>
+      )}
+
       {availableRooms.length === 0 ? (
         <div css={emptyStateStyle}>
           <Text typography="t6" color={colors.grey500}>
@@ -72,7 +80,10 @@ export function AvailableRoomList({ filters, onError }: AvailableRoomListProps) 
               key={room.id}
               room={room}
               isSelected={selectedRoomId === room.id}
-              onSelect={() => setSelectedRoomId(room.id)}
+              onSelect={() => {
+                setSelectedRoomId(room.id);
+                setMutationError(null);
+              }}
             />
           ))}
         </div>
