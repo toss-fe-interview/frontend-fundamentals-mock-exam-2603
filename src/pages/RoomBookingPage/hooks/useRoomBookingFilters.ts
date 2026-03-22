@@ -3,88 +3,98 @@ import { useSearchParams } from 'react-router-dom';
 import { formatDate } from 'features/reservation/lib/date';
 import { ALL_EQUIPMENT } from 'features/reservation/lib/equipment';
 import { Equipment } from 'features/reservation/types';
+import { RoomBookingFilterKey, RoomBookingFilters, RoomBookingFilterUpdater, UpdateRoomBookingFilter } from '../types';
 
 function isEquipment(value: string): value is Equipment {
   return ALL_EQUIPMENT.includes(value as Equipment);
 }
 
+function parseFilters(searchParams: URLSearchParams): RoomBookingFilters {
+  const equipmentParam = searchParams.get('equipment');
+  const floor = searchParams.get('floor');
+
+  return {
+    date: searchParams.get('date') || formatDate(new Date()),
+    startTime: searchParams.get('startTime') || '',
+    endTime: searchParams.get('endTime') || '',
+    attendees: Number(searchParams.get('attendees')) || 1,
+    equipment: equipmentParam ? equipmentParam.split(',').filter(isEquipment) : [],
+    preferredFloor: floor ? Number(floor) : null,
+  };
+}
+
+function serializeFilters(filters: RoomBookingFilters) {
+  const params: Record<string, string> = {};
+
+  if (filters.date) params.date = filters.date;
+  if (filters.startTime) params.startTime = filters.startTime;
+  if (filters.endTime) params.endTime = filters.endTime;
+  if (filters.attendees > 1) params.attendees = String(filters.attendees);
+  if (filters.equipment.length > 0) params.equipment = filters.equipment.join(',');
+  if (filters.preferredFloor !== null) params.floor = String(filters.preferredFloor);
+
+  return params;
+}
+
+function resolveNextFilterValue<K extends RoomBookingFilterKey>(
+  currentValue: RoomBookingFilters[K],
+  nextValueOrUpdater: RoomBookingFilterUpdater<K>
+) {
+  if (typeof nextValueOrUpdater === 'function') {
+    return (nextValueOrUpdater as (value: RoomBookingFilters[K]) => RoomBookingFilters[K])(currentValue);
+  }
+
+  return nextValueOrUpdater;
+}
+
 export function useRoomBookingFilters() {
   const [searchParams, setSearchParams] = useSearchParams();
-
-  const [date, setDate] = useState(() => searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(() => searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(() => searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(() => Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<Equipment[]>(() => {
-    const equipmentParam = searchParams.get('equipment');
-
-    return equipmentParam ? equipmentParam.split(',').filter(isEquipment) : [];
-  });
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(() => {
-    const floor = searchParams.get('floor');
-
-    return floor ? Number(floor) : null;
-  });
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const filters = parseFilters(searchParams);
+  const searchParamsKey = searchParams.toString();
+  const serializedFilters = serializeFilters(filters);
+  const normalizedSearchParamsKey = new URLSearchParams(serializedFilters).toString();
 
-  useEffect(() => {
-    const params: Record<string, string> = {};
-
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
-
-  const resetSelectionAndError = () => {
+  const clearTransientState = () => {
     setSelectedRoomId(null);
     setErrorMessage(null);
   };
 
+  useEffect(() => {
+    clearTransientState();
+  }, [searchParamsKey]);
+
+  useEffect(() => {
+    if (normalizedSearchParamsKey === searchParamsKey) {
+      return;
+    }
+
+    setSearchParams(serializedFilters, { replace: true });
+  }, [normalizedSearchParamsKey, searchParamsKey, serializedFilters, setSearchParams]);
+
+  const updateFilter: UpdateRoomBookingFilter = (key, nextValueOrUpdater) => {
+    clearTransientState();
+    setSearchParams(
+      prev => {
+        const prevFilters = parseFilters(prev);
+        const nextValue = resolveNextFilterValue(prevFilters[key], nextValueOrUpdater);
+        const nextFilters = {
+          ...prevFilters,
+          [key]: nextValue,
+        } as RoomBookingFilters;
+
+        return serializeFilters(nextFilters);
+      },
+      { replace: true }
+    );
+  };
+
   return {
-    filters: {
-      date,
-      startTime,
-      endTime,
-      attendees,
-      equipment,
-      preferredFloor,
-    },
+    filters,
     selectedRoomId,
     errorMessage,
-    setDate: (nextDate: string) => {
-      setDate(nextDate);
-      resetSelectionAndError();
-    },
-    setStartTime: (nextStartTime: string) => {
-      setStartTime(nextStartTime);
-      resetSelectionAndError();
-    },
-    setEndTime: (nextEndTime: string) => {
-      setEndTime(nextEndTime);
-      resetSelectionAndError();
-    },
-    setAttendees: (nextAttendees: number) => {
-      setAttendees(nextAttendees);
-      resetSelectionAndError();
-    },
-    toggleEquipment: (targetEquipment: Equipment) => {
-      setEquipment(currentEquipment =>
-        currentEquipment.includes(targetEquipment)
-          ? currentEquipment.filter(equipmentItem => equipmentItem !== targetEquipment)
-          : [...currentEquipment, targetEquipment]
-      );
-      resetSelectionAndError();
-    },
-    setPreferredFloor: (nextPreferredFloor: number | null) => {
-      setPreferredFloor(nextPreferredFloor);
-      resetSelectionAndError();
-    },
+    updateFilter,
     selectRoom: (roomId: string) => setSelectedRoomId(roomId),
     clearSelectedRoom: () => setSelectedRoomId(null),
     setSubmissionError: setErrorMessage,

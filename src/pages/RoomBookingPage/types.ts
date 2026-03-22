@@ -9,9 +9,14 @@ export interface RoomBookingFilters {
   preferredFloor: number | null;
 }
 
-export interface RoomBookingPageState extends RoomBookingFilters {
-  selectedRoomId: string | null;
-  errorMessage: string | null;
+export type RoomBookingFilterKey = keyof RoomBookingFilters;
+
+export type RoomBookingFilterUpdater<K extends RoomBookingFilterKey> =
+  | RoomBookingFilters[K]
+  | ((currentValue: RoomBookingFilters[K]) => RoomBookingFilters[K]);
+
+export interface UpdateRoomBookingFilter {
+  <K extends RoomBookingFilterKey>(key: K, value: RoomBookingFilterUpdater<K>): void;
 }
 
 export interface RoomBookingAvailabilityInput {

@@ -4,19 +4,14 @@ import { colors } from '_tosslib/constants/colors';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'features/reservation/lib/equipment';
 import { TIME_SLOTS } from 'features/reservation/lib/timeline';
 import { Equipment } from 'features/reservation/types';
-import { RoomBookingFilters } from '../types';
+import { RoomBookingFilters, UpdateRoomBookingFilter } from '../types';
 
 interface BookingFiltersSectionProps {
   filters: RoomBookingFilters;
   minDate: string;
   floors: number[];
   validationError: string | null;
-  onDateChange: (date: string) => void;
-  onStartTimeChange: (startTime: string) => void;
-  onEndTimeChange: (endTime: string) => void;
-  onAttendeesChange: (attendees: number) => void;
-  onPreferredFloorChange: (preferredFloor: number | null) => void;
-  onToggleEquipment: (equipment: Equipment) => void;
+  onFilterChange: UpdateRoomBookingFilter;
 }
 
 const fieldInputStyle = css`
@@ -44,13 +39,16 @@ export function BookingFiltersSection({
   minDate,
   floors,
   validationError,
-  onDateChange,
-  onStartTimeChange,
-  onEndTimeChange,
-  onAttendeesChange,
-  onPreferredFloorChange,
-  onToggleEquipment,
+  onFilterChange,
 }: BookingFiltersSectionProps) {
+  const toggleEquipment = (equipment: Equipment) => {
+    onFilterChange('equipment', currentEquipment =>
+      currentEquipment.includes(equipment)
+        ? currentEquipment.filter(currentItem => currentItem !== equipment)
+        : [...currentEquipment, equipment]
+    );
+  };
+
   return (
     <>
       <div
@@ -77,7 +75,7 @@ export function BookingFiltersSection({
             type="date"
             value={filters.date}
             min={minDate}
-            onChange={event => onDateChange(event.target.value)}
+            onChange={event => onFilterChange('date', event.target.value)}
             aria-label="날짜"
             css={fieldInputStyle}
           />
@@ -101,7 +99,7 @@ export function BookingFiltersSection({
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
               시작 시간
             </Text>
-            <Select value={filters.startTime} onChange={event => onStartTimeChange(event.target.value)} aria-label="시작 시간">
+            <Select value={filters.startTime} onChange={event => onFilterChange('startTime', event.target.value)} aria-label="시작 시간">
               <option value="">선택</option>
               {TIME_SLOTS.slice(0, -1).map(time => (
                 <option key={time} value={time}>
@@ -121,7 +119,7 @@ export function BookingFiltersSection({
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
               종료 시간
             </Text>
-            <Select value={filters.endTime} onChange={event => onEndTimeChange(event.target.value)} aria-label="종료 시간">
+            <Select value={filters.endTime} onChange={event => onFilterChange('endTime', event.target.value)} aria-label="종료 시간">
               <option value="">선택</option>
               {TIME_SLOTS.slice(1).map(time => (
                 <option key={time} value={time}>
@@ -154,7 +152,7 @@ export function BookingFiltersSection({
               type="number"
               min={1}
               value={filters.attendees}
-              onChange={event => onAttendeesChange(Math.max(1, Number(event.target.value)))}
+              onChange={event => onFilterChange('attendees', Math.max(1, Number(event.target.value)))}
               aria-label="참석 인원"
               css={fieldInputStyle}
             />
@@ -172,7 +170,7 @@ export function BookingFiltersSection({
             </Text>
             <Select
               value={filters.preferredFloor ?? ''}
-              onChange={event => onPreferredFloorChange(event.target.value === '' ? null : Number(event.target.value))}
+              onChange={event => onFilterChange('preferredFloor', event.target.value === '' ? null : Number(event.target.value))}
               aria-label="선호 층"
             >
               <option value="">전체</option>
@@ -205,7 +203,7 @@ export function BookingFiltersSection({
                 <button
                   key={equipment}
                   type="button"
-                  onClick={() => onToggleEquipment(equipment)}
+                  onClick={() => toggleEquipment(equipment)}
                   aria-label={EQUIPMENT_LABELS[equipment]}
                   aria-pressed={selected}
                   css={css`

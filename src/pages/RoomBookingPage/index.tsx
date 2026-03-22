@@ -17,12 +17,7 @@ export function RoomBookingPage() {
     filters,
     selectedRoomId,
     errorMessage,
-    setDate,
-    setStartTime,
-    setEndTime,
-    setAttendees,
-    toggleEquipment,
-    setPreferredFloor,
+    updateFilter,
     selectRoom,
     clearSelectedRoom,
     setSubmissionError,
@@ -94,12 +89,7 @@ export function RoomBookingPage() {
         minDate={minDate}
         floors={floors}
         validationError={validationError}
-        onDateChange={setDate}
-        onStartTimeChange={setStartTime}
-        onEndTimeChange={setEndTime}
-        onAttendeesChange={setAttendees}
-        onPreferredFloorChange={setPreferredFloor}
-        onToggleEquipment={toggleEquipment}
+        onFilterChange={updateFilter}
       />
 
       <Spacing size={24} />
