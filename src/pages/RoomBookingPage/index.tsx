@@ -4,11 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms } from 'hooks/queries';
-import { useCreateReservation } from 'hooks/mutations';
-import axios from 'axios';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { AvailableRoomList, BookingFilterForm } from './components';
+import { AvailableRoomCount, AvailableRoomList, BookingFilterForm } from './components';
 import type { FilterValues } from './components/BookingFilterForm';
 
 function parseInitialFilters(): FilterValues & { isComplete: boolean } {
@@ -30,59 +28,16 @@ export function RoomBookingPage() {
   const navigate = useNavigate();
 
   const [filterValues, setFilterValues] = useState(parseInitialFilters);
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: rooms = [] } = useRooms();
 
-  const createMutation = useCreateReservation();
-
   const handleFilterChange = (filters: FilterValues & { isComplete: boolean }) => {
     setFilterValues(filters);
-    setSelectedRoomId(null);
     setErrorMessage(null);
   };
 
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
-  const handleBook = async () => {
-    if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
-      return;
-    }
-    if (!filterValues.startTime || !filterValues.endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
-      return;
-    }
-
-    try {
-      const result = await createMutation.mutateAsync({
-        roomId: selectedRoomId,
-        date: filterValues.date,
-        start: filterValues.startTime,
-        end: filterValues.endTime,
-        attendees: filterValues.attendees,
-        equipment: filterValues.equipment,
-      });
-
-      if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
-        return;
-      }
-
-      const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
-      setSelectedRoomId(null);
-    } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
-      if (axios.isAxiosError(err)) {
-        const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
-      }
-      setErrorMessage(serverMessage);
-      setSelectedRoomId(null);
-    }
-  };
 
   return (
     <div css={containerStyle}>
@@ -122,12 +77,17 @@ export function RoomBookingPage() {
       {/* 예약 가능 회의실 목록 */}
       {filterValues.isComplete && (
         <div css={sectionStyle}>
+          <div css={sectionHeaderStyle}>
+            <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+              예약 가능 회의실
+            </Text>
+            <AvailableRoomCount filters={filterValues} />
+          </div>
+          <Spacing size={16} />
+
           <AvailableRoomList
             filters={filterValues}
-            selectedRoomId={selectedRoomId}
-            onSelect={setSelectedRoomId}
-            onBook={handleBook}
-            isBooking={createMutation.isLoading}
+            onError={setErrorMessage}
           />
         </div>
       )}
@@ -165,4 +125,10 @@ const topPaddingStyle = css`
 
 const sectionStyle = css`
   padding: 0 24px;
+`;
+
+const sectionHeaderStyle = css`
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
 `;

@@ -1,60 +1,64 @@
 import { css } from '@emotion/react';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Spacing, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useRooms, useReservations } from 'hooks/queries';
+import { useCreateReservation } from 'hooks/mutations';
+import axios from 'axios';
 import type { FilterValues } from './BookingFilterForm';
 import { RoomCard } from './RoomCard';
+import { useAvailableRooms } from '../hooks/useAvailableRooms';
 
 interface AvailableRoomListProps {
   filters: FilterValues;
-  selectedRoomId: string | null;
-  onSelect: (roomId: string) => void;
-  onBook: () => void;
-  isBooking: boolean;
+  onError: (message: string) => void;
 }
 
-export function AvailableRoomList({
-  filters,
-  selectedRoomId,
-  onSelect,
-  onBook,
-  isBooking,
-}: AvailableRoomListProps) {
-  const { data: rooms = [] } = useRooms();
-  const { data: reservations = [] } = useReservations(filters.date);
+export function AvailableRoomList({ filters, onError }: AvailableRoomListProps) {
+  const navigate = useNavigate();
 
-  const availableRooms = rooms
-    .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-      if (room.capacity < filters.attendees) return false;
-      if (!filters.equipment.every(eq => room.equipment.includes(eq))) return false;
-      if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
-      const hasConflict = reservations.some(
-        (r: { roomId: string; date: string; start: string; end: string }) =>
-          r.roomId === room.id &&
-          r.date === filters.date &&
-          r.start < filters.endTime &&
-          r.end > filters.startTime
-      );
-      if (hasConflict) return false;
-      return true;
-    })
-    .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-      if (a.floor !== b.floor) return a.floor - b.floor;
-      return a.name.localeCompare(b.name);
-    });
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+
+  const availableRooms = useAvailableRooms(filters);
+  const createMutation = useCreateReservation();
+
+  const handleBook = async () => {
+    if (!selectedRoomId) {
+      onError('회의실을 선택해주세요.');
+      return;
+    }
+
+    try {
+      const result = await createMutation.mutateAsync({
+        roomId: selectedRoomId,
+        date: filters.date,
+        start: filters.startTime,
+        end: filters.endTime,
+        attendees: filters.attendees,
+        equipment: filters.equipment,
+      });
+
+      if ('ok' in result && result.ok) {
+        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
+        return;
+      }
+
+      const errResult = result as { message?: string };
+      onError(errResult.message ?? '예약에 실패했습니다.');
+      setSelectedRoomId(null);
+    } catch (err: unknown) {
+      let serverMessage = '예약에 실패했습니다.';
+      if (axios.isAxiosError(err)) {
+        const data = err.response?.data as { message?: string } | undefined;
+        serverMessage = data?.message ?? serverMessage;
+      }
+      onError(serverMessage);
+      setSelectedRoomId(null);
+    }
+  };
 
   return (
     <>
-      <div css={headerStyle}>
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          예약 가능 회의실
-        </Text>
-        <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-          {availableRooms.length}개
-        </Text>
-      </div>
-      <Spacing size={16} />
-
       {availableRooms.length === 0 ? (
         <div css={emptyStateStyle}>
           <Text typography="t6" color={colors.grey500}>
@@ -68,25 +72,19 @@ export function AvailableRoomList({
               key={room.id}
               room={room}
               isSelected={selectedRoomId === room.id}
-              onSelect={() => onSelect(room.id)}
+              onSelect={() => setSelectedRoomId(room.id)}
             />
           ))}
         </div>
       )}
 
       <Spacing size={16} />
-      <Button display="full" onClick={onBook} disabled={isBooking}>
-        {isBooking ? '예약 중...' : '확정'}
+      <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
+        {createMutation.isLoading ? '예약 중...' : '확정'}
       </Button>
     </>
   );
 }
-
-const headerStyle = css`
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-`;
 
 const emptyStateStyle = css`
   padding: 40px 0;
