@@ -29,9 +29,9 @@ export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(formatDate(new Date()));
+  const locationState = location.state as { message?: string; date?: string } | null;
+  const [date, setDate] = useState(locationState?.date ?? formatDate(new Date()));
 
-  const locationState = location.state as { message?: string } | null;
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
     locationState?.message ? { type: 'success', text: locationState.message } : null
   );

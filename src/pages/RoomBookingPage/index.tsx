@@ -135,7 +135,7 @@ function RoomBookingPageContent() {
       });
 
       if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
+        navigate('/', { state: { message: '예약이 완료되었습니다!', date } });
         return;
       }
 
