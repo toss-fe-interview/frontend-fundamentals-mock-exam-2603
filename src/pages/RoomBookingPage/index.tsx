@@ -223,7 +223,7 @@ export function RoomBookingPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {isFilterComplete && (
+      {isFilterComplete ? (
         <div css={css`padding: 0 24px;`}>
           {errorMessage && (
             <>
@@ -246,6 +246,23 @@ export function RoomBookingPage() {
               onSelect={setSelectedRoomId}
             />
           </Suspense>
+        </div>
+      ) : (
+        <div
+          css={css`
+            padding: 48px 24px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+          `}
+        >
+          <Text typography="t6" fontWeight="medium" color={colors.grey500}>
+            시작 시간과 종료 시간을 선택하면
+          </Text>
+          <Text typography="t6" fontWeight="medium" color={colors.grey500}>
+            예약 가능한 회의실을 확인할 수 있어요
+          </Text>
         </div>
       )}
 
