@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useRooms } from 'hooks/queries';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
 import { AvailableRoomCount, AvailableRoomList, BookingFilterForm } from './components';
@@ -30,14 +29,10 @@ export function RoomBookingPage() {
   const [filterValues, setFilterValues] = useState(parseInitialFilters);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data: rooms = [] } = useRooms();
-
   const handleFilterChange = (filters: FilterValues & { isComplete: boolean }) => {
     setFilterValues(filters);
     setErrorMessage(null);
   };
-
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
 
   return (
     <div css={containerStyle}>
@@ -64,10 +59,7 @@ export function RoomBookingPage() {
         </Text>
         <Spacing size={16} />
 
-        <BookingFilterForm
-          floors={floors}
-          onFilterChange={handleFilterChange}
-        />
+        <BookingFilterForm onFilterChange={handleFilterChange} />
       </div>
 
       <Spacing size={24} />

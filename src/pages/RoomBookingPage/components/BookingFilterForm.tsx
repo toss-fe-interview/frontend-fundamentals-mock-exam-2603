@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Spacing, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { TIME_SLOTS } from 'constants/index';
+import { useRooms } from 'hooks/queries';
 import { formatDate } from 'utils/date';
 import { EquipmentSelector } from './EquipmentSelector';
 
@@ -17,7 +18,6 @@ export interface FilterValues {
 }
 
 interface BookingFilterFormProps {
-  floors: number[];
   onFilterChange: (filters: FilterValues & { isComplete: boolean }) => void;
 }
 
@@ -29,8 +29,11 @@ function computeIsComplete(values: FilterValues): boolean {
   return true;
 }
 
-export function BookingFilterForm({ floors, onFilterChange }: BookingFilterFormProps) {
+export function BookingFilterForm({ onFilterChange }: BookingFilterFormProps) {
   const [searchParams, setSearchParams] = useSearchParams();
+  const { data: rooms = [] } = useRooms();
+
+  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
 
   const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
