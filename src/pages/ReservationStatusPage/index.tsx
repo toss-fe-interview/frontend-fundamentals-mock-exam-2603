@@ -1,8 +1,6 @@
 import { css } from '@emotion/react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Border, Button, Spacing, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { cancelReservation, getReservations, getRooms } from 'pages/remotes';
 import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { formatDate } from 'shared/utils/reservationTime';
@@ -10,11 +8,11 @@ import DateSelectionSection from './components/DateSelectionSection';
 import MessageBanner from './components/MessageBanner';
 import MyReservationListSection from './components/MyReservationListSection';
 import ReservationTimelineSection from './components/ReservationTimelineSection';
+import { useReservationStatusData } from './hooks/useReservationStatusData';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDate(new Date()));
 
   const handleDateChange = (date: string) => {
@@ -32,21 +30,11 @@ export function ReservationStatusPage() {
     }
   }, [locationState]);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), {
-    enabled: !!date,
-  });
-
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
+  const { rooms, reservations, myReservationList, cancelReservationById } = useReservationStatusData(date);
 
   const handleCancel = async (id: string) => {
     try {
-      await cancelMutation.mutateAsync(id);
+      await cancelReservationById(id);
       setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
     } catch {
       setMessage({ type: 'error', text: '취소에 실패했습니다.' });
@@ -71,7 +59,6 @@ export function ReservationStatusPage() {
 
       <Spacing size={24} />
 
-      {/* 날짜 선택 */}
       <div
         css={css`
           padding: 0 24px;
@@ -84,7 +71,6 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 예약 현황 타임라인 */}
       <div
         css={css`
           padding: 0 24px;
@@ -97,7 +83,6 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 메시지 배너 */}
       {message && (
         <div
           css={css`
@@ -108,20 +93,23 @@ export function ReservationStatusPage() {
           <Spacing size={12} />
         </div>
       )}
-      {/* 내 예약 목록 */}
+
       <div
         css={css`
           padding: 0 24px;
         `}
       >
-        <MyReservationListSection rooms={rooms} onCancel={handleCancel} />
+        <MyReservationListSection
+          rooms={rooms}
+          myReservationList={myReservationList}
+          onCancel={handleCancel}
+        />
       </div>
 
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 예약하기 버튼 */}
       <div
         css={css`
           padding: 0 24px;
