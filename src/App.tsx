@@ -1,7 +1,7 @@
 import normalize from 'emotion-normalize';
 import { css, Global } from '@emotion/react';
-import { useState } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { queryClient } from 'lib/queryClient';
 import { GlobalPortal } from './GlobalPortal';
 
 import '_tosslib/sass/app.scss';
@@ -9,18 +9,6 @@ import { PageLayout } from 'pages/PageLayout';
 import { Routes } from 'pages/Routes';
 
 export default function App() {
-  const [queryClient] = useState(
-    () =>
-      new QueryClient({
-        defaultOptions: {
-          queries: {
-            refetchOnWindowFocus: false,
-            retry: false,
-          },
-        },
-      })
-  );
-
   return (
     <QueryClientProvider client={queryClient}>
       <GlobalPortal.Provider>
