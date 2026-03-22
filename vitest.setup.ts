@@ -1,6 +1,6 @@
 import '@testing-library/jest-dom/vitest';
-import { server } from './src/_tosslib/server/node';
-import { resetData } from './src/_tosslib/server/handlers';
+import { server } from '_tosslib/server/node';
+import { resetData } from '_tosslib/server/handlers';
 import { beforeAll, afterAll, afterEach } from 'vitest';
 
 // Canvas mock for lottie-web

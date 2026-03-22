@@ -1,0 +1,5 @@
+/** 타임라인 축: 09:00~20:00 */
+export const TIMELINE_START_HOUR = 9;
+export const TIMELINE_END_HOUR = 20;
+
+export const TIMELINE_TOTAL_MINUTES = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60;
