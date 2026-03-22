@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
+import { useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -14,8 +14,9 @@ import { inputFieldCss } from 'pages/styles';
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const queryClient = useQueryClient();
-  const [date, setDate] = useState(formatDate(new Date()));
+  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
 
   const locationState = location.state as { message?: string } | null;
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
@@ -251,7 +252,7 @@ export function ReservationStatusPage() {
 
       {/* 예약하기 버튼 */}
       <div css={css`padding: 0 24px;`}>
-        <Button display="full" onClick={() => navigate('/booking')}>
+        <Button display="full" onClick={() => navigate(`/booking?date=${date}`)}>
           예약하기
         </Button>
       </div>
