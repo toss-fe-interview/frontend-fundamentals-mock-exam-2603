@@ -10,6 +10,7 @@ import { AlertBanner } from 'pages/components/AlertBanner';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'pages/constants';
 import { formatDate, timeToMinutes } from 'pages/utils';
 import { inputFieldCss } from 'pages/styles';
+import { StickyBottomCTA } from 'pages/components/StickyBottomCTA';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -274,12 +275,11 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       {/* 예약하기 버튼 */}
-      <div css={css`padding: 0 24px;`}>
+      <StickyBottomCTA>
         <Button display="full" onClick={() => navigate(`/booking?date=${date}`)}>
           예약하기
         </Button>
-      </div>
-      <Spacing size={24} />
+      </StickyBottomCTA>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
 import { useBookingFilter } from './useBookingFilter';
 import { useAvailableRooms } from './useAvailableRooms';
 import { AlertBanner } from 'pages/components/AlertBanner';
+import { StickyBottomCTA } from 'pages/components/StickyBottomCTA';
 import { formatDate } from 'pages/utils';
 import { inputFieldCss } from 'pages/styles';
 import axios from 'axios';
@@ -328,14 +329,18 @@ export function RoomBookingPage() {
             </div>
           )}
 
-          <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
-          </Button>
         </div>
       )}
 
-      <Spacing size={24} />
+      <Spacing size={80} />
+
+      {isFilterComplete && (
+        <StickyBottomCTA>
+          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
+            {createMutation.isLoading ? '예약 중...' : '확정'}
+          </Button>
+        </StickyBottomCTA>
+      )}
     </div>
   );
 }
