@@ -42,38 +42,19 @@ export function RoomBookingPage() {
     setErrorMessage(null);
   };
 
-  const handleDateChange = (value: string) => {
-    setDate(value);
-    handleFilterChange();
-  };
-
-  const handleStartTimeChange = (value: string) => {
-    setStartTime(value);
-    handleFilterChange();
-  };
-
-  const handleEndTimeChange = (value: string) => {
-    setEndTime(value);
-    handleFilterChange();
-  };
-
-  const handleAttendeesChange = (value: number) => {
-    setAttendees(value);
-    handleFilterChange();
-  };
-
-  const handlePreferredFloorChange = (value: number | null) => {
-    setPreferredFloor(value);
-    handleFilterChange();
-  };
+  const updateFilter =
+    <T,>(setValue: (value: T) => void) =>
+    (value: T) => {
+      setValue(value);
+      handleFilterChange();
+    };
 
   const handleEquipmentToggle = (equipmentName: string) => {
     const nextEquipment = equipment.includes(equipmentName)
       ? equipment.filter(item => item !== equipmentName)
       : [...equipment, equipmentName];
 
-    setEquipment(nextEquipment);
-    handleFilterChange();
+    updateFilter(setEquipment)(nextEquipment);
   };
 
   const { isFilterComplete, validationError } = validateBookingFilters({
@@ -212,12 +193,12 @@ export function RoomBookingPage() {
           endTime={endTime}
           equipment={equipment}
           floors={floors}
-          onAttendeesChange={handleAttendeesChange}
-          onDateChange={handleDateChange}
-          onEndTimeChange={handleEndTimeChange}
+          onAttendeesChange={updateFilter(setAttendees)}
+          onDateChange={updateFilter(setDate)}
+          onEndTimeChange={updateFilter(setEndTime)}
           onEquipmentToggle={handleEquipmentToggle}
-          onPreferredFloorChange={handlePreferredFloorChange}
-          onStartTimeChange={handleStartTimeChange}
+          onPreferredFloorChange={updateFilter(setPreferredFloor)}
+          onStartTimeChange={updateFilter(setStartTime)}
           preferredFloor={preferredFloor}
           startTime={startTime}
           validationError={validationError}
