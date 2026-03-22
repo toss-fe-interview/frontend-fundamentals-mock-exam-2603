@@ -9,7 +9,7 @@ import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { timeToMinutes } from 'utils/time';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector } from './components';
+import { DateSelector, ReservationBlock } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -106,32 +106,17 @@ export function ReservationStatusPage() {
                   </Text>
                 </div>
                 <div css={roomTimelineStyle}>
-                  {roomReservations.map(res => {
-                    const left = (timeToMinutes(res.start) / TOTAL_MINUTES) * 100;
-                    const width = ((timeToMinutes(res.end) - timeToMinutes(res.start)) / TOTAL_MINUTES) * 100;
-                    const isActive = activeReservation === res.id;
-                    return (
-                      <div key={res.id} css={reservationBlockStyle(left, width)}>
-                        <div
-                          role="button"
-                          aria-label={`${room.name} ${res.start}-${res.end} 예약 상세`}
-                          onClick={() => setActiveReservation(isActive ? null : res.id)}
-                          css={reservationButtonStyle(isActive)}
-                        />
-                        {isActive && (
-                          <div role="tooltip" css={tooltipStyle}>
-                            <div>
-                              {res.start} ~ {res.end}
-                            </div>
-                            <div>{res.attendees}명</div>
-                            {res.equipment.length > 0 && (
-                              <div>{res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}</div>
-                            )}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                  {roomReservations.map(res => (
+                    <ReservationBlock
+                      key={res.id}
+                      reservation={res}
+                      roomName={room.name}
+                      isActive={activeReservation === res.id}
+                      onToggle={() =>
+                        setActiveReservation(activeReservation === res.id ? null : res.id)
+                      }
+                    />
+                  ))}
                 </div>
               </div>
             );
@@ -289,42 +274,6 @@ const roomTimelineStyle = css`
   overflow: visible;
 `;
 
-const reservationBlockStyle = (left: number, width: number) => css`
-  position: absolute;
-  left: ${left}%;
-  width: ${width}%;
-  height: 100%;
-`;
-
-const reservationButtonStyle = (isActive: boolean) => css`
-  width: 100%;
-  height: 100%;
-  background: ${colors.blue400};
-  border-radius: 4px;
-  opacity: ${isActive ? 1 : 0.75};
-  cursor: pointer;
-  transition: opacity 0.15s;
-  &:hover {
-    opacity: 1;
-  }
-`;
-
-const tooltipStyle = css`
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
-  margin-top: 6px;
-  background: ${colors.grey900};
-  color: ${colors.white};
-  padding: 8px 12px;
-  border-radius: 8px;
-  font-size: 12px;
-  white-space: nowrap;
-  z-index: 10;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-  line-height: 1.6;
-`;
 
 const sectionHeaderStyle = css`
   display: flex;
