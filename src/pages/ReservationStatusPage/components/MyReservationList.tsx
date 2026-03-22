@@ -6,7 +6,7 @@ import { colors } from '_tosslib/constants/colors';
 import { roomQuery } from 'queries/room.query';
 import { reservationQuery } from 'queries/reservation.query';
 import { reservationMutation } from 'mutations/reservation.mutation';
-import { EQUIPMENT_LABELS } from 'constants/equipment';
+import { formatEquipmentLabels } from 'constants/equipment';
 import { SectionTitle } from 'components/SectionTitle';
 
 interface Props {
@@ -38,7 +38,7 @@ export function MyReservationList({ title, onCancelSuccess, onCancelError }: Pro
           {myReservationList.map(reservation => {
             const roomName = rooms.find(room => room.id === reservation.roomId)?.name ?? '';
             const equipmentText =
-              reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음';
+              formatEquipmentLabels(reservation.equipment) || '장비 없음';
             const description = `${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${equipmentText}`;
 
             return (

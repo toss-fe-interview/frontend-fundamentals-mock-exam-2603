@@ -1,13 +1,9 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation } from '@tanstack/react-query';
-import { Top, Spacing, Border, Text } from '_tosslib/components';
+import { useMutation } from '@tanstack/react-query';
+import { Top, Spacing, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import type { RoomDto } from 'models/room.dto';
-import type { ReservationDto } from 'models/reservation.dto';
-import { roomQuery } from 'queries/room.query';
-import { reservationQuery } from 'queries/reservation.query';
 import { reservationMutation } from 'mutations/reservation.mutation';
 import axios from 'axios';
 import { useBookingFilters } from './hooks/useBookingFilters';
@@ -23,16 +19,11 @@ export function RoomBookingPage() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data: rooms = [] } = useQuery(roomQuery.list());
-  const { data: reservations = [] } = useQuery(reservationQuery.list({ date: filters.date }));
-
   const createMutation = useMutation(reservationMutation.create());
 
   const hasTimeInputs = filters.startTime !== '' && filters.endTime !== '';
   const hasValidationError = hasTimeInputs && (filters.endTime <= filters.startTime || filters.attendees < 1);
   const isFilterComplete = hasTimeInputs && !hasValidationError;
-
-  const availableRooms = isFilterComplete ? getAvailableRooms(rooms, reservations, filters) : [];
 
   function handleFilterChange(partialFilters: Partial<BookingFilters>) {
     setFilters(partialFilters);
@@ -94,8 +85,8 @@ export function RoomBookingPage() {
       >
         <button
           type="button"
-          onClick={() => navigate('/')}
           aria-label="뒤로가기"
+          onClick={() => navigate('/')}
           css={css`
             background: none;
             border: none;
@@ -129,41 +120,27 @@ export function RoomBookingPage() {
       <Divider />
 
       {isFilterComplete && (
-        <AvailableRoomList
-          title="예약 가능 회의실"
-          rooms={availableRooms}
-          selectedRoomId={selectedRoomId}
-          onSelectRoom={setSelectedRoomId}
-          onConfirm={handleBooking}
-          isPending={createMutation.isPending}
-        />
+        <>
+          <AvailableRoomList
+            title="예약 가능 회의실"
+            selectedRoomId={selectedRoomId}
+            onSelectRoom={setSelectedRoomId}
+          />
+          <div
+            css={css`
+              padding: 16px 24px 0;
+            `}
+          >
+            <Button display="full" onClick={handleBooking} disabled={createMutation.isPending}>
+              {createMutation.isPending ? '예약 중...' : '확정'}
+            </Button>
+          </div>
+        </>
       )}
 
       <Spacing size={24} />
     </div>
   );
-}
-
-function getAvailableRooms(rooms: RoomDto[], reservations: ReservationDto[], filters: BookingFilters): RoomDto[] {
-  return rooms
-    .filter(room => {
-      if (room.capacity < filters.attendees) return false;
-      if (!filters.equipment.every(item => room.equipment.includes(item))) return false;
-      if (filters.floor != null && room.floor !== filters.floor) return false;
-
-      const hasConflict = reservations.some(
-        reservation =>
-          reservation.roomId === room.id &&
-          reservation.date === filters.date &&
-          reservation.start < filters.endTime &&
-          reservation.end > filters.startTime
-      );
-      return !hasConflict;
-    })
-    .sort((roomA, roomB) => {
-      if (roomA.floor !== roomB.floor) return roomA.floor - roomB.floor;
-      return roomA.name.localeCompare(roomB.name);
-    });
 }
 
 interface MessageBannerProps {

@@ -7,7 +7,7 @@ import { roomQuery } from 'queries/room.query';
 import { SectionTitle } from 'components/SectionTitle';
 import { reservationQuery } from 'queries/reservation.query';
 import type { ReservationDto } from 'models/reservation.dto';
-import { EQUIPMENT_LABELS } from 'constants/equipment';
+import { formatEquipmentLabels } from 'constants/equipment';
 import { TOTAL_MINUTES, timeToMinutes } from 'constants/time';
 import { groupBy } from 'es-toolkit';
 
@@ -213,7 +213,7 @@ function ReservationRow({ roomName, timeBlocks }: ReservationRowProps) {
                   </div>
                   <div>{reservation.attendees}명</div>
                   {reservation.equipment.length > 0 && (
-                    <div>{reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ')}</div>
+                    <div>{formatEquipmentLabels(reservation.equipment)}</div>
                   )}
                 </div>
               )}
