@@ -1,7 +1,9 @@
 import { css } from '@emotion/react';
-import { Border, Button, ListRow, Spacing, Text } from '_tosslib/components';
+import { Button, ListRow, Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { Room } from 'pages/remotes';
+import EmptyStateCard from 'shared/components/EmptyStateCard';
+import SectionHeader from 'shared/components/SectionHeader';
 import { EQUIPMENT_LABELS } from 'shared/constants/equipment';
 
 type Props = {
@@ -15,35 +17,11 @@ type Props = {
 const AvailableRoomsSection = ({ availableRooms, isPending, onBook, onSelectRoom, selectedRoomId }: Props) => {
   return (
     <>
-      <div
-        css={css`
-          display: flex;
-          align-items: baseline;
-          gap: 6px;
-        `}
-      >
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          예약 가능 회의실
-        </Text>
-        <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-          {availableRooms.length}개
-        </Text>
-      </div>
+      <SectionHeader title="예약 가능 회의실" meta={`${availableRooms.length}개`} />
       <Spacing size={16} />
 
       {availableRooms.length === 0 ? (
-        <div
-          css={css`
-            padding: 40px 0;
-            text-align: center;
-            background: ${colors.grey50};
-            border-radius: 14px;
-          `}
-        >
-          <Text typography="t6" color={colors.grey500}>
-            조건에 맞는 회의실이 없습니다.
-          </Text>
-        </div>
+        <EmptyStateCard message="조건에 맞는 회의실이 없습니다." />
       ) : (
         <div
           css={css`

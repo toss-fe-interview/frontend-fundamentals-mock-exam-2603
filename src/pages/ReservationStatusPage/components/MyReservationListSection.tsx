@@ -2,6 +2,8 @@ import { css } from '@emotion/react';
 import { Button, ListRow, Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { Reservation, Room } from 'pages/remotes';
+import EmptyStateCard from 'shared/components/EmptyStateCard';
+import SectionHeader from 'shared/components/SectionHeader';
 import { EQUIPMENT_LABELS } from 'shared/constants/equipment';
 
 type Props = {
@@ -15,37 +17,14 @@ const MyReservationListSection = ({ rooms, myReservationList, onCancel }: Props)
 
   return (
     <>
-      <div
-        css={css`
-          display: flex;
-          align-items: baseline;
-          gap: 6px;
-        `}
-      >
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          내 예약
-        </Text>
-        {myReservationList.length > 0 && (
-          <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-            {myReservationList.length}건
-          </Text>
-        )}
-      </div>
+      <SectionHeader
+        title="내 예약"
+        meta={myReservationList.length > 0 ? `${myReservationList.length}건` : undefined}
+      />
       <Spacing size={16} />
 
       {myReservationList.length === 0 ? (
-        <div
-          css={css`
-            padding: 40px 0;
-            text-align: center;
-            background: ${colors.grey50};
-            border-radius: 14px;
-          `}
-        >
-          <Text typography="t6" color={colors.grey500}>
-            예약 내역이 없습니다.
-          </Text>
-        </div>
+        <EmptyStateCard message="예약 내역이 없습니다." />
       ) : (
         <div
           css={css`
