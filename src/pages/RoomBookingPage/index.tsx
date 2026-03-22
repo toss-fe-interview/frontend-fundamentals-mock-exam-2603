@@ -1,15 +1,14 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations } from 'hooks/queries';
 import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
-import { EQUIPMENT_LABELS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { BookingFilterForm } from './components';
+import { BookingFilterForm, RoomCard } from './components';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -192,39 +191,14 @@ export function RoomBookingPage() {
             </div>
           ) : (
             <div css={roomListStyle}>
-              {availableRooms.map(room => {
-                const isSelected = selectedRoomId === room.id;
-                return (
-                  <div
-                    key={room.id}
-                    onClick={() => setSelectedRoomId(room.id)}
-                    role="button"
-                    aria-pressed={isSelected}
-                    aria-label={room.name}
-                    css={roomCardStyle(isSelected)}
-                  >
-                    <ListRow
-                      contents={
-                        <ListRow.Text2Rows
-                          top={room.name}
-                          topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                          bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment
-                            .map(e => EQUIPMENT_LABELS[e])
-                            .join(', ')}`}
-                          bottomProps={{ typography: 't7', color: colors.grey600 }}
-                        />
-                      }
-                      right={
-                        isSelected ? (
-                          <Text typography="t7" fontWeight="bold" color={colors.blue500}>
-                            선택됨
-                          </Text>
-                        ) : undefined
-                      }
-                    />
-                  </div>
-                );
-              })}
+              {availableRooms.map(room => (
+                <RoomCard
+                  key={room.id}
+                  room={room}
+                  isSelected={selectedRoomId === room.id}
+                  onSelect={() => setSelectedRoomId(room.id)}
+                />
+              ))}
             </div>
           )}
 
@@ -289,14 +263,3 @@ const roomListStyle = css`
   gap: 10px;
 `;
 
-const roomCardStyle = (isSelected: boolean) => css`
-  cursor: pointer;
-  padding: 14px 16px;
-  border-radius: 14px;
-  border: 2px solid ${isSelected ? colors.blue500 : colors.grey200};
-  background: ${isSelected ? colors.blue50 : colors.white};
-  transition: all 0.15s;
-  &:hover {
-    border-color: ${isSelected ? colors.blue500 : colors.grey300};
-  }
-`;
