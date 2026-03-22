@@ -1,35 +1,23 @@
+import { API_BASE } from 'constants/https';
 import { http } from 'pages/http';
+import { Reservation, ReservationPayload, Room } from 'types/reservations';
 
-export function getRooms() {
-  return http.get<{ id: string; name: string; floor: number; capacity: number; equipment: string[] }[]>('/api/rooms');
-}
+export const RESERVATION_ENDPOINT = {
+  rooms: `${API_BASE}/rooms`,
+  reservations: `${API_BASE}/reservations`,
+  reservationsByDate: (date: string) => `${API_BASE}/reservations?date=${date}`,
+  reservationDetail: (id: string) => `${API_BASE}/reservations/${id}`,
+  myReservations: `${API_BASE}/my-reservations`,
+} as const;
 
-export function getReservations(date: string) {
-  return http.get<{ id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]>(
-    `/api/reservations?date=${date}`
-  );
-}
+export const getRooms = () => http.get<Room[]>(RESERVATION_ENDPOINT.rooms);
 
-export function createReservation(data: {
-  roomId: string;
-  date: string;
-  start: string;
-  end: string;
-  attendees: number;
-  equipment: string[];
-}) {
-  return http.post<typeof data, { ok: boolean; reservation?: unknown; code?: string; message?: string }>(
-    '/api/reservations',
-    data
-  );
-}
+export const getReservations = (date: string) => http.get<Reservation[]>(RESERVATION_ENDPOINT.reservationsByDate(date));
 
-export function getMyReservations() {
-  return http.get<{ id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]>(
-    '/api/my-reservations'
-  );
-}
+export const createReservation = (data: ReservationPayload) =>
+  http.post<ReservationPayload, { ok: boolean }>(RESERVATION_ENDPOINT.reservations, data);
 
-export function cancelReservation(id: string) {
-  return http.delete<{ ok: boolean }>(`/api/reservations/${id}`);
-}
+export const cancelReservation = (id: string) =>
+  http.delete<{ ok: boolean }>(RESERVATION_ENDPOINT.reservationDetail(id));
+
+export const getMyReservations = () => http.get<Reservation[]>(RESERVATION_ENDPOINT.myReservations);
