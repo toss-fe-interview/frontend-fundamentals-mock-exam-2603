@@ -4,12 +4,16 @@ import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { HOUR_LABELS, TOTAL_MINUTES } from 'shared/constants/reservation';
 import { timeToMinutes } from 'shared/lib/date';
-import { Room } from 'entities/room';
 import { Reservation } from '../model/types';
 import { ReservationBlock } from './ReservationBlock';
 
+interface TimelineRoom {
+  id: string;
+  name: string;
+}
+
 interface TimelineProps {
-  rooms: Room[];
+  rooms: TimelineRoom[];
   reservations: Reservation[];
 }
 
