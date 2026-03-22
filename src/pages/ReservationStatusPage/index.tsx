@@ -42,7 +42,9 @@ export function ReservationStatusPage() {
       <ReservationTimeline label="예약 현황" date={date} />
       <Divider />
 
-      <MessageBanner message={message} />
+      {message != null ? (
+        <MessageBanner message={message.text} variant={message.type} />
+      ) : null}
 
       <MyReservationList
         label="내 예약"
