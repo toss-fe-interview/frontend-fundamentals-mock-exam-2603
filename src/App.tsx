@@ -16,6 +16,7 @@ export default function App() {
           queries: {
             refetchOnWindowFocus: false,
             retry: false,
+            useErrorBoundary: true,
           },
         },
       })
