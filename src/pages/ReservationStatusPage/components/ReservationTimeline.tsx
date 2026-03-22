@@ -1,16 +1,17 @@
 import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
-import { Room } from 'models/room';
-import { Reservation } from 'models/reservation';
+import { useSuspenseRooms, useSuspenseReservations } from 'hooks/queries';
 import { TimelineHeader } from './TimelineHeader';
 import { TimelineRoomRow } from './TimelineRoomRow';
 
 interface ReservationTimelineProps {
-  rooms: Room[];
-  reservations: Reservation[];
+  date: string;
 }
 
-export function ReservationTimeline({ rooms, reservations }: ReservationTimelineProps) {
+export function ReservationTimeline({ date }: ReservationTimelineProps) {
+  const { data: rooms } = useSuspenseRooms();
+  const { data: reservations } = useSuspenseReservations(date);
+
   return (
     <div css={boxStyle}>
       <TimelineHeader />

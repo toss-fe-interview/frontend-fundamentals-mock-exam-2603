@@ -1,18 +1,29 @@
 import { css } from '@emotion/react';
 import { Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { Room } from 'models/room';
-import { Reservation } from 'models/reservation';
+import { useSuspenseMyReservations, useSuspenseRooms } from 'hooks/queries';
+import { useCancelReservation } from 'hooks/mutations';
 import { MyReservationCard } from './MyReservationCard';
 
 interface MyReservationListProps {
-  reservations: Reservation[];
-  rooms: Room[];
-  onCancel: (id: string) => void;
+  onMessage: (message: { type: 'success' | 'error'; text: string }) => void;
 }
 
-export function MyReservationList({ reservations, rooms, onCancel }: MyReservationListProps) {
+export function MyReservationList({ onMessage }: MyReservationListProps) {
+  const { data: reservations } = useSuspenseMyReservations();
+  const { data: rooms } = useSuspenseRooms();
+  const cancelMutation = useCancelReservation();
+
   const getRoomName = (roomId: string) => rooms.find(r => r.id === roomId)?.name ?? roomId;
+
+  const handleCancel = async (id: string) => {
+    try {
+      await cancelMutation.mutateAsync(id);
+      onMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+    } catch {
+      onMessage({ type: 'error', text: '취소에 실패했습니다.' });
+    }
+  };
 
   if (reservations.length === 0) {
     return (
@@ -31,7 +42,7 @@ export function MyReservationList({ reservations, rooms, onCancel }: MyReservati
           key={reservation.id}
           reservation={reservation}
           roomName={getRoomName(reservation.roomId)}
-          onCancel={onCancel}
+          onCancel={handleCancel}
         />
       ))}
     </div>
