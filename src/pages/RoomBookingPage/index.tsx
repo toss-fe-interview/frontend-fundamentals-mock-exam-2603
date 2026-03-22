@@ -72,7 +72,7 @@ export function RoomBookingPage() {
         (room: Room) => filterByCapacity(room, attendees),
         (room: Room) => filterByEquipment(room, equipment),
         (room: Room) => filterByFloor(room, preferredFloor),
-        (room: Room) => !hasTimeConflict(room.id, reservations as Reservation[], date, startTime, endTime),
+        (room: Room) => !hasTimeConflict(reservations as Reservation[], room.id, date, startTime, endTime),
       ])
     : [];
 
