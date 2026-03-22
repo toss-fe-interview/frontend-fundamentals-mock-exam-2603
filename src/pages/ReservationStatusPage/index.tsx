@@ -8,6 +8,7 @@ import { useCancelReservation } from 'hooks/mutations';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { timeToMinutes } from 'utils/time';
+import { MessageBanner } from 'components/MessageBanner';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -159,15 +160,7 @@ export function ReservationStatusPage() {
       {/* 메시지 배너 */}
       {message && (
         <div css={sectionStyle}>
-          <div css={messageBannerStyle(message.type)}>
-            <Text
-              typography="t7"
-              fontWeight="medium"
-              color={message.type === 'success' ? colors.blue600 : colors.red500}
-            >
-              {message.text}
-            </Text>
-          </div>
+          <MessageBanner message={message} />
           <Spacing size={12} />
         </div>
       )}
@@ -372,14 +365,6 @@ const tooltipStyle = css`
   line-height: 1.6;
 `;
 
-const messageBannerStyle = (type: 'success' | 'error') => css`
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: ${type === 'success' ? colors.blue50 : colors.red50};
-  display: flex;
-  align-items: center;
-  gap: 8px;
-`;
 
 const sectionHeaderStyle = css`
   display: flex;

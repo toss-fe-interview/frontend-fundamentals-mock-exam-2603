@@ -8,6 +8,7 @@ import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
 import { ALL_EQUIPMENTS, EQUIPMENT_LABELS, TIME_SLOTS } from 'constants/index';
 import { formatDate } from 'utils/date';
+import { MessageBanner } from 'components/MessageBanner';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -134,11 +135,7 @@ export function RoomBookingPage() {
       {errorMessage && (
         <div css={sectionStyle}>
           <Spacing size={12} />
-          <div css={errorBannerStyle}>
-            <Text typography="t7" fontWeight="medium" color={colors.red500}>
-              {errorMessage}
-            </Text>
-          </div>
+          <MessageBanner message={{ type: 'error', text: errorMessage }} />
         </div>
       )}
 
@@ -397,15 +394,6 @@ const topPaddingStyle = css`
 
 const sectionStyle = css`
   padding: 0 24px;
-`;
-
-const errorBannerStyle = css`
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: ${colors.red50};
-  display: flex;
-  align-items: center;
-  gap: 8px;
 `;
 
 const formGroupStyle = css`
