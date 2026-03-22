@@ -4,7 +4,7 @@ import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getReservations, getRooms } from 'pages/remotes';
 import { useState } from 'react';
-import { EQUIPMENT_LABELS } from '../constants';
+import { EQUIPMENT_LABELS } from '../../constants';
 
 const TIMELINE_START = 9;
 const TIMELINE_END = 20;

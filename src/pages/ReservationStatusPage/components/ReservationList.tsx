@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { EQUIPMENT_LABELS } from '../constants';
+import { EQUIPMENT_LABELS } from '../../constants';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { cancelReservation, getMyReservations, getRooms } from 'pages/remotes';
 
