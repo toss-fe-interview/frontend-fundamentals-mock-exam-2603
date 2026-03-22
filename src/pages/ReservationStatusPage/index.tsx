@@ -1,12 +1,12 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { reservationsQueryOptions, myReservationsQueryOptions } from 'queries/reservations-query-options';
-import { cancelReservationMutationOptions } from 'queries/cancel-reservation-mutation-options';
+import { useCancelReservationMutation } from 'queries/cancel-reservation-mutation-options';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
 import { RoomPolicy } from 'models/room.model';
@@ -16,7 +16,6 @@ import type { Reservation } from 'models/reservation.model';
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDateToYYYYMMDD(new Date()));
 
   const locationState = location.state as { message?: string } | null;
@@ -34,13 +33,7 @@ export function ReservationStatusPage() {
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
   const { data: myReservationList = [] } = useQuery(myReservationsQueryOptions());
 
-  const cancelMutation = useMutation({
-    ...cancelReservationMutationOptions(),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['reservations'] });
-      queryClient.invalidateQueries({ queryKey: ['myReservations'] });
-    },
-  });
+  const cancelMutation = useCancelReservationMutation();
 
   const handleCancel = async (id: string) => {
     try {
