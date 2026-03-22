@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Text, ListRow, Button } from '_tosslib/components';
+import { Text, Spacing, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { type FilterRoom, type OrderByRoom } from 'models/room.model';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
@@ -22,16 +22,23 @@ export function RoomList({ filters, orderBy, limit }: RoomListProps) {
   }
 
   return (
-    <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-      {data.map(room => (
-        <RoomList.Item
-          key={room.id}
-          id={room.id}
-          top={room.name}
-          bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}`}
-        />
-      ))}
-    </div>
+    <>
+      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
+        <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 가능 회의실</Text>
+        <Text typography="t7" fontWeight="medium" color={colors.grey500}>{data.length}개</Text>
+      </div>
+      <Spacing size={16} />
+      <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
+        {data.map(room => (
+          <RoomList.Item
+            key={room.id}
+            id={room.id}
+            top={room.name}
+            bottom={`${room.floor}층 · ${room.capacity}명 · ${room.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}`}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 

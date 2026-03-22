@@ -122,9 +122,6 @@ export function RoomBookingPage() {
 
       {isFilterComplete && (
         <div css={css`padding: 0 24px;`}>
-          <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 가능 회의실</Text>
-          <Spacing size={16} />
-
           <ErrorBoundary
             FallbackComponent={RoomList.Error}
             onReset={() => queryClient.invalidateQueries({ queryKey: queryKeys.rooms() })}

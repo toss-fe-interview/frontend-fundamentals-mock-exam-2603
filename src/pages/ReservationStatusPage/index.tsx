@@ -46,12 +46,6 @@ export function ReservationStatusPage() {
       {message && <MessageBanner type={message.type} text={message.text} />}
 
       <div css={css`padding: 0 24px;`}>
-        <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
-          <Text typography="t5" fontWeight="bold" color={colors.grey900}>내 예약</Text>
-        </div>
-
-        <Spacing size={16} />
-
         <ErrorBoundary
           FallbackComponent={ReservationList.Error}
           onReset={() => {

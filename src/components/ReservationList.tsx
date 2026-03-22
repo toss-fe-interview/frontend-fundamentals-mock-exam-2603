@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useSuspenseQuery } from '@tanstack/react-query';
-import { Text, ListRow, Button } from '_tosslib/components';
+import { Text, Spacing, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { myReservationsQueryOptions } from 'queries/reservations-query-options';
@@ -19,16 +19,23 @@ export function ReservationList() {
   }
 
   return (
-    <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-      {reservations.map(res => (
-        <ReservationList.Item
-          key={res.id}
-          id={res.id}
-          top={RoomPolicy.getRoomName(rooms, res.roomId)}
-          bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'}`}
-        />
-      ))}
-    </div>
+    <>
+      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
+        <Text typography="t5" fontWeight="bold" color={colors.grey900}>내 예약</Text>
+        <Text typography="t7" fontWeight="medium" color={colors.grey500}>{reservations.length}건</Text>
+      </div>
+      <Spacing size={16} />
+      <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
+        {reservations.map(res => (
+          <ReservationList.Item
+            key={res.id}
+            id={res.id}
+            top={RoomPolicy.getRoomName(rooms, res.roomId)}
+            bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'}`}
+          />
+        ))}
+      </div>
+    </>
   );
 }
 
