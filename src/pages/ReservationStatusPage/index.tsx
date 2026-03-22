@@ -1,6 +1,8 @@
 import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
+import { ComponentProps, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
+import { ErrorBoundary } from 'react-error-boundary';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { formatDateToYYYYMMDD } from 'utils/format';
@@ -10,6 +12,7 @@ import { ReservationList } from 'components/ReservationList';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDateToYYYYMMDD(new Date()));
   const [message] = useNavigationMessage();
 
@@ -48,7 +51,16 @@ export function ReservationStatusPage() {
 
         <Spacing size={16} />
 
-        <ReservationList />
+        <ErrorBoundary
+          FallbackComponent={ReservationList.Error}
+          onReset={() => {
+            queryClient.invalidateQueries({ queryKey: ['myReservations'] });
+          }}
+        >
+          <Suspense fallback={<ReservationList.Loading />}>
+            <ReservationList />
+          </Suspense>
+        </ErrorBoundary>
       </div>
 
       <Spacing size={24} />

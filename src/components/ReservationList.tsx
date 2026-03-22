@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Text, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
@@ -10,8 +10,8 @@ import { EQUIPMENT_LABELS } from 'constants/reservation';
 import { RoomPolicy } from 'models/room.model';
 
 export function ReservationList() {
-  const { data: rooms = [] } = useQuery(roomsQueryOptions());
-  const { data: reservations = [] } = useQuery(myReservationsQueryOptions());
+  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
+  const { data: reservations } = useSuspenseQuery(myReservationsQueryOptions());
 
   if (reservations.length === 0) {
     return <ReservationList.Empty />;
@@ -31,15 +31,13 @@ export function ReservationList() {
   );
 }
 
-ReservationList.Item = function Item({
-  id,
-  top,
-  bottom,
-}: {
+interface ReservationListItemProps {
   id: string;
   top: string;
   bottom: string;
-}) {
+}
+
+ReservationList.Item = function Item({ id, top, bottom }: ReservationListItemProps) {
   const cancelMutation = useCancelReservationMutation();
   const [, setMessage] = useNavigationMessage();
 
@@ -88,5 +86,22 @@ ReservationList.Empty = () => (
     <Text typography="t6" color={colors.grey500}>
       예약 내역이 없습니다.
     </Text>
+  </div>
+);
+
+ReservationList.Loading = () => (
+  <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+    <Text typography="t6" color={colors.grey500}>
+      예약 내역을 불러오는 중...
+    </Text>
+  </div>
+);
+
+ReservationList.Error = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: (...args: unknown[]) => void }) => (
+  <div css={css`padding: 20px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+    <ListRow
+      contents={<ListRow.Text2Rows top={error?.message || '예약 내역을 불러오는 중 오류가 발생했습니다.'} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
+      right={<Button size="small" onClick={() => resetErrorBoundary()}>재시도</Button>}
+    />
   </div>
 );

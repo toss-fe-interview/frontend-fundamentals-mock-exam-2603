@@ -1,18 +1,18 @@
 import { css } from '@emotion/react';
-import { useQuery } from '@tanstack/react-query';
-import { Text, Spacing, ListRow } from '_tosslib/components';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Text, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { type Room, type FilterRoom, orderByFloorAndName } from 'models/room.model';
+import { type FilterRoom, orderByFloorAndName } from 'models/room.model';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { useSelectedRoomId } from 'hooks/use-selected-room-id';
 import { EQUIPMENT_LABELS } from 'constants/reservation';
 
-export function RoomList({
-  filters,
-}: {
+interface RoomListProps {
   filters?: FilterRoom[];
-}) {
-  const { data: rooms = [] } = useQuery(roomsQueryOptions());
+}
+
+export function RoomList({ filters }: RoomListProps) {
+  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
 
   const filtered = rooms
     .filter(room => filters?.every(f => f(room)) ?? true)
@@ -36,15 +36,13 @@ export function RoomList({
   );
 }
 
-RoomList.Item = function Item({
-  id,
-  top,
-  bottom,
-}: {
+interface RoomListItemProps {
   id: string;
   top: string;
   bottom: string;
-}) {
+}
+
+RoomList.Item = function Item({ id, top, bottom }: RoomListItemProps) {
   const [selectedRoomId, setSelectedRoomId] = useSelectedRoomId();
   const isSelected = selectedRoomId === id;
 
@@ -86,5 +84,22 @@ RoomList.Empty = () => (
     <Text typography="t6" color={colors.grey500}>
       조건에 맞는 회의실이 없습니다.
     </Text>
+  </div>
+);
+
+RoomList.Loading = () => (
+  <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+    <Text typography="t6" color={colors.grey500}>
+      회의실을 불러오는 중...
+    </Text>
+  </div>
+);
+
+RoomList.Error = ({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: (...args: unknown[]) => void }) => (
+  <div css={css`padding: 20px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+    <ListRow
+      contents={<ListRow.Text2Rows top={error?.message || '회의실을 불러오는 중 오류가 발생했습니다.'} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
+      right={<Button size="small" onClick={() => resetErrorBoundary()}>재시도</Button>}
+    />
   </div>
 );

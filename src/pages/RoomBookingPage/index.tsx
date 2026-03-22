@@ -1,7 +1,8 @@
 import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
+import { ComponentProps, Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { ErrorBoundary } from 'react-error-boundary';
 import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'constants/reservation';
@@ -21,6 +22,7 @@ import { RoomList } from 'components/RoomList';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const [date, setDate] = useBookingDate();
   const [startTime, setStartTime] = useBookingStartTime();
   const [endTime, setEndTime] = useBookingEndTime();
@@ -122,14 +124,21 @@ export function RoomBookingPage() {
           <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 가능 회의실</Text>
           <Spacing size={16} />
 
-          <RoomList
-            filters={[
-              (room: Room) => filterByCapacity(room, attendees),
-              (room: Room) => filterByEquipment(room, equipment),
-              (room: Room) => filterByFloor(room, preferredFloor),
-              (room: Room) => !hasTimeConflict(reservations, room.id, date, startTime, endTime),
-            ]}
-          />
+          <ErrorBoundary
+            FallbackComponent={RoomList.Error}
+            onReset={() => queryClient.invalidateQueries({ queryKey: ['rooms'] })}
+          >
+            <Suspense fallback={<RoomList.Loading />}>
+              <RoomList
+                filters={[
+                  (room: Room) => filterByCapacity(room, attendees),
+                  (room: Room) => filterByEquipment(room, equipment),
+                  (room: Room) => filterByFloor(room, preferredFloor),
+                  (room: Room) => !hasTimeConflict(reservations, room.id, date, startTime, endTime),
+                ]}
+              />
+            </Suspense>
+          </ErrorBoundary>
 
           <Spacing size={16} />
 
