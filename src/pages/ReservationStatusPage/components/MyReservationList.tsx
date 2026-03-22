@@ -9,12 +9,12 @@ import { reservationMutation } from 'mutations/reservation.mutation';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
 
 interface Props {
-  label: string;
+  title: string;
   onCancelSuccess: () => void;
   onCancelError: () => void;
 }
 
-export function MyReservationList({ label, onCancelSuccess, onCancelError }: Props) {
+export function MyReservationList({ title, onCancelSuccess, onCancelError }: Props) {
   const { data: rooms = [] } = useQuery(roomQuery.list());
   const { data: myReservationList = [] } = useQuery(reservationQuery.myList());
 
@@ -22,7 +22,7 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
     <div css={css`padding: 0 24px;`}>
       <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          {label}
+          {title}
         </Text>
         {myReservationList.length > 0 ? (
           <Text typography="t7" fontWeight="medium" color={colors.grey500}>

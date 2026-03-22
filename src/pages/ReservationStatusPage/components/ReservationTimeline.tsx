@@ -11,11 +11,11 @@ import { TOTAL_MINUTES, timeToMinutes } from 'constants/time';
 import { groupBy } from 'es-toolkit';
 
 interface Props {
-  label: string;
+  title: string;
   date: string;
 }
 
-export function ReservationTimeline({ label, date }: Props) {
+export function ReservationTimeline({ title, date }: Props) {
   const { data: rooms = [] } = useQuery(roomQuery.list());
   const { data: reservations = [] } = useQuery(reservationQuery.list({ date }));
 
@@ -28,7 +28,7 @@ export function ReservationTimeline({ label, date }: Props) {
       `}
     >
       <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-        {label}
+        {title}
       </Text>
       <Spacing size={16} />
 
