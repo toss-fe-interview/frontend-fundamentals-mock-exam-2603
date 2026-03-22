@@ -5,11 +5,10 @@ import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations, useMyReservations } from 'hooks/queries';
 import { useCancelReservation } from 'hooks/mutations';
-import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'constants/index';
+import { EQUIPMENT_LABELS } from 'constants/index';
 import { formatDate } from 'utils/date';
-import { timeToMinutes } from 'utils/time';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector, ReservationBlock } from './components';
+import { DateSelector, ReservationBlock, TimelineHeader, roomLabelColStyle } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -74,20 +73,7 @@ export function ReservationStatusPage() {
         <Spacing size={16} />
 
         <div css={timelineBoxStyle}>
-          {/* 시간 헤더 */}
-          <div css={timeHeaderStyle}>
-            <div css={roomLabelColStyle} />
-            <div css={timelineBarContainerStyle}>
-              {HOUR_LABELS.map(t => {
-                const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
-                return (
-                  <Text key={t} typography="t7" fontWeight="regular" color={colors.grey400} css={hourLabelStyle(left)}>
-                    {t.slice(0, 2)}
-                  </Text>
-                );
-              })}
-            </div>
-          </div>
+          <TimelineHeader />
 
           {/* 회의실별 타임라인 */}
           {rooms.map((room: { id: string; name: string }, index: number) => {
@@ -228,31 +214,6 @@ const timelineBoxStyle = css`
   padding: 16px;
 `;
 
-const timeHeaderStyle = css`
-  display: flex;
-  align-items: flex-end;
-  margin-bottom: 8px;
-`;
-
-const roomLabelColStyle = css`
-  width: 80px;
-  flex-shrink: 0;
-  padding-right: 8px;
-`;
-
-const timelineBarContainerStyle = css`
-  flex: 1;
-  position: relative;
-  height: 18px;
-`;
-
-const hourLabelStyle = (left: number) => css`
-  position: absolute;
-  left: ${left}%;
-  transform: translateX(-50%);
-  font-size: 10px;
-  letter-spacing: -0.3px;
-`;
 
 const roomRowStyle = (hasMarginTop: boolean) => css`
   display: flex;
