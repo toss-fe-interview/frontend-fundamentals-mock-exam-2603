@@ -6,15 +6,10 @@ import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/co
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from '../../reservation/equipment';
+import { TIMELINE_END, TIMELINE_START, createTimeSlots } from '../../reservation/schedule';
 import axios from 'axios';
 
-const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
+const TIME_SLOTS = createTimeSlots(TIMELINE_START, TIMELINE_END);
 
 function formatDate(date: Date): string {
   const y = date.getFullYear();
