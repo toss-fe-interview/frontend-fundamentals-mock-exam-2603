@@ -9,6 +9,7 @@ import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { timeToMinutes } from 'utils/time';
 import { MessageBanner } from 'components/MessageBanner';
+import { DateSelector } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -58,16 +59,7 @@ export function ReservationStatusPage() {
           날짜 선택
         </Text>
         <Spacing size={16} />
-        <div css={dateInputGroupStyle}>
-          <input
-            type="date"
-            value={date}
-            min={formatDate(new Date())}
-            onChange={e => setDate(e.target.value)}
-            aria-label="날짜"
-            css={dateInputStyle}
-          />
-        </div>
+        <DateSelector date={date} onDateChange={setDate} />
       </div>
 
       <Spacing size={24} />
@@ -89,13 +81,7 @@ export function ReservationStatusPage() {
               {HOUR_LABELS.map(t => {
                 const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
                 return (
-                  <Text
-                    key={t}
-                    typography="t7"
-                    fontWeight="regular"
-                    color={colors.grey400}
-                    css={hourLabelStyle(left)}
-                  >
+                  <Text key={t} typography="t7" fontWeight="regular" color={colors.grey400} css={hourLabelStyle(left)}>
                     {t.slice(0, 2)}
                   </Text>
                 );
@@ -251,31 +237,6 @@ const sectionStyle = css`
   padding: 0 24px;
 `;
 
-const dateInputGroupStyle = css`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-`;
-
-const dateInputStyle = css`
-  box-sizing: border-box;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  height: 48px;
-  background-color: ${colors.grey50};
-  border-radius: 12px;
-  color: ${colors.grey800};
-  width: 100%;
-  border: 1px solid ${colors.grey200};
-  padding: 0 16px;
-  outline: none;
-  transition: border-color 0.15s;
-  &:focus {
-    border-color: ${colors.blue500};
-  }
-`;
-
 const timelineBoxStyle = css`
   background: ${colors.grey50};
   border-radius: 14px;
@@ -364,7 +325,6 @@ const tooltipStyle = css`
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
   line-height: 1.6;
 `;
-
 
 const sectionHeaderStyle = css`
   display: flex;
