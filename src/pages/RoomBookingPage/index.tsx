@@ -1,22 +1,20 @@
 import { css } from '@emotion/react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Border, Button, ListRow, Select, Spacing, Text, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import axios from 'axios';
 import { useReservationsByDateQuery } from 'pages/ReservationStatusPage/hooks/useReservationsByDateQuery';
 import { useRoomsQuery } from 'pages/ReservationStatusPage/hooks/useRoomsQuery';
-import { createReservation, CreateReservationInput } from 'pages/remotes';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { TIME_SLOTS } from 'shared/constants/reservation';
 import { formatDate } from 'shared/utils/reservationTime';
 import { useBookingFiltersState } from './hooks/useBookingFiltersState';
+import { useCreateReservationMutation } from './hooks/useCreateReservationMutation';
 import { getAvailableFloors, getAvailableRooms, validateBookingFilters } from './utils/bookingFilters';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
 
   const {
     attendees,
@@ -37,13 +35,7 @@ export function RoomBookingPage() {
 
   const { rooms } = useRoomsQuery();
   const { reservations } = useReservationsByDateQuery(date);
-
-  const createMutation = useMutation((data: CreateReservationInput) => createReservation(data), {
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries(['reservations', variables.date]);
-      queryClient.invalidateQueries(['myReservations']);
-    },
-  });
+  const { createReservation, isPending } = useCreateReservationMutation();
 
   // 필터 변경 시 선택 초기화
   const handleFilterChange = () => {
@@ -81,7 +73,7 @@ export function RoomBookingPage() {
     }
 
     try {
-      const result = await createMutation.mutateAsync({
+      const result = await createReservation({
         roomId: selectedRoomId,
         date,
         start: startTime,
@@ -535,8 +527,8 @@ export function RoomBookingPage() {
           )}
 
           <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
+          <Button display="full" onClick={handleBook} disabled={isPending}>
+            {isPending ? '예약 중...' : '확정'}
           </Button>
         </div>
       )}
