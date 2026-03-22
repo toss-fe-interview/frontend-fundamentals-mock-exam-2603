@@ -1,82 +1,34 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useCreateReservation } from './queries';
 import { useReservations, useRooms } from 'pages/queries';
 import { BookingFilterSection } from './BookingFilterSection';
 import { AvailableRoomList } from './AvailableRoomList';
 import { useBookingFilters } from './useBookingFilters';
+import { useBooking } from './useBooking';
 import { MessageBanner } from 'pages/MessageBanner';
-import { extractErrorMessage } from 'pages/utils';
-import { getFloors, getAvailableRooms } from './filterRooms';
+import { getFloors, getAvailableRooms, validateBookingFilters } from './filterRooms';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const [filters, setFilters] = useBookingFilters();
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const { selectedRoomId, setSelectedRoomId, errorMessage, isBooking, clearSelection, handleBook } =
+    useBooking(filters);
 
   const { data: rooms = [] } = useRooms();
   const { data: reservations = [] } = useReservations(filters.date);
-  const createMutation = useCreateReservation();
 
   const handleFilterChange = <K extends keyof typeof filters>(key: K, value: (typeof filters)[K]) => {
     setFilters(prev => ({ ...prev, [key]: value }));
-    setSelectedRoomId(null);
-    setErrorMessage(null);
+    clearSelection();
   };
 
-  // 입력 검증
-  let validationError: string | null = null;
-  const hasTimeInputs = filters.startTime !== '' && filters.endTime !== '';
-  if (hasTimeInputs) {
-    if (filters.endTime <= filters.startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (filters.attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
-    }
-  }
-  const isFilterComplete = hasTimeInputs && !validationError;
+  const validationError = validateBookingFilters(filters);
+  const isFilterComplete = Boolean(filters.startTime && filters.endTime) && validationError === null;
 
-  // 필터링
   const floors = getFloors(rooms);
   const availableRooms = isFilterComplete ? getAvailableRooms(rooms, reservations, filters) : [];
-
-  const handleBook = async () => {
-    if (!selectedRoomId) {
-      setErrorMessage('회의실을 선택해주세요.');
-      return;
-    }
-    if (!filters.startTime || !filters.endTime) {
-      setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
-      return;
-    }
-
-    try {
-      const result = await createMutation.mutateAsync({
-        roomId: selectedRoomId,
-        date: filters.date,
-        start: filters.startTime,
-        end: filters.endTime,
-        attendees: filters.attendees,
-        equipment: filters.equipment,
-      });
-
-      if ('ok' in result && result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
-        return;
-      }
-
-      const errResult = result as { message?: string };
-      setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
-      setSelectedRoomId(null);
-    } catch (err: unknown) {
-      setErrorMessage(extractErrorMessage(err, '예약에 실패했습니다.'));
-      setSelectedRoomId(null);
-    }
-  };
 
   return (
     <div
@@ -139,7 +91,7 @@ export function RoomBookingPage() {
           selectedRoomId={selectedRoomId}
           onSelectRoom={setSelectedRoomId}
           onBook={handleBook}
-          isBooking={createMutation.isLoading}
+          isBooking={isBooking}
         />
       )}
 
