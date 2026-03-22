@@ -1,4 +1,4 @@
-import { http } from 'pages/http';
+import { http } from 'lib/http';
 import type { FetchRoomsResponse } from 'models/room.dto';
 
 export function fetchRooms() {
