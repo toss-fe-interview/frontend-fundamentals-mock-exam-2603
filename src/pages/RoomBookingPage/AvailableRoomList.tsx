@@ -3,14 +3,8 @@ import { useSuspenseQuery } from '@tanstack/react-query';
 import { Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
+import { EQUIPMENT_LABELS } from 'constants/equipment';
 import { useBookingParams } from './hooks/useBookingParams';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
 
 interface Room {
   id: string;

@@ -5,13 +5,7 @@ import { Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
 import { getTimeSlots, TIMELINE_START_HOUR, TIMELINE_END_HOUR } from 'utils/time';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
+import { EQUIPMENT_LABELS } from 'constants/equipment';
 
 const HOUR_LABELS = getTimeSlots().filter(t => t.endsWith(':00'));
 const TOTAL_MINUTES = (TIMELINE_END_HOUR - TIMELINE_START_HOUR) * 60;

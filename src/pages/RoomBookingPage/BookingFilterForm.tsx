@@ -6,16 +6,8 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms } from 'pages/remotes';
 import { getTimeSlots } from 'utils/time';
 import { DatePicker } from 'components/DatePicker';
+import { EQUIPMENT_LABELS, ALL_EQUIPMENT } from 'constants/equipment';
 import { useBookingParams, useUpdateBookingParam } from './hooks/useBookingParams';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-const ALL_EQUIPMENT = ['tv', 'whiteboard', 'video', 'speaker'];
 
 const TIME_SLOTS = getTimeSlots();
 
