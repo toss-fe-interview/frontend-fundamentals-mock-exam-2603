@@ -31,13 +31,35 @@ export const parseAsCommaSeparatedList: Parser<string[]> = {
   serialize: (value) => (value.length > 0 ? value.join(',') : null),
 };
 
-export function useQueryState<T>(key: string, parser: Parser<T>): [T, (value: T) => void] {
+export function useRemoveQueryParam() {
+  const [, setSearchParams] = useSearchParams();
+
+  return useCallback(
+    (...keys: string[]) => {
+      setSearchParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          keys.forEach(key => next.delete(key));
+          return next;
+        },
+        { replace: true }
+      );
+    },
+    [setSearchParams]
+  );
+}
+
+interface SetValueOptions {
+  clearKeys?: string[];
+}
+
+export function useQueryState<T>(key: string, parser: Parser<T>): [T, (value: T, options?: SetValueOptions) => void] {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const value = parser.parse(searchParams.get(key));
 
   const setValue = useCallback(
-    (newValue: T) => {
+    (newValue: T, options?: SetValueOptions) => {
       setSearchParams(
         (prev) => {
           const next = new URLSearchParams(prev);
@@ -47,6 +69,7 @@ export function useQueryState<T>(key: string, parser: Parser<T>): [T, (value: T)
           } else {
             next.set(key, serialized);
           }
+          options?.clearKeys?.forEach(k => next.delete(k));
           return next;
         },
         { replace: true }

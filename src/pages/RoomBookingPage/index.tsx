@@ -21,6 +21,8 @@ import { useSelectedRoomId } from 'hooks/use-selected-room-id';
 import { RoomList } from 'components/RoomList';
 import { queryKeys } from 'queries/query-keys';
 
+const CLEAR_SELECTION = { clearKeys: ['selectedRoomId'] };
+
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -30,14 +32,14 @@ export function RoomBookingPage() {
   const [attendees, setAttendees] = useBookingAttendees();
   const [equipment, setEquipment] = useBookingEquipment();
   const [preferredFloor, setPreferredFloor] = useBookingFloor();
-  const [selectedRoomId] = useSelectedRoomId();
+  const [selectedRoomId, setSelectedRoomId] = useSelectedRoomId();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
 
   const createMutation = useCreateReservationMutation({
     onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
-    onError: (msg) => setErrorMessage(msg),
+    onError: (msg) => { setErrorMessage(msg); setSelectedRoomId(null); },
   });
 
   const hasTimeInputs = startTime !== '' && endTime !== '';
@@ -89,24 +91,24 @@ export function RoomBookingPage() {
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 조건</Text>
         <Spacing size={16} />
 
-        <DateInput label="날짜" value={date} onChange={setDate} min={formatDateToYYYYMMDD(new Date())} aria-label="날짜" />
+        <DateInput label="날짜" value={date} onChange={v => { setDate(v, CLEAR_SELECTION); setErrorMessage(null); }} min={formatDateToYYYYMMDD(new Date())} aria-label="날짜" />
         <Spacing size={14} />
 
         <TimeRangeSelect
           startTime={startTime}
           endTime={endTime}
-          onStartTimeChange={setStartTime}
-          onEndTimeChange={setEndTime}
+          onStartTimeChange={v => { setStartTime(v, CLEAR_SELECTION); setErrorMessage(null); }}
+          onEndTimeChange={v => { setEndTime(v, CLEAR_SELECTION); setErrorMessage(null); }}
         />
         <Spacing size={14} />
 
         <div css={css`display: flex; gap: 12px;`}>
-          <NumberInput label="참석 인원" value={attendees} onChange={v => setAttendees(Math.max(1, v))} min={1} aria-label="참석 인원" />
-          <FloorSelect label="선호 층" value={preferredFloor} onChange={setPreferredFloor} />
+          <NumberInput label="참석 인원" value={attendees} onChange={v => { setAttendees(Math.max(1, v), CLEAR_SELECTION); setErrorMessage(null); }} min={1} aria-label="참석 인원" />
+          <FloorSelect label="선호 층" value={preferredFloor} onChange={v => { setPreferredFloor(v, CLEAR_SELECTION); setErrorMessage(null); }} />
         </div>
         <Spacing size={14} />
 
-        <EquipmentToggle value={equipment} onChange={setEquipment} />
+        <EquipmentToggle value={equipment} onChange={v => { setEquipment(v, CLEAR_SELECTION); setErrorMessage(null); }} />
       </div>
 
       {validationError && (
