@@ -5,13 +5,9 @@ import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations, useMyReservations } from 'hooks/queries';
 import { useCancelReservation } from 'hooks/mutations';
-import { EQUIPMENT_LABELS, HOUR_LABELS, TIMELINE_START, TOTAL_MINUTES } from 'constants/index';
+import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'constants/index';
 import { formatDate } from 'utils/date';
-
-function timeToMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return (h - TIMELINE_START) * 60 + m;
-}
+import { timeToMinutes } from 'utils/time';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
