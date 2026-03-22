@@ -6,7 +6,6 @@ export function reservationsQueryOptions(date: string) {
   return queryOptions({
     queryKey: queryKeys.reservations.byDate(date),
     queryFn: () => getReservations(date),
-    enabled: !!date,
   });
 }
 

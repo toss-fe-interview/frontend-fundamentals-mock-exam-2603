@@ -37,7 +37,16 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      <Timeline date={date} />
+      <ErrorBoundary
+        FallbackComponent={Timeline.Error}
+        onReset={() => {
+          queryClient.invalidateQueries({ queryKey: queryKeys.reservations.byDate(date) });
+        }}
+      >
+        <Suspense fallback={<Timeline.Loading />}>
+          <Timeline date={date} />
+        </Suspense>
+      </ErrorBoundary>
 
       <Spacing size={24} />
       <Border size={8} />
