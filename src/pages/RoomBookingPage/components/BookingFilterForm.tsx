@@ -1,43 +1,80 @@
 import { css } from '@emotion/react';
+import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Spacing, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { TIME_SLOTS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { EquipmentSelector } from './EquipmentSelector';
 
-interface BookingFilterFormProps {
+export interface FilterValues {
   date: string;
   startTime: string;
   endTime: string;
   attendees: number;
   equipment: string[];
   preferredFloor: number | null;
-  floors: number[];
-  validationError: string | null;
-  onDateChange: (date: string) => void;
-  onStartTimeChange: (time: string) => void;
-  onEndTimeChange: (time: string) => void;
-  onAttendeesChange: (count: number) => void;
-  onEquipmentChange: (equipment: string[]) => void;
-  onPreferredFloorChange: (floor: number | null) => void;
 }
 
-export function BookingFilterForm({
-  date,
-  startTime,
-  endTime,
-  attendees,
-  equipment,
-  preferredFloor,
-  floors,
-  validationError,
-  onDateChange,
-  onStartTimeChange,
-  onEndTimeChange,
-  onAttendeesChange,
-  onEquipmentChange,
-  onPreferredFloorChange,
-}: BookingFilterFormProps) {
+interface BookingFilterFormProps {
+  floors: number[];
+  onFilterChange: (filters: FilterValues & { isComplete: boolean }) => void;
+}
+
+function computeIsComplete(values: FilterValues): boolean {
+  const hasTime = values.startTime !== '' && values.endTime !== '';
+  if (!hasTime) return false;
+  if (values.endTime <= values.startTime) return false;
+  if (values.attendees < 1) return false;
+  return true;
+}
+
+export function BookingFilterForm({ floors, onFilterChange }: BookingFilterFormProps) {
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
+  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
+  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
+  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
+  const [equipment, setEquipment] = useState<string[]>(
+    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
+  );
+  const [preferredFloor, setPreferredFloor] = useState<number | null>(
+    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
+  );
+
+  // URL 쿼리 파라미터 동기화
+  useEffect(() => {
+    const params: Record<string, string> = {};
+    if (date) params.date = date;
+    if (startTime) params.startTime = startTime;
+    if (endTime) params.endTime = endTime;
+    if (attendees > 1) params.attendees = String(attendees);
+    if (equipment.length > 0) params.equipment = equipment.join(',');
+    if (preferredFloor !== null) params.floor = String(preferredFloor);
+    setSearchParams(params, { replace: true });
+  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
+
+  // 입력 검증 (UI 표시용)
+  let validationError: string | null = null;
+  const hasTimeInputs = startTime !== '' && endTime !== '';
+  if (hasTimeInputs) {
+    if (endTime <= startTime) {
+      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
+    } else if (attendees < 1) {
+      validationError = '참석 인원은 1명 이상이어야 합니다.';
+    }
+  }
+
+  // 부모에게 변경 알림
+  const report = (overrides: Partial<FilterValues>) => {
+    const values: FilterValues = {
+      date, startTime, endTime, attendees, equipment, preferredFloor,
+      ...overrides,
+    };
+    onFilterChange({ ...values, isComplete: computeIsComplete(values) });
+  };
+
   return (
     <>
       {/* 날짜 */}
@@ -49,7 +86,10 @@ export function BookingFilterForm({
           type="date"
           value={date}
           min={formatDate(new Date())}
-          onChange={e => onDateChange(e.target.value)}
+          onChange={e => {
+            setDate(e.target.value);
+            report({ date: e.target.value });
+          }}
           aria-label="날짜"
           css={dateInputStyle}
         />
@@ -64,7 +104,10 @@ export function BookingFilterForm({
           </Text>
           <Select
             value={startTime}
-            onChange={e => onStartTimeChange(e.target.value)}
+            onChange={e => {
+              setStartTime(e.target.value);
+              report({ startTime: e.target.value });
+            }}
             aria-label="시작 시간"
           >
             <option value="">선택</option>
@@ -81,7 +124,10 @@ export function BookingFilterForm({
           </Text>
           <Select
             value={endTime}
-            onChange={e => onEndTimeChange(e.target.value)}
+            onChange={e => {
+              setEndTime(e.target.value);
+              report({ endTime: e.target.value });
+            }}
             aria-label="종료 시간"
           >
             <option value="">선택</option>
@@ -105,7 +151,11 @@ export function BookingFilterForm({
             type="number"
             min={1}
             value={attendees}
-            onChange={e => onAttendeesChange(Math.max(1, Number(e.target.value)))}
+            onChange={e => {
+              const val = Math.max(1, Number(e.target.value));
+              setAttendees(val);
+              report({ attendees: val });
+            }}
             aria-label="참석 인원"
             css={numberInputStyle}
           />
@@ -117,8 +167,9 @@ export function BookingFilterForm({
           <Select
             value={preferredFloor ?? ''}
             onChange={e => {
-              const val = e.target.value;
-              onPreferredFloorChange(val === '' ? null : Number(val));
+              const val = e.target.value === '' ? null : Number(e.target.value);
+              setPreferredFloor(val);
+              report({ preferredFloor: val });
             }}
             aria-label="선호 층"
           >
@@ -139,7 +190,13 @@ export function BookingFilterForm({
           필요 장비
         </Text>
         <Spacing size={8} />
-        <EquipmentSelector selected={equipment} onChange={onEquipmentChange} />
+        <EquipmentSelector
+          selected={equipment}
+          onChange={next => {
+            setEquipment(next);
+            report({ equipment: next });
+          }}
+        />
       </div>
 
       {validationError && (

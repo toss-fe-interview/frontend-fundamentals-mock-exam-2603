@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations } from 'hooks/queries';
@@ -9,71 +9,56 @@ import axios from 'axios';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
 import { AvailableRoomList, BookingFilterForm } from './components';
+import type { FilterValues } from './components/BookingFilterForm';
+
+function parseInitialFilters(): FilterValues & { isComplete: boolean } {
+  const params = new URLSearchParams(window.location.search);
+  const date = params.get('date') || formatDate(new Date());
+  const startTime = params.get('startTime') || '';
+  const endTime = params.get('endTime') || '';
+  const attendees = Number(params.get('attendees')) || 1;
+  const equipment = params.get('equipment') ? params.get('equipment')!.split(',').filter(Boolean) : [];
+  const preferredFloor = params.get('floor') ? Number(params.get('floor')) : null;
+
+  const hasTime = startTime !== '' && endTime !== '';
+  const isComplete = hasTime && endTime > startTime && attendees >= 1;
+
+  return { date, startTime, endTime, attendees, equipment, preferredFloor, isComplete };
+}
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<string[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
-  );
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
+  const [filterValues, setFilterValues] = useState(parseInitialFilters);
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // URL 쿼리 파라미터 동기화
-  useEffect(() => {
-    const params: Record<string, string> = {};
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
-
   const { data: rooms = [] } = useRooms();
-  const { data: reservations = [] } = useReservations(date);
+  const { data: reservations = [] } = useReservations(filterValues.date);
 
   const createMutation = useCreateReservation();
 
-  // 필터 변경 시 선택 초기화
-  const handleFilterChange = () => {
+  const handleFilterChange = (filters: FilterValues & { isComplete: boolean }) => {
+    setFilterValues(filters);
     setSelectedRoomId(null);
     setErrorMessage(null);
   };
 
-  // 입력 검증
-  let validationError: string | null = null;
-  const hasTimeInputs = startTime !== '' && endTime !== '';
-  if (hasTimeInputs) {
-    if (endTime <= startTime) {
-      validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
-      validationError = '참석 인원은 1명 이상이어야 합니다.';
-    }
-  }
-  const isFilterComplete = hasTimeInputs && !validationError;
-
   // 필터링
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
 
-  const availableRooms = isFilterComplete
+  const availableRooms = filterValues.isComplete
     ? rooms
         .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
+          if (room.capacity < filterValues.attendees) return false;
+          if (!filterValues.equipment.every(eq => room.equipment.includes(eq))) return false;
+          if (filterValues.preferredFloor !== null && room.floor !== filterValues.preferredFloor) return false;
           const hasConflict = reservations.some(
             (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
+              r.roomId === room.id &&
+              r.date === filterValues.date &&
+              r.start < filterValues.endTime &&
+              r.end > filterValues.startTime
           );
           if (hasConflict) return false;
           return true;
@@ -89,7 +74,7 @@ export function RoomBookingPage() {
       setErrorMessage('회의실을 선택해주세요.');
       return;
     }
-    if (!startTime || !endTime) {
+    if (!filterValues.startTime || !filterValues.endTime) {
       setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
       return;
     }
@@ -97,11 +82,11 @@ export function RoomBookingPage() {
     try {
       const result = await createMutation.mutateAsync({
         roomId: selectedRoomId,
-        date,
-        start: startTime,
-        end: endTime,
-        attendees,
-        equipment,
+        date: filterValues.date,
+        start: filterValues.startTime,
+        end: filterValues.endTime,
+        attendees: filterValues.attendees,
+        equipment: filterValues.equipment,
       });
 
       if ('ok' in result && result.ok) {
@@ -149,20 +134,8 @@ export function RoomBookingPage() {
         <Spacing size={16} />
 
         <BookingFilterForm
-          date={date}
-          startTime={startTime}
-          endTime={endTime}
-          attendees={attendees}
-          equipment={equipment}
-          preferredFloor={preferredFloor}
           floors={floors}
-          validationError={validationError}
-          onDateChange={v => { setDate(v); handleFilterChange(); }}
-          onStartTimeChange={v => { setStartTime(v); handleFilterChange(); }}
-          onEndTimeChange={v => { setEndTime(v); handleFilterChange(); }}
-          onAttendeesChange={v => { setAttendees(v); handleFilterChange(); }}
-          onEquipmentChange={v => { setEquipment(v); handleFilterChange(); }}
-          onPreferredFloorChange={v => { setPreferredFloor(v); handleFilterChange(); }}
+          onFilterChange={handleFilterChange}
         />
       </div>
 
@@ -171,7 +144,7 @@ export function RoomBookingPage() {
       <Spacing size={24} />
 
       {/* 예약 가능 회의실 목록 */}
-      {isFilterComplete && (
+      {filterValues.isComplete && (
         <div css={sectionStyle}>
           <AvailableRoomList
             rooms={availableRooms}
@@ -217,5 +190,3 @@ const topPaddingStyle = css`
 const sectionStyle = css`
   padding: 0 24px;
 `;
-
-
