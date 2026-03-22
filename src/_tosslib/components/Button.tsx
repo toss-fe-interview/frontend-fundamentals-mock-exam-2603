@@ -28,6 +28,8 @@ function Button(props: Props) {
   return (
     <button
       id={buttonId}
+      disabled={disabled}
+      aria-disabled={disabled}
       className={classNames(
         'button',
         `button--size-${size}`,
