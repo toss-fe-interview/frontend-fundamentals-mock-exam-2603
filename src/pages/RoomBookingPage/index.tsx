@@ -6,9 +6,10 @@ import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations } from 'hooks/queries';
 import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
-import { ALL_EQUIPMENTS, EQUIPMENT_LABELS, TIME_SLOTS } from 'constants/index';
+import { EQUIPMENT_LABELS, TIME_SLOTS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
+import { EquipmentSelector } from './components';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -260,27 +261,13 @@ export function RoomBookingPage() {
             필요 장비
           </Text>
           <Spacing size={8} />
-          <div css={equipmentGroupStyle}>
-            {ALL_EQUIPMENTS.map(eq => {
-              const selected = equipment.includes(eq);
-              return (
-                <button
-                  key={eq}
-                  type="button"
-                  onClick={() => {
-                    const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    setEquipment(next);
-                    handleFilterChange();
-                  }}
-                  aria-label={EQUIPMENT_LABELS[eq]}
-                  aria-pressed={selected}
-                  css={equipmentButtonStyle(selected)}
-                >
-                  {EQUIPMENT_LABELS[eq]}
-                </button>
-              );
-            })}
-          </div>
+          <EquipmentSelector
+            selected={equipment}
+            onChange={next => {
+              setEquipment(next);
+              handleFilterChange();
+            }}
+          />
         </div>
       </div>
 
@@ -449,27 +436,6 @@ const numberInputStyle = css`
   transition: border-color 0.15s;
   &:focus {
     border-color: ${colors.blue500};
-  }
-`;
-
-const equipmentGroupStyle = css`
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-`;
-
-const equipmentButtonStyle = (selected: boolean) => css`
-  padding: 8px 16px;
-  border-radius: 20px;
-  border: 1px solid ${selected ? colors.blue500 : colors.grey200};
-  background: ${selected ? colors.blue50 : colors.grey50};
-  color: ${selected ? colors.blue600 : colors.grey700};
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.15s;
-  &:hover {
-    border-color: ${selected ? colors.blue500 : colors.grey400};
   }
 `;
 
