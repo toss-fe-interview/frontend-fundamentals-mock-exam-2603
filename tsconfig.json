@@ -22,6 +22,9 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
 
+    /* Test */
+    "types": ["@testing-library/jest-dom"],
+
     /* Path alias */
     "baseUrl": "src",
     "paths": {
@@ -36,7 +39,9 @@
       "styles/*": ["styles/*"],
       "utils/*": ["utils/*"],
       "hooks/*": ["hooks/*"],
-      "stores/*": ["stores/*"]
+      "stores/*": ["stores/*"],
+      "services/*": ["services/*"],
+      "services": ["services/index"]
     }
   },
   "include": ["src"],
