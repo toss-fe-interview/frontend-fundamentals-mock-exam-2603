@@ -268,18 +268,20 @@ export function RoomBookingPage() {
               {availableRooms.map(room => {
                 const isSelected = selectedRoomId === room.id;
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={room.id}
                     onClick={() => setSelectedRoomId(room.id)}
-                    role="button"
                     aria-pressed={isSelected}
                     aria-label={room.name}
                     css={css`
+                      all: unset; box-sizing: border-box; width: 100%;
                       cursor: pointer; padding: 14px 16px; border-radius: 14px;
                       border: 2px solid ${isSelected ? colors.blue500 : colors.grey200};
                       background: ${isSelected ? colors.blue50 : colors.white};
                       transition: all 0.15s;
                       &:hover { border-color: ${isSelected ? colors.blue500 : colors.grey300}; }
+                      &:focus-visible { outline: 2px solid ${colors.blue500}; outline-offset: 2px; }
                     `}
                   >
                     <ListRow
@@ -297,7 +299,7 @@ export function RoomBookingPage() {
                         ) : undefined
                       }
                     />
-                  </div>
+                  </button>
                 );
               })}
             </div>
