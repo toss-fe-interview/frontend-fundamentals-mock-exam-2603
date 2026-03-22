@@ -6,7 +6,7 @@ import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { cancelReservation } from 'pages/remotes';
 import { formatDate } from 'utils/date';
-import { DatePicker } from './DatePicker';
+import { DatePicker } from '../../components/DatePicker';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
 import { useStatusMessage } from './useStatusMessage';
@@ -18,7 +18,8 @@ export function ReservationStatusPage() {
   const [date, setDate] = useState(formatDate(new Date()));
   const { message, showSuccess, showError } = useStatusMessage();
 
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
+  const cancelMutation = useMutation({
+    mutationFn: (id: string) => cancelReservation(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['reservations'] });
       queryClient.invalidateQueries({ queryKey: ['myReservations'] });
@@ -87,7 +88,8 @@ export function ReservationStatusPage() {
         </Text>
 
         <Spacing size={16} />
-        {/* 테스트 환경 고려를 위해 date 분기 처리 */}
+
+        {/** @memo 테스트 환경 고려를 위해 date 분기 처리 */}
         {date && (
           <Suspense fallback={null}>
             <ReservationTimeline date={date} />

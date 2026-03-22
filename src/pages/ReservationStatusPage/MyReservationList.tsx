@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Spacing, Text, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getMyReservations } from 'pages/remotes';
