@@ -16,17 +16,17 @@ export function RoomBookingPage() {
 
   const {
     attendees,
+    changeAttendees,
+    changeDate,
+    changeEndTime,
+    changePreferredFloor,
+    changeStartTime,
     date,
     endTime,
     equipment,
     preferredFloor,
-    setAttendees,
-    setDate,
-    setEndTime,
-    setEquipment,
-    setPreferredFloor,
     startTime,
-    setStartTime,
+    toggleEquipment,
   } = useBookingFiltersState();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
 
@@ -49,19 +49,11 @@ export function RoomBookingPage() {
   };
 
   const updateFilter =
-    <T,>(setValue: (value: T) => void) =>
+    <T,>(changeValue: (value: T) => void) =>
     (value: T) => {
-      setValue(value);
+      changeValue(value);
       handleFilterChange();
     };
-
-  const handleEquipmentToggle = (equipmentName: string) => {
-    const nextEquipment = equipment.includes(equipmentName)
-      ? equipment.filter(item => item !== equipmentName)
-      : [...equipment, equipmentName];
-
-    updateFilter(setEquipment)(nextEquipment);
-  };
 
   const { isFilterComplete, validationError } = validateBookingFilters({
     attendees,
@@ -160,12 +152,12 @@ export function RoomBookingPage() {
           endTime={endTime}
           equipment={equipment}
           floors={floors}
-          onAttendeesChange={updateFilter(setAttendees)}
-          onDateChange={updateFilter(setDate)}
-          onEndTimeChange={updateFilter(setEndTime)}
-          onEquipmentToggle={handleEquipmentToggle}
-          onPreferredFloorChange={updateFilter(setPreferredFloor)}
-          onStartTimeChange={updateFilter(setStartTime)}
+          onAttendeesChange={updateFilter(changeAttendees)}
+          onDateChange={updateFilter(changeDate)}
+          onEndTimeChange={updateFilter(changeEndTime)}
+          onEquipmentToggle={updateFilter(toggleEquipment)}
+          onPreferredFloorChange={updateFilter(changePreferredFloor)}
+          onStartTimeChange={updateFilter(changeStartTime)}
           preferredFloor={preferredFloor}
           startTime={startTime}
           validationError={validationError}

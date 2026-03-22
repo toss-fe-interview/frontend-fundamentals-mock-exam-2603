@@ -58,18 +58,46 @@ export const useBookingFiltersState = () => {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
+  const changeDate = (value: string) => {
+    setDate(value);
+  };
+
+  const changeStartTime = (value: string) => {
+    setStartTime(value);
+  };
+
+  const changeEndTime = (value: string) => {
+    setEndTime(value);
+  };
+
+  const changeAttendees = (value: number) => {
+    setAttendees(value);
+  };
+
+  const changePreferredFloor = (value: number | null) => {
+    setPreferredFloor(value);
+  };
+
+  const toggleEquipment = (equipmentName: string) => {
+    const nextEquipment = equipment.includes(equipmentName)
+      ? equipment.filter(item => item !== equipmentName)
+      : [...equipment, equipmentName];
+
+    setEquipment(nextEquipment);
+  };
+
   return {
     attendees,
+    changeAttendees,
+    changeDate,
+    changeEndTime,
+    changePreferredFloor,
+    changeStartTime,
     date,
     endTime,
     equipment,
     preferredFloor,
-    setAttendees,
-    setDate,
-    setEndTime,
-    setEquipment,
-    setPreferredFloor,
-    setStartTime,
     startTime,
+    toggleEquipment,
   };
 };
