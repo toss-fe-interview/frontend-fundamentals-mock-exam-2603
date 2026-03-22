@@ -145,14 +145,7 @@ export function RoomBookingPage() {
 
           {errorMessage && (
             <>
-              <div
-                css={css`
-                  padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
-                  display: flex; align-items: center; gap: 8px;
-                `}
-              >
-                <Text typography="t7" fontWeight="medium" color={colors.red500}>{errorMessage}</Text>
-              </div>
+              <ErrorBanner text={errorMessage} />
               <Spacing size={12} />
             </>
           )}
@@ -262,6 +255,19 @@ function FloorSelect({ label, value, onChange }: FloorSelectProps) {
 interface EquipmentToggleProps {
   value: string[];
   onChange: (value: string[]) => void;
+}
+
+function ErrorBanner({ text }: { text: string }) {
+  return (
+    <div
+      css={css`
+        padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
+        display: flex; align-items: center; gap: 8px;
+      `}
+    >
+      <Text typography="t7" fontWeight="medium" color={colors.red500}>{text}</Text>
+    </div>
+  );
 }
 
 function EquipmentToggle({ value, onChange }: EquipmentToggleProps) {

@@ -78,21 +78,9 @@ RoomList.Item = function Item({ id, top, bottom }: RoomListItemProps) {
   );
 };
 
-RoomList.Empty = () => (
-  <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
-    <Text typography="t6" color={colors.grey500}>
-      조건에 맞는 회의실이 없습니다.
-    </Text>
-  </div>
-);
+RoomList.Empty = () => <Placeholder text="조건에 맞는 회의실이 없습니다." />;
 
-RoomList.Loading = () => (
-  <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
-    <Text typography="t6" color={colors.grey500}>
-      회의실을 불러오는 중...
-    </Text>
-  </div>
-);
+RoomList.Loading = () => <Placeholder text="회의실을 불러오는 중..." />;
 
 RoomList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
   const message = error instanceof Error ? error.message : '회의실을 불러오는 중 오류가 발생했습니다.';
@@ -103,3 +91,11 @@ RoomList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
     />
   );
 };
+
+function Placeholder({ text }: { text: string }) {
+  return (
+    <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+      <Text typography="t6" color={colors.grey500}>{text}</Text>
+    </div>
+  );
+}

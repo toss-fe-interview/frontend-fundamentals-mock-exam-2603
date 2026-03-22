@@ -82,21 +82,9 @@ ReservationList.Item = function Item({ id, top, bottom }: ReservationListItemPro
   );
 };
 
-ReservationList.Empty = () => (
-  <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
-    <Text typography="t6" color={colors.grey500}>
-      예약 내역이 없습니다.
-    </Text>
-  </div>
-);
+ReservationList.Empty = () => <Placeholder text="예약 내역이 없습니다." />;
 
-ReservationList.Loading = () => (
-  <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
-    <Text typography="t6" color={colors.grey500}>
-      예약 내역을 불러오는 중...
-    </Text>
-  </div>
-);
+ReservationList.Loading = () => <Placeholder text="예약 내역을 불러오는 중..." />;
 
 ReservationList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
   const message = error instanceof Error ? error.message : '예약 내역을 불러오는 중 오류가 발생했습니다.';
@@ -107,3 +95,11 @@ ReservationList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
     />
   );
 };
+
+function Placeholder({ text }: { text: string }) {
+  return (
+    <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
+      <Text typography="t6" color={colors.grey500}>{text}</Text>
+    </div>
+  );
+}
