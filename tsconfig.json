@@ -22,21 +22,10 @@
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
 
-    /* Path alias */
-    "baseUrl": "src",
+    "baseUrl": ".",
     "paths": {
-      "_tosslib/*": ["_tosslib/*"],
-      "pages/*": ["pages/*"],
-      "containers/*": ["containers/*"],
-      "components/*": ["components/*"],
-      "sections/*": ["sections/*"],
-      "constants/*": ["constants/*"],
-      "models/*": ["models/*"],
-      "remotes/*": ["remotes/*"],
-      "styles/*": ["styles/*"],
-      "utils/*": ["utils/*"],
-      "hooks/*": ["hooks/*"],
-      "stores/*": ["stores/*"]
+      "@/*": ["./src/*"],
+      "_tosslib/*": ["./src/_tosslib/*"]
     }
   },
   "include": ["src"],

@@ -1,6 +1,6 @@
 import { ComponentProps, ComponentType } from 'react';
 import Button from '_tosslib/components/Button';
-import { GlobalPortal } from '../../GlobalPortal';
+import { GlobalPortal } from '@/components/shared/GlobalPortal';
 import { css } from '@emotion/react';
 
 type TypeAProps = ComponentProps<typeof Button>;

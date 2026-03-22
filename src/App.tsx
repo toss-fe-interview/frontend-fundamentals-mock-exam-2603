@@ -2,11 +2,11 @@ import normalize from 'emotion-normalize';
 import { css, Global } from '@emotion/react';
 import { useState } from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { GlobalPortal } from './GlobalPortal';
+import { GlobalPortal } from '@/components/shared/GlobalPortal';
 
 import '_tosslib/sass/app.scss';
-import { PageLayout } from 'pages/PageLayout';
-import { Routes } from 'pages/Routes';
+import { Routes } from '@/pages/Routes';
+import { PageLayout } from './components/shared/PageLayout';
 
 export default function App() {
   const [queryClient] = useState(
