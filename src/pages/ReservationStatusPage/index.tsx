@@ -8,7 +8,7 @@ import { useCancelReservation } from 'hooks/mutations';
 import { EQUIPMENT_LABELS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector, ReservationBlock, TimelineHeader, roomLabelColStyle } from './components';
+import { DateSelector, TimelineHeader, TimelineRoomRow } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -76,37 +76,18 @@ export function ReservationStatusPage() {
           <TimelineHeader />
 
           {/* 회의실별 타임라인 */}
-          {rooms.map((room: { id: string; name: string }, index: number) => {
-            const roomReservations = reservations.filter((r: { roomId: string }) => r.roomId === room.id);
-            return (
-              <div key={room.id} css={roomRowStyle(index > 0)}>
-                <div css={roomLabelColStyle}>
-                  <Text
-                    typography="t7"
-                    fontWeight="medium"
-                    color={colors.grey700}
-                    ellipsisAfterLines={1}
-                    css={roomNameTextStyle}
-                  >
-                    {room.name}
-                  </Text>
-                </div>
-                <div css={roomTimelineStyle}>
-                  {roomReservations.map(res => (
-                    <ReservationBlock
-                      key={res.id}
-                      reservation={res}
-                      roomName={room.name}
-                      isActive={activeReservation === res.id}
-                      onToggle={() =>
-                        setActiveReservation(activeReservation === res.id ? null : res.id)
-                      }
-                    />
-                  ))}
-                </div>
-              </div>
-            );
-          })}
+          {rooms.map((room: { id: string; name: string }, index: number) => (
+            <TimelineRoomRow
+              key={room.id}
+              room={room}
+              reservations={reservations.filter((r: { roomId: string }) => r.roomId === room.id)}
+              activeReservationId={activeReservation}
+              onToggleReservation={id =>
+                setActiveReservation(activeReservation === id ? null : id)
+              }
+              isFirst={index === 0}
+            />
+          ))}
         </div>
       </div>
 
@@ -214,26 +195,6 @@ const timelineBoxStyle = css`
   padding: 16px;
 `;
 
-
-const roomRowStyle = (hasMarginTop: boolean) => css`
-  display: flex;
-  align-items: center;
-  height: 32px;
-  ${hasMarginTop ? 'margin-top: 4px;' : ''}
-`;
-
-const roomNameTextStyle = css`
-  font-size: 12px;
-`;
-
-const roomTimelineStyle = css`
-  flex: 1;
-  height: 24px;
-  background: ${colors.white};
-  border-radius: 6px;
-  position: relative;
-  overflow: visible;
-`;
 
 
 const sectionHeaderStyle = css`
