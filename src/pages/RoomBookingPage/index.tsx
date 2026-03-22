@@ -403,7 +403,7 @@ function RoomBookingPageContent() {
               aria-label="선호 층"
             >
               <option value="">전체</option>
-              {floors.map((f: number) => (
+              {floors.map(f => (
                 <option key={f} value={f}>
                   {f}층
                 </option>
@@ -575,8 +575,8 @@ function RoomBookingPageContent() {
           )}
 
           <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
+          <Button display="full" onClick={handleBook} disabled={createMutation.isPending || !selectedRoomId}>
+            {createMutation.isPending ? '예약 중...' : '확정'}
           </Button>
         </div>
       )}
