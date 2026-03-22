@@ -11,6 +11,8 @@ import { AvailableRoomsSection } from './components/AvailableRoomsSection';
 import { ErrorBanner } from './components/ErrorBanner';
 import { RoomBookingHeader } from './components/RoomBookingHeader';
 import { formatDate } from 'utils/formatDate';
+import { getAvailableRooms } from 'domain/getAvailableRooms';
+import { Equipment } from '_tosslib/server/types';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -85,7 +87,7 @@ export function RoomBookingPage() {
         setPreferredFloor(value as number | null);
         break;
       case 'equipment':
-        setEquipment(value as string[]);
+        setEquipment(value as Equipment[]);
         break;
       default:
         break;
@@ -109,22 +111,11 @@ export function RoomBookingPage() {
   const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
 
   const availableRooms = isFilterComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
+    ? getAvailableRooms({
+        rooms,
+        reservations,
+        filters: { date, startTime, endTime, attendees, equipment, preferredFloor },
+      })
     : [];
 
   const handleBook = async () => {
