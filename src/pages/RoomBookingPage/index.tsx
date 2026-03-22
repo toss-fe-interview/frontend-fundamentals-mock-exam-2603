@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -18,10 +18,11 @@ import axios from 'axios';
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
   const { filter, updateFilter } = useBookingFilter();
   const { date, startTime, endTime, attendees, equipment, preferredFloor } = filter;
 
-  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
+  const [selectedRoomId, setSelectedRoomId] = useState<string | null>(searchParams.get('roomId'));
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);

@@ -7,7 +7,7 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import type { Room, Reservation } from 'pages/remotes';
 import { AlertBanner } from 'pages/components/AlertBanner';
-import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES } from 'pages/constants';
+import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, TIMELINE_START } from 'pages/constants';
 import { formatDate, timeToMinutes } from 'pages/utils';
 import { inputFieldCss } from 'pages/styles';
 import { StickyBottomCTA } from 'pages/components/StickyBottomCTA';
@@ -66,6 +66,25 @@ export function ReservationStatusPage() {
   }, [activeReservation, dismissTooltip]);
 
   const getRoomName = (roomId: string) => rooms.find(r => r.id === roomId)?.name ?? roomId;
+
+  const [selectedSlot, setSelectedSlot] = useState<{ roomId: string; startTime: string; endTime: string } | null>(null);
+
+  const SLOT_COUNT = TOTAL_MINUTES / 30;
+
+  const getSlotTime = (slotIndex: number) => {
+    const min = slotIndex * 30;
+    const h = TIMELINE_START + Math.floor(min / 60);
+    const m = min % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+  };
+
+  const isSlotReserved = (roomId: string, slotIndex: number) => {
+    const slotStart = getSlotTime(slotIndex);
+    const slotEnd = getSlotTime(slotIndex + 1);
+    return reservations.some(
+      r => r.roomId === roomId && r.start < slotEnd && r.end > slotStart
+    );
+  };
 
   return (
     <div css={css`background: ${colors.white}; padding-bottom: 40px;`}>
@@ -149,31 +168,61 @@ export function ReservationStatusPage() {
                     {room.name}
                   </Text>
                 </div>
-                <div css={css`flex: 1; height: 24px; background: ${colors.white}; border-radius: 6px; position: relative; overflow: visible;`}>
-                  {roomReservations.map(res => {
-                    const left = (timeToMinutes(res.start) / TOTAL_MINUTES) * 100;
-                    const width = ((timeToMinutes(res.end) - timeToMinutes(res.start)) / TOTAL_MINUTES) * 100;
-                    const isActive = activeReservation === res.id;
+                <div css={css`flex: 1; height: 24px; display: flex; border-radius: 6px; overflow: visible; position: relative;`}>
+                  {Array.from({ length: SLOT_COUNT }, (_, i) => {
+                    const slotStart = getSlotTime(i);
+                    const slotEnd = getSlotTime(i + 1);
+                    const reserved = isSlotReserved(room.id, i);
+                    const reservation = reserved
+                      ? roomReservations.find(r => r.start < slotEnd && r.end > slotStart)
+                      : null;
+                    const isActive = reservation ? activeReservation === reservation.id : false;
+                    // 예약 블록의 첫 슬롯인지 확인 (툴팁은 첫 슬롯에서만 표시)
+                    const isFirstSlotOfReservation = reservation && reservation.start >= slotStart && reservation.start < slotEnd;
+                    // 선택 범위에 포함되는지 확인
+                    const isInSelection = selectedSlot?.roomId === room.id
+                      && slotStart >= selectedSlot.startTime && slotEnd <= selectedSlot.endTime;
+
                     return (
                       <div
-                        key={res.id}
-                        css={css`position: absolute; left: ${left}%; width: ${width}%; height: 100%;`}
-                        onMouseEnter={() => setActiveReservation(res.id)}
-                        onMouseLeave={() => { if (activeReservation === res.id) setActiveReservation(null); }}
+                        key={i}
+                        css={css`
+                          flex: 1; height: 100%; position: relative;
+                          ${i === 0 ? 'border-radius: 6px 0 0 6px;' : ''}
+                          ${i === SLOT_COUNT - 1 ? 'border-radius: 0 6px 6px 0;' : ''}
+                          background: ${reserved
+                            ? colors.blue400
+                            : isInSelection
+                              ? colors.blue100
+                              : colors.white};
+                          opacity: ${reserved && !isActive ? 0.75 : 1};
+                          cursor: ${reserved ? 'default' : 'pointer'};
+                          transition: background 0.1s;
+                          ${!reserved ? `&:hover { background: ${isInSelection ? colors.blue100 : colors.grey100}; }` : ''}
+                          border-right: 1px solid ${colors.grey100};
+                          &:last-child { border-right: none; }
+                        `}
+                        onMouseEnter={() => { if (reservation) setActiveReservation(reservation.id); }}
+                        onMouseLeave={() => { if (reservation && activeReservation === reservation.id) setActiveReservation(null); }}
+                        onClick={e => {
+                          e.stopPropagation();
+                          if (reserved) {
+                            if (reservation) setActiveReservation(isActive ? null : reservation.id);
+                          } else if (!selectedSlot || selectedSlot.roomId !== room.id) {
+                            // 새 선택 시작
+                            setSelectedSlot({ roomId: room.id, startTime: slotStart, endTime: slotEnd });
+                          } else if (isInSelection && selectedSlot.startTime === slotStart && selectedSlot.endTime === slotEnd) {
+                            // 단일 셀 재클릭 → 선택 해제
+                            setSelectedSlot(null);
+                          } else {
+                            // 같은 방에서 범위 확장: 기존 선택과 클릭한 셀 중 min/max로 범위 설정
+                            const newStart = slotStart < selectedSlot.startTime ? slotStart : selectedSlot.startTime;
+                            const newEnd = slotEnd > selectedSlot.endTime ? slotEnd : selectedSlot.endTime;
+                            setSelectedSlot({ roomId: room.id, startTime: newStart, endTime: newEnd });
+                          }
+                        }}
                       >
-                        <button
-                          type="button"
-                          aria-label={`${room.name} ${res.start}-${res.end} 예약 상세`}
-                          onClick={e => { e.stopPropagation(); setActiveReservation(isActive ? null : res.id); }}
-                          css={css`
-                            all: unset; box-sizing: border-box;
-                            width: 100%; height: 100%; background: ${colors.blue400}; border-radius: 4px;
-                            opacity: ${isActive ? 1 : 0.75}; cursor: pointer; transition: opacity 0.15s;
-                            &:hover { opacity: 1; }
-                            &:focus-visible { outline: 2px solid ${colors.blue500}; outline-offset: 1px; }
-                          `}
-                        />
-                        {isActive && (
+                        {isActive && reservation && isFirstSlotOfReservation && (
                           <div
                             role="tooltip"
                             css={css`
@@ -183,10 +232,10 @@ export function ReservationStatusPage() {
                               box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12); line-height: 1.6;
                             `}
                           >
-                            <div>{res.start} ~ {res.end}</div>
-                            <div>{res.attendees}명</div>
-                            {res.equipment.length > 0 && (
-                              <div>{res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}</div>
+                            <div>{reservation.start} ~ {reservation.end}</div>
+                            <div>{reservation.attendees}명</div>
+                            {reservation.equipment.length > 0 && (
+                              <div>{reservation.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ')}</div>
                             )}
                           </div>
                         )}
@@ -276,8 +325,18 @@ export function ReservationStatusPage() {
 
       {/* 예약하기 버튼 */}
       <StickyBottomCTA>
-        <Button display="full" onClick={() => navigate(`/booking?date=${date}`)}>
-          예약하기
+        <Button display="full" onClick={() => {
+          const params = new URLSearchParams({ date });
+          if (selectedSlot) {
+            params.set('startTime', selectedSlot.startTime);
+            params.set('endTime', selectedSlot.endTime);
+            params.set('roomId', selectedSlot.roomId);
+          }
+          navigate(`/booking?${params.toString()}`);
+        }}>
+          {selectedSlot
+            ? `${getRoomName(selectedSlot.roomId)} ${selectedSlot.startTime}~${selectedSlot.endTime} 예약하기`
+            : '예약하기'}
         </Button>
       </StickyBottomCTA>
     </div>
