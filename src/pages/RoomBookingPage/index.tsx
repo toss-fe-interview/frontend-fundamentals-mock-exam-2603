@@ -1,15 +1,15 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations } from 'hooks/queries';
 import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
-import { EQUIPMENT_LABELS, TIME_SLOTS } from 'constants/index';
+import { EQUIPMENT_LABELS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { EquipmentSelector } from './components';
+import { BookingFilterForm } from './components';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -149,136 +149,23 @@ export function RoomBookingPage() {
         </Text>
         <Spacing size={16} />
 
-        {/* 날짜 */}
-        <div css={formGroupStyle}>
-          <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-            날짜
-          </Text>
-          <input
-            type="date"
-            value={date}
-            min={formatDate(new Date())}
-            onChange={e => {
-              setDate(e.target.value);
-              handleFilterChange();
-            }}
-            aria-label="날짜"
-            css={dateInputStyle}
-          />
-        </div>
-        <Spacing size={14} />
-
-        {/* 시간 */}
-        <div css={formRowStyle}>
-          <div css={formColStyle}>
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              시작 시간
-            </Text>
-            <Select
-              value={startTime}
-              onChange={e => {
-                setStartTime(e.target.value);
-                handleFilterChange();
-              }}
-              aria-label="시작 시간"
-            >
-              <option value="">선택</option>
-              {TIME_SLOTS.slice(0, -1).map(t => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </Select>
-          </div>
-          <div css={formColStyle}>
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              종료 시간
-            </Text>
-            <Select
-              value={endTime}
-              onChange={e => {
-                setEndTime(e.target.value);
-                handleFilterChange();
-              }}
-              aria-label="종료 시간"
-            >
-              <option value="">선택</option>
-              {TIME_SLOTS.slice(1).map(t => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <Spacing size={14} />
-
-        {/* 참석 인원 + 선호 층 */}
-        <div css={formRowStyle}>
-          <div css={formColStyle}>
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              참석 인원
-            </Text>
-            <input
-              type="number"
-              min={1}
-              value={attendees}
-              onChange={e => {
-                setAttendees(Math.max(1, Number(e.target.value)));
-                handleFilterChange();
-              }}
-              aria-label="참석 인원"
-              css={numberInputStyle}
-            />
-          </div>
-          <div css={formColStyle}>
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-              선호 층
-            </Text>
-            <Select
-              value={preferredFloor ?? ''}
-              onChange={e => {
-                const val = e.target.value;
-                setPreferredFloor(val === '' ? null : Number(val));
-                handleFilterChange();
-              }}
-              aria-label="선호 층"
-            >
-              <option value="">전체</option>
-              {floors.map((f: number) => (
-                <option key={f} value={f}>
-                  {f}층
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
-        <Spacing size={14} />
-
-        {/* 장비 */}
-        <div>
-          <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
-            필요 장비
-          </Text>
-          <Spacing size={8} />
-          <EquipmentSelector
-            selected={equipment}
-            onChange={next => {
-              setEquipment(next);
-              handleFilterChange();
-            }}
-          />
-        </div>
+        <BookingFilterForm
+          date={date}
+          startTime={startTime}
+          endTime={endTime}
+          attendees={attendees}
+          equipment={equipment}
+          preferredFloor={preferredFloor}
+          floors={floors}
+          validationError={validationError}
+          onDateChange={v => { setDate(v); handleFilterChange(); }}
+          onStartTimeChange={v => { setStartTime(v); handleFilterChange(); }}
+          onEndTimeChange={v => { setEndTime(v); handleFilterChange(); }}
+          onAttendeesChange={v => { setAttendees(v); handleFilterChange(); }}
+          onEquipmentChange={v => { setEquipment(v); handleFilterChange(); }}
+          onPreferredFloorChange={v => { setPreferredFloor(v); handleFilterChange(); }}
+        />
       </div>
-
-      {validationError && (
-        <div css={sectionStyle}>
-          <Spacing size={8} />
-          <span css={validationTextStyle} role="alert">
-            {validationError}
-          </span>
-        </div>
-      )}
 
       <Spacing size={24} />
       <Border size={8} />
@@ -381,67 +268,6 @@ const topPaddingStyle = css`
 
 const sectionStyle = css`
   padding: 0 24px;
-`;
-
-const formGroupStyle = css`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-`;
-
-const dateInputStyle = css`
-  box-sizing: border-box;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  height: 48px;
-  background-color: ${colors.grey50};
-  border-radius: 12px;
-  color: ${colors.grey800};
-  width: 100%;
-  border: 1px solid ${colors.grey200};
-  padding: 0 16px;
-  outline: none;
-  transition: border-color 0.15s;
-  &:focus {
-    border-color: ${colors.blue500};
-  }
-`;
-
-const formRowStyle = css`
-  display: flex;
-  gap: 12px;
-`;
-
-const formColStyle = css`
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  flex: 1;
-`;
-
-const numberInputStyle = css`
-  box-sizing: border-box;
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.5;
-  height: 48px;
-  background-color: ${colors.grey50};
-  border-radius: 12px;
-  color: ${colors.grey800};
-  width: 100%;
-  border: 1px solid ${colors.grey200};
-  padding: 0 16px;
-  outline: none;
-  transition: border-color 0.15s;
-  &:focus {
-    border-color: ${colors.blue500};
-  }
-`;
-
-const validationTextStyle = css`
-  color: ${colors.red500};
-  font-size: 14px;
 `;
 
 const sectionHeaderStyle = css`
