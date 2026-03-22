@@ -1,77 +1,39 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
-
-const EQUIPMENT_LABELS: Record<string, string> = {
-  tv: 'TV',
-  whiteboard: '화이트보드',
-  video: '화상장비',
-  speaker: '스피커',
-};
-
-const TIME_SLOTS: string[] = [];
-for (let h = 9; h <= 20; h++) {
-  TIME_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-  if (h < 20) {
-    TIME_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-  }
-}
-
-const HOUR_LABELS = TIME_SLOTS.filter(t => t.endsWith(':00'));
-const TIMELINE_START = 9;
-const TIMELINE_END = 20;
-const TOTAL_MINUTES = (TIMELINE_END - TIMELINE_START) * 60;
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function timeToMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return (h - TIMELINE_START) * 60 + m;
-}
+import { Equipment, EQUIPMENT_LABELS } from '../../types';
+import { queries } from '../../queries';
+import { useCancelReservationMutation } from '../../mutations';
+import { MINUTES_PER_HOUR } from '../../constants';
+import { HOUR_LABELS, timeToMinutes, TOTAL_MINUTES } from '../../shared/reservationTimePolicy';
+import { formatDate } from 'utils';
+import { useStatusMessage } from './useStatusMessage';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
-  const location = useLocation();
-  const queryClient = useQueryClient();
+
   const [date, setDate] = useState(formatDate(new Date()));
 
-  const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
+  const { message, showSuccessMessage, showErrorMessage } = useStatusMessage()
 
-  useEffect(() => {
-    if (locationState?.message) {
-      window.history.replaceState({}, '');
-    }
-  }, [locationState]);
-
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
-  const { data: reservations = [] } = useQuery(['reservations', date], () => getReservations(date), { enabled: !!date });
-  const { data: myReservationList = [] } = useQuery(['myReservations'], getMyReservations);
-
-  const cancelMutation = useMutation((id: string) => cancelReservation(id), {
-    onSuccess: () => {
-      queryClient.invalidateQueries(['reservations']);
-      queryClient.invalidateQueries(['myReservations']);
-    },
+  const { data: rooms = [] } = useQuery(queries.rooms());
+  const { data: reservations = [] } = useQuery({
+    ...queries.reservations(date),
+    enabled: !!date
   });
+  const { data: myReservationList = [] } = useQuery(queries.myReservations());
+
+  const cancelMutation = useCancelReservationMutation()
 
   const handleCancel = async (id: string) => {
     try {
       await cancelMutation.mutateAsync(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+      showSuccessMessage('예약이 취소되었습니다.')
     } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+      showErrorMessage('취소에 실패했습니다.')
     }
   };
 
@@ -126,11 +88,11 @@ export function ReservationStatusPage() {
           <div css={css`display: flex; align-items: flex-end; margin-bottom: 8px;`}>
             <div css={css`width: 80px; flex-shrink: 0; padding-right: 8px;`} />
             <div css={css`flex: 1; position: relative; height: 18px;`}>
-              {HOUR_LABELS.map(t => {
-                const left = (timeToMinutes(t) / TOTAL_MINUTES) * 100;
+              {HOUR_LABELS.map(hour => {
+                const left = ((hour - HOUR_LABELS[0]) * MINUTES_PER_HOUR / TOTAL_MINUTES) * 100;
                 return (
                   <Text
-                    key={t}
+                    key={hour}
                     typography="t7"
                     fontWeight="regular"
                     color={colors.grey400}
@@ -139,7 +101,7 @@ export function ReservationStatusPage() {
                       font-size: 10px; letter-spacing: -0.3px;
                     `}
                   >
-                    {t.slice(0, 2)}
+                    {hour}
                   </Text>
                 );
               })}
@@ -162,7 +124,7 @@ export function ReservationStatusPage() {
                   </Text>
                 </div>
                 <div css={css`flex: 1; height: 24px; background: ${colors.white}; border-radius: 6px; position: relative; overflow: visible;`}>
-                  {roomReservations.map((res: { id: string; start: string; end: string; attendees: number; equipment: string[] }) => {
+                  {roomReservations.map((res: { id: string; start: string; end: string; attendees: number; equipment: Equipment[] }) => {
                     const left = (timeToMinutes(res.start) / TOTAL_MINUTES) * 100;
                     const width = ((timeToMinutes(res.end) - timeToMinutes(res.start)) / TOTAL_MINUTES) * 100;
                     const isActive = activeReservation === res.id;
@@ -191,7 +153,7 @@ export function ReservationStatusPage() {
                             <div>{res.start} ~ {res.end}</div>
                             <div>{res.attendees}명</div>
                             {res.equipment.length > 0 && (
-                              <div>{res.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ')}</div>
+                              <div>{res.equipment.map((e: Equipment) => EQUIPMENT_LABELS[e]).join(', ')}</div>
                             )}
                           </div>
                         )}
@@ -253,7 +215,7 @@ export function ReservationStatusPage() {
           </div>
         ) : (
           <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-            {myReservationList.map((res: { id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }) => (
+            {myReservationList.map((res: { id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) => (
               <div
                 key={res.id}
                 css={css`padding: 14px 16px; border-radius: 14px; background: ${colors.grey50}; border: 1px solid ${colors.grey200};`}
@@ -263,7 +225,7 @@ export function ReservationStatusPage() {
                     <ListRow.Text2Rows
                       top={getRoomName(res.roomId)}
                       topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                      bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${res.equipment.map((e: string) => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'}`}
+                      bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${res.equipment.map((e: Equipment) => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'}`}
                       bottomProps={{ typography: 't7', color: colors.grey600 }}
                     />
                   }
