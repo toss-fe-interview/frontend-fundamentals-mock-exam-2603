@@ -1,24 +1,13 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useLocation } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Border, Button, ListRow, Spacing, Text, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
-import { HOUR_LABELS, TIMELINE_START, TOTAL_MINUTES } from 'shared/constants/reservation';
+import { cancelReservation, getMyReservations, getReservations, getRooms } from 'pages/remotes';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { EQUIPMENT_LABELS } from 'shared/constants/equipment';
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
-
-function timeToMinutes(time: string): number {
-  const [h, m] = time.split(':').map(Number);
-  return (h - TIMELINE_START) * 60 + m;
-}
+import { HOUR_LABELS, TOTAL_MINUTES } from 'shared/constants/reservation';
+import { formatDate, timeToMinutes } from 'shared/utils/reservationTime';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();

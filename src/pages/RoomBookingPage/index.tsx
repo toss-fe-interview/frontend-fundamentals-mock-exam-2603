@@ -8,13 +8,7 @@ import { getRooms, getReservations, createReservation } from 'pages/remotes';
 import axios from 'axios';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { TIME_SLOTS } from 'shared/constants/reservation';
-
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
-}
+import { formatDate } from 'shared/utils/reservationTime';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
