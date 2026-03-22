@@ -29,6 +29,7 @@
       "pages/*": ["pages/*"],
       "containers/*": ["containers/*"],
       "components/*": ["components/*"],
+      "types/*": ["types/*"],
       "sections/*": ["sections/*"],
       "constants/*": ["constants/*"],
       "models/*": ["models/*"],
