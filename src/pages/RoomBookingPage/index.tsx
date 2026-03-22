@@ -1,60 +1,38 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { formatDate } from 'pages/utils';
 import axios from 'axios';
 import { useCreateReservation } from './queries';
 import { useReservations, useRooms } from 'pages/queries';
 import { BookingFilterSection } from './BookingFilterSection';
 import { AvailableRoomList } from './AvailableRoomList';
+import { useBookingFilters } from './useBookingFilters';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
-  const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
-  const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
-  const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);
-  const [equipment, setEquipment] = useState<string[]>(
-    searchParams.get('equipment') ? searchParams.get('equipment')!.split(',').filter(Boolean) : []
-  );
-  const [preferredFloor, setPreferredFloor] = useState<number | null>(
-    searchParams.get('floor') ? Number(searchParams.get('floor')) : null
-  );
+  const [filters, setFilters] = useBookingFilters();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // URL 쿼리 파라미터 동기화
-  useEffect(() => {
-    const params: Record<string, string> = {};
-    if (date) params.date = date;
-    if (startTime) params.startTime = startTime;
-    if (endTime) params.endTime = endTime;
-    if (attendees > 1) params.attendees = String(attendees);
-    if (equipment.length > 0) params.equipment = equipment.join(',');
-    if (preferredFloor !== null) params.floor = String(preferredFloor);
-    setSearchParams(params, { replace: true });
-  }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
-
   const { data: rooms = [] } = useRooms();
-  const { data: reservations = [] } = useReservations(date);
+  const { data: reservations = [] } = useReservations(filters.date);
   const createMutation = useCreateReservation();
 
-  const handleFilterChange = () => {
+  const handleFilterChange = <K extends keyof typeof filters>(key: K, value: (typeof filters)[K]) => {
+    setFilters(prev => ({ ...prev, [key]: value }));
     setSelectedRoomId(null);
     setErrorMessage(null);
   };
 
   // 입력 검증
   let validationError: string | null = null;
-  const hasTimeInputs = startTime !== '' && endTime !== '';
+  const hasTimeInputs = filters.startTime !== '' && filters.endTime !== '';
   if (hasTimeInputs) {
-    if (endTime <= startTime) {
+    if (filters.endTime <= filters.startTime) {
       validationError = '종료 시간은 시작 시간보다 늦어야 합니다.';
-    } else if (attendees < 1) {
+    } else if (filters.attendees < 1) {
       validationError = '참석 인원은 1명 이상이어야 합니다.';
     }
   }
@@ -66,12 +44,12 @@ export function RoomBookingPage() {
   const availableRooms = isFilterComplete
     ? rooms
         .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < attendees) return false;
-          if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (preferredFloor !== null && room.floor !== preferredFloor) return false;
+          if (room.capacity < filters.attendees) return false;
+          if (!filters.equipment.every(eq => room.equipment.includes(eq))) return false;
+          if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
           const hasConflict = reservations.some(
             (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
+              r.roomId === room.id && r.date === filters.date && r.start < filters.endTime && r.end > filters.startTime
           );
           if (hasConflict) return false;
           return true;
@@ -87,7 +65,7 @@ export function RoomBookingPage() {
       setErrorMessage('회의실을 선택해주세요.');
       return;
     }
-    if (!startTime || !endTime) {
+    if (!filters.startTime || !filters.endTime) {
       setErrorMessage('시작 시간과 종료 시간을 선택해주세요.');
       return;
     }
@@ -95,11 +73,11 @@ export function RoomBookingPage() {
     try {
       const result = await createMutation.mutateAsync({
         roomId: selectedRoomId,
-        date,
-        start: startTime,
-        end: endTime,
-        attendees,
-        equipment,
+        date: filters.date,
+        start: filters.startTime,
+        end: filters.endTime,
+        attendees: filters.attendees,
+        equipment: filters.equipment,
       });
 
       if ('ok' in result && result.ok) {
@@ -188,38 +166,10 @@ export function RoomBookingPage() {
       <Spacing size={24} />
 
       <BookingFilterSection
-        date={date}
-        startTime={startTime}
-        endTime={endTime}
-        attendees={attendees}
-        equipment={equipment}
-        preferredFloor={preferredFloor}
+        filters={filters}
         floors={floors}
         validationError={validationError}
-        onDateChange={v => {
-          setDate(v);
-          handleFilterChange();
-        }}
-        onStartTimeChange={v => {
-          setStartTime(v);
-          handleFilterChange();
-        }}
-        onEndTimeChange={v => {
-          setEndTime(v);
-          handleFilterChange();
-        }}
-        onAttendeesChange={v => {
-          setAttendees(v);
-          handleFilterChange();
-        }}
-        onEquipmentChange={v => {
-          setEquipment(v);
-          handleFilterChange();
-        }}
-        onPreferredFloorChange={v => {
-          setPreferredFloor(v);
-          handleFilterChange();
-        }}
+        onFilterChange={handleFilterChange}
       />
 
       <Spacing size={24} />

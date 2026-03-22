@@ -3,40 +3,16 @@ import { Text, Spacing, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'pages/constants';
 import { formatDate } from 'pages/utils';
+import type { BookingFilters } from './useBookingFilters';
 
 interface BookingFilterSectionProps {
-  date: string;
-  startTime: string;
-  endTime: string;
-  attendees: number;
-  equipment: string[];
-  preferredFloor: number | null;
+  filters: BookingFilters;
   floors: number[];
   validationError: string | null;
-  onDateChange: (date: string) => void;
-  onStartTimeChange: (time: string) => void;
-  onEndTimeChange: (time: string) => void;
-  onAttendeesChange: (count: number) => void;
-  onEquipmentChange: (equipment: string[]) => void;
-  onPreferredFloorChange: (floor: number | null) => void;
+  onFilterChange: <K extends keyof BookingFilters>(key: K, value: BookingFilters[K]) => void;
 }
 
-export function BookingFilterSection({
-  date,
-  startTime,
-  endTime,
-  attendees,
-  equipment,
-  preferredFloor,
-  floors,
-  validationError,
-  onDateChange,
-  onStartTimeChange,
-  onEndTimeChange,
-  onAttendeesChange,
-  onEquipmentChange,
-  onPreferredFloorChange,
-}: BookingFilterSectionProps) {
+export function BookingFilterSection({ filters, floors, validationError, onFilterChange }: BookingFilterSectionProps) {
   return (
     <>
       <div
@@ -62,9 +38,9 @@ export function BookingFilterSection({
           </Text>
           <input
             type="date"
-            value={date}
+            value={filters.date}
             min={formatDate(new Date())}
-            onChange={e => onDateChange(e.target.value)}
+            onChange={e => onFilterChange('date', e.target.value)}
             aria-label="날짜"
             css={css`
               box-sizing: border-box;
@@ -106,7 +82,11 @@ export function BookingFilterSection({
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
               시작 시간
             </Text>
-            <Select value={startTime} onChange={e => onStartTimeChange(e.target.value)} aria-label="시작 시간">
+            <Select
+              value={filters.startTime}
+              onChange={e => onFilterChange('startTime', e.target.value)}
+              aria-label="시작 시간"
+            >
               <option value="">선택</option>
               {TIME_SLOTS.slice(0, -1).map(t => (
                 <option key={t} value={t}>
@@ -126,7 +106,11 @@ export function BookingFilterSection({
             <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
               종료 시간
             </Text>
-            <Select value={endTime} onChange={e => onEndTimeChange(e.target.value)} aria-label="종료 시간">
+            <Select
+              value={filters.endTime}
+              onChange={e => onFilterChange('endTime', e.target.value)}
+              aria-label="종료 시간"
+            >
               <option value="">선택</option>
               {TIME_SLOTS.slice(1).map(t => (
                 <option key={t} value={t}>
@@ -159,8 +143,8 @@ export function BookingFilterSection({
             <input
               type="number"
               min={1}
-              value={attendees}
-              onChange={e => onAttendeesChange(Math.max(1, Number(e.target.value)))}
+              value={filters.attendees}
+              onChange={e => onFilterChange('attendees', Math.max(1, Number(e.target.value)))}
               aria-label="참석 인원"
               css={css`
                 box-sizing: border-box;
@@ -194,10 +178,10 @@ export function BookingFilterSection({
               선호 층
             </Text>
             <Select
-              value={preferredFloor ?? ''}
+              value={filters.preferredFloor ?? ''}
               onChange={e => {
                 const val = e.target.value;
-                onPreferredFloorChange(val === '' ? null : Number(val));
+                onFilterChange('preferredFloor', val === '' ? null : Number(val));
               }}
               aria-label="선호 층"
             >
@@ -226,14 +210,14 @@ export function BookingFilterSection({
             `}
           >
             {ALL_EQUIPMENT.map(eq => {
-              const selected = equipment.includes(eq);
+              const selected = filters.equipment.includes(eq);
               return (
                 <button
                   key={eq}
                   type="button"
                   onClick={() => {
-                    const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
-                    onEquipmentChange(next);
+                    const next = selected ? filters.equipment.filter(e => e !== eq) : [...filters.equipment, eq];
+                    onFilterChange('equipment', next);
                   }}
                   aria-label={EQUIPMENT_LABELS[eq]}
                   aria-pressed={selected}
