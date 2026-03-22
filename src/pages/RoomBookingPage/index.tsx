@@ -10,6 +10,7 @@ import { AvailableRoomList } from './AvailableRoomList';
 import { useBookingFilters } from './useBookingFilters';
 import { MessageBanner } from 'pages/MessageBanner';
 import { extractErrorMessage } from 'pages/utils';
+import { getFloors, getAvailableRooms } from './filterRooms';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -40,26 +41,8 @@ export function RoomBookingPage() {
   const isFilterComplete = hasTimeInputs && !validationError;
 
   // 필터링
-  const floors = [...new Set(rooms.map((r: { floor: number }) => r.floor))].sort((a: number, b: number) => a - b);
-
-  const availableRooms = isFilterComplete
-    ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
-          if (room.capacity < filters.attendees) return false;
-          if (!filters.equipment.every(eq => room.equipment.includes(eq))) return false;
-          if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
-          const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
-              r.roomId === room.id && r.date === filters.date && r.start < filters.endTime && r.end > filters.startTime
-          );
-          if (hasConflict) return false;
-          return true;
-        })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
-          return a.name.localeCompare(b.name);
-        })
-    : [];
+  const floors = getFloors(rooms);
+  const availableRooms = isFilterComplete ? getAvailableRooms(rooms, reservations, filters) : [];
 
   const handleBook = async () => {
     if (!selectedRoomId) {
