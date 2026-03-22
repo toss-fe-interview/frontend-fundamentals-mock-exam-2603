@@ -98,7 +98,7 @@ export const createBookingFilterSchema = (constraint: BookingFilterConstraint) =
         z
           .number()
           .int()
-          .refine(value => constraint.floor.includes(value))
+          .refine(value => constraint.floor.length === 0 || constraint.floor.includes(value))
           .nullable()
           .catch(null)
       ),

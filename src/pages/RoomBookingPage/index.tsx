@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { Suspense, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, useSuspenseQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, createReservation } from 'pages/remotes';
@@ -9,22 +9,49 @@ import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from '../../reservation/equipment';
 import { createTimeSlots, TIMELINE_END, TIMELINE_START } from '../../reservation/schedule';
 import axios from 'axios';
 import { useBookingFilter } from './hooks';
+import { formatDate } from './utils';
 
 const TIME_SLOTS = createTimeSlots(TIMELINE_START, TIMELINE_END);
-function formatDate(date: Date): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+
+function RoomBookingPageFallback() {
+  return (
+    <div
+      css={css`
+        background: ${colors.white};
+        min-height: 100vh;
+        padding: 40px 24px;
+      `}
+    >
+      <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+        예약하기
+      </Text>
+      <Spacing size={16} />
+      <Text typography="t7" color={colors.grey600}>
+        회의실 정보를 불러오는 중입니다.
+      </Text>
+    </div>
+  );
 }
 
 export function RoomBookingPage() {
+  return (
+    <Suspense fallback={<RoomBookingPageFallback />}>
+      <RoomBookingPageContent />
+    </Suspense>
+  );
+}
+
+function RoomBookingPageContent() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data: rooms = [] } = useQuery(['rooms'], getRooms);
+  const { data: rooms } = useSuspenseQuery({
+    queryKey: ['rooms'],
+    queryFn: getRooms,
+  });
+
   const floors = [...new Set(rooms.map(r => r.floor))].sort((a: number, b: number) => a - b);
   const { value: bookingFilter, updateValue: updateBookingFilter } = useBookingFilter({
     floor: floors,
