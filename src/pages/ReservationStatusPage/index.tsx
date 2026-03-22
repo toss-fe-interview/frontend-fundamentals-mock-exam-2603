@@ -8,12 +8,17 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import { EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { HOUR_LABELS, TOTAL_MINUTES } from 'shared/constants/reservation';
 import { formatDate, timeToMinutes } from 'shared/utils/reservationTime';
+import DateSelectionSection from './components/DateSelectionSection';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDate(new Date()));
+
+  const handleDateChange = (date: string) => {
+    setDate(date);
+  };
 
   const locationState = location.state as { message?: string } | null;
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
@@ -72,54 +77,11 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       {/* 날짜 선택 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          날짜 선택
-        </Text>
-        <Spacing size={16} />
-        <div
-          css={css`
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-          `}
-        >
-          <input
-            type="date"
-            value={date}
-            min={formatDate(new Date())}
-            onChange={e => setDate(e.target.value)}
-            aria-label="날짜"
-            css={css`
-              box-sizing: border-box;
-              font-size: 16px;
-              font-weight: 500;
-              line-height: 1.5;
-              height: 48px;
-              background-color: ${colors.grey50};
-              border-radius: 12px;
-              color: ${colors.grey800};
-              width: 100%;
-              border: 1px solid ${colors.grey200};
-              padding: 0 16px;
-              outline: none;
-              transition: border-color 0.15s;
-              &:focus {
-                border-color: ${colors.blue500};
-              }
-            `}
-          />
-        </div>
-      </div>
+      <DateSelectionSection date={date} onChange={handleDateChange} />
 
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
-
       {/* 예약 현황 타임라인 */}
       <div
         css={css`
@@ -296,11 +258,9 @@ export function ReservationStatusPage() {
           })}
         </div>
       </div>
-
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
-
       {/* 메시지 배너 */}
       {message && (
         <div
@@ -329,7 +289,6 @@ export function ReservationStatusPage() {
           <Spacing size={12} />
         </div>
       )}
-
       {/* 내 예약 목록 */}
       <div
         css={css`
@@ -427,11 +386,9 @@ export function ReservationStatusPage() {
           </div>
         )}
       </div>
-
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
-
       {/* 예약하기 버튼 */}
       <div
         css={css`
