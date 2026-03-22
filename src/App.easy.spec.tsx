@@ -300,6 +300,29 @@ describe('예약하기 페이지', () => {
     expect(attendeesInput.value).toBe('5');
   });
 
+  test('회의실 조회가 실패하면 에러 UI를 보이고 다시 시도할 수 있다', async () => {
+    let shouldFail = true;
+
+    server.use(
+      rest.get('/api/rooms', (_, res, ctx) => {
+        if (shouldFail) {
+          return res(ctx.status(500), ctx.json({ message: 'server error' }));
+        }
+
+        return res(ctx.status(200), ctx.json(rooms));
+      })
+    );
+
+    renderApp();
+
+    await screen.findByText('회의실 정보를 불러오지 못했습니다.');
+
+    shouldFail = false;
+    await userEvent.click(screen.getByRole('button', { name: '다시 시도' }));
+
+    await screen.findByText('예약 조건');
+  });
+
   test('뒤로가기 버튼을 누르면 예약 현황 페이지로 이동한다', async () => {
     renderApp();
     await waitForPageLoad();

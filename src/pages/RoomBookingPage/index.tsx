@@ -1,63 +1,42 @@
 import { css } from '@emotion/react';
-import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { FilterPanel } from 'pages/components/FilterPanel';
 import { AvailableRoomList } from 'pages/components/AvailableRoomList';
-import { createReservation } from 'pages/remotes';
+import { FeedbackBanner } from 'pages/components/FeedbackBanner';
+import { SectionStatusCard } from 'pages/components/SectionStatusCard';
+import { getReservationErrorMessage } from 'pages/reservation/errors';
+import { useBookingFilterState } from 'pages/reservation/hooks/useBookingFilterState';
+import { useCreateReservationMutation } from 'pages/reservation/hooks/useCreateReservationMutation';
 import { reservationQueries } from 'pages/reservation/queries';
 import { BookingFilter } from 'pages/reservation/types';
 import {
-  buildBookingSearchParams,
   END_TIME_OPTIONS,
   getAvailableFloors,
   getAvailableRooms,
   getTodayDateString,
-  parseBookingSearchParams,
   START_TIME_OPTIONS,
   validateBookingFilter,
 } from 'pages/reservation/utils';
-import axios from 'axios';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
-  const [searchParams, setSearchParams] = useSearchParams();
-
-  const [filter, setFilter] = useState<BookingFilter>(() => parseBookingSearchParams(searchParams));
+  const { filter, patchFilter } = useBookingFilterState();
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const createReservationMutation = useCreateReservationMutation();
 
-  useEffect(() => {
-    const nextSearchParams = buildBookingSearchParams(filter);
-
-    if (nextSearchParams.toString() !== searchParams.toString()) {
-      setSearchParams(nextSearchParams, { replace: true });
-    }
-  }, [filter, searchParams, setSearchParams]);
-
-  const { data: rooms = [] } = useQuery(reservationQueries.rooms());
-  const { data: reservations = [] } = useQuery({
+  const roomsQuery = useQuery(reservationQueries.rooms());
+  const reservationsQuery = useQuery({
     ...reservationQueries.reservations(filter.date),
     enabled: !!filter.date,
   });
 
-  const createMutation = useMutation(
-    (data: Parameters<typeof createReservation>[0]) => createReservation(data),
-    {
-      onSuccess: (_data, variables) => {
-        queryClient.invalidateQueries({
-          queryKey: reservationQueries.reservations(variables.date).queryKey,
-        });
-        queryClient.invalidateQueries({ queryKey: reservationQueries.myReservations().queryKey });
-      },
-    }
-  );
-
   const updateFilter = (patch: Partial<BookingFilter>) => {
-    setFilter(currentFilter => ({ ...currentFilter, ...patch }));
+    patchFilter(patch);
     setSelectedRoomId(null);
     setSubmitError(null);
   };
@@ -65,8 +44,15 @@ export function RoomBookingPage() {
   const validationError = validateBookingFilter(filter);
   const hasTimeInputs = filter.startTime !== '' && filter.endTime !== '';
   const isFilterComplete = hasTimeInputs && !validationError;
-  const floors = getAvailableFloors(rooms);
-  const availableRooms = isFilterComplete ? getAvailableRooms({ rooms, reservations, filter }) : [];
+  const floors = getAvailableFloors(roomsQuery.data ?? []);
+  const availableRooms =
+    isFilterComplete && roomsQuery.data && reservationsQuery.data
+      ? getAvailableRooms({
+          rooms: roomsQuery.data,
+          reservations: reservationsQuery.data,
+          filter,
+        })
+      : [];
 
   const handleBook = async () => {
     if (!selectedRoomId) {
@@ -83,7 +69,7 @@ export function RoomBookingPage() {
     }
 
     try {
-      const result = await createMutation.mutateAsync({
+      await createReservationMutation.mutateAsync({
         roomId: selectedRoomId,
         date: filter.date,
         start: filter.startTime,
@@ -92,27 +78,15 @@ export function RoomBookingPage() {
         equipment: filter.equipment,
       });
 
-      if ('ok' in result && result.ok) {
-        navigate(
-          {
-            pathname: '/',
-            search: `?${new URLSearchParams({ date: filter.date }).toString()}`,
-          },
-          { state: { message: '예약이 완료되었습니다!' } }
-        );
-        return;
-      }
-
-      const errResult = result as { message?: string };
-      setSubmitError(errResult.message ?? '예약에 실패했습니다.');
-      setSelectedRoomId(null);
-    } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
-      if (axios.isAxiosError(err)) {
-        const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
-      }
-      setSubmitError(serverMessage);
+      navigate(
+        {
+          pathname: '/',
+          search: `?${new URLSearchParams({ date: filter.date }).toString()}`,
+        },
+        { state: { message: '예약이 완료되었습니다!' } }
+      );
+    } catch (error) {
+      setSubmitError(getReservationErrorMessage(error, '예약에 실패했습니다.'));
       setSelectedRoomId(null);
     }
   };
@@ -136,47 +110,69 @@ export function RoomBookingPage() {
         예약하기
       </Top.Top03>
 
-      {submitError && (
-        <div css={css`padding: 0 24px;`}>
-          <Spacing size={12} />
-          <div
-            css={css`
-              padding: 10px 14px; border-radius: 10px; background: ${colors.red50};
-              display: flex; align-items: center; gap: 8px;
-            `}
-          >
-            <Text typography="t7" fontWeight="medium" color={colors.red500}>{submitError}</Text>
-          </div>
-        </div>
-      )}
+      {submitError && <FeedbackBanner feedback={{ type: 'error', text: submitError }} />}
 
       <Spacing size={24} />
 
       <div css={css`padding: 0 24px;`}>
-        <FilterPanel
-          filter={filter}
-          floors={floors}
-          minDate={getTodayDateString()}
-          startTimeOptions={START_TIME_OPTIONS}
-          endTimeOptions={END_TIME_OPTIONS}
-          validationError={validationError}
-          onFilterChange={updateFilter}
-        />
+        {roomsQuery.isLoading && (
+          <SectionStatusCard
+            tone="loading"
+            message="회의실 정보를 불러오는 중입니다."
+          />
+        )}
+        {roomsQuery.isError && (
+          <SectionStatusCard
+            tone="error"
+            message="회의실 정보를 불러오지 못했습니다."
+            onRetry={() => {
+              roomsQuery.refetch();
+            }}
+          />
+        )}
+        {roomsQuery.isSuccess && (
+          <FilterPanel
+            filter={filter}
+            floors={floors}
+            minDate={getTodayDateString()}
+            startTimeOptions={START_TIME_OPTIONS}
+            endTimeOptions={END_TIME_OPTIONS}
+            validationError={validationError}
+            onFilterChange={updateFilter}
+          />
+        )}
       </div>
 
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
 
-      {isFilterComplete && (
+      {roomsQuery.isSuccess && isFilterComplete && (
         <div css={css`padding: 0 24px;`}>
-          <AvailableRoomList
-            rooms={availableRooms}
-            selectedRoomId={selectedRoomId}
-            isSubmitting={createMutation.isLoading}
-            onSelectRoom={setSelectedRoomId}
-            onSubmit={handleBook}
-          />
+          {reservationsQuery.isLoading && (
+            <SectionStatusCard
+              tone="loading"
+              message="예약 가능 회의실을 불러오는 중입니다."
+            />
+          )}
+          {reservationsQuery.isError && (
+            <SectionStatusCard
+              tone="error"
+              message="예약 가능 회의실을 불러오지 못했습니다."
+              onRetry={() => {
+                reservationsQuery.refetch();
+              }}
+            />
+          )}
+          {reservationsQuery.isSuccess && (
+            <AvailableRoomList
+              rooms={availableRooms}
+              selectedRoomId={selectedRoomId}
+              isSubmitting={createReservationMutation.isLoading}
+              onSelectRoom={setSelectedRoomId}
+              onSubmit={handleBook}
+            />
+          )}
         </div>
       )}
 

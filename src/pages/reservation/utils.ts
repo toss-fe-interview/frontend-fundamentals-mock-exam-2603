@@ -70,6 +70,10 @@ export function createDefaultBookingFilter(overrides?: Partial<BookingFilter>): 
 }
 
 export function validateBookingFilter(filter: BookingFilter): string | null {
+  if (!filter.date) {
+    return '날짜를 선택해주세요.';
+  }
+
   if (filter.attendees < 1) {
     return '참석 인원은 1명 이상이어야 합니다.';
   }
@@ -183,7 +187,7 @@ export function parseBookingSearchParams(searchParams: URLSearchParams): Booking
     .filter(isEquipment);
 
   return createDefaultBookingFilter({
-    date: searchParams.get('date') || getTodayDateString(),
+    date: searchParams.get('date') ?? getTodayDateString(),
     startTime: searchParams.get('startTime') || '',
     endTime: searchParams.get('endTime') || '',
     attendees: attendees ?? 1,
@@ -195,9 +199,7 @@ export function parseBookingSearchParams(searchParams: URLSearchParams): Booking
 export function buildBookingSearchParams(filter: BookingFilter): URLSearchParams {
   const searchParams = new URLSearchParams();
 
-  if (filter.date) {
-    searchParams.set('date', filter.date);
-  }
+  searchParams.set('date', filter.date);
 
   if (filter.startTime) {
     searchParams.set('startTime', filter.startTime);
