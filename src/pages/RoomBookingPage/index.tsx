@@ -1,11 +1,14 @@
 import { css } from '@emotion/react';
-import { useState } from 'react';
+import { ComponentProps, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { type Room, filterByCapacity, filterByEquipment, filterByFloor } from 'models/room.model';
+import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'constants/reservation';
+import { formatDateToYYYYMMDD } from 'utils/format';
+import { type Room, filterByCapacity, filterByEquipment, filterByFloor, RoomPolicy } from 'models/room.model';
 import { validateTimeRange, hasTimeConflict } from 'models/reservation.model';
+import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { reservationsQueryOptions } from 'queries/reservations-query-options';
 import { useCreateReservationMutation } from 'queries/create-reservation-mutation-options';
 import { useBookingDate } from 'hooks/use-booking-date';
@@ -14,22 +17,22 @@ import { useBookingAttendees } from 'hooks/use-booking-attendees';
 import { useBookingEquipment } from 'hooks/use-booking-equipment';
 import { useBookingFloor } from 'hooks/use-booking-floor';
 import { useSelectedRoomId } from 'hooks/use-selected-room-id';
-import { BookingFilters } from 'components/BookingFilters';
 import { RoomList } from 'components/RoomList';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
-
-  const [date] = useBookingDate();
-  const [startTime] = useBookingStartTime();
-  const [endTime] = useBookingEndTime();
-  const [attendees] = useBookingAttendees();
-  const [equipment] = useBookingEquipment();
-  const [preferredFloor] = useBookingFloor();
+  const [date, setDate] = useBookingDate();
+  const [startTime, setStartTime] = useBookingStartTime();
+  const [endTime, setEndTime] = useBookingEndTime();
+  const [attendees, setAttendees] = useBookingAttendees();
+  const [equipment, setEquipment] = useBookingEquipment();
+  const [preferredFloor, setPreferredFloor] = useBookingFloor();
   const [selectedRoomId] = useSelectedRoomId();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
+  const { data: rooms = [] } = useQuery(roomsQueryOptions());
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
+  const floors = RoomPolicy.getFloors(rooms);
 
   const createMutation = useCreateReservationMutation({
     onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
@@ -81,7 +84,36 @@ export function RoomBookingPage() {
 
       <Spacing size={24} />
 
-      <BookingFilters />
+      <div css={css`padding: 0 24px;`}>
+        <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 조건</Text>
+        <Spacing size={16} />
+
+        <DateInput label="날짜" value={date} onChange={setDate} min={formatDateToYYYYMMDD(new Date())} aria-label="날짜" />
+        <Spacing size={14} />
+
+        <TimeRangeSelect
+          startTime={startTime}
+          endTime={endTime}
+          onStartTimeChange={setStartTime}
+          onEndTimeChange={setEndTime}
+        />
+        <Spacing size={14} />
+
+        <div css={css`display: flex; gap: 12px;`}>
+          <NumberInput label="참석 인원" value={attendees} onChange={v => setAttendees(Math.max(1, v))} min={1} aria-label="참석 인원" />
+          <FloorSelect label="선호 층" value={preferredFloor} onChange={setPreferredFloor} floors={floors} />
+        </div>
+        <Spacing size={14} />
+
+        <EquipmentToggle value={equipment} onChange={setEquipment} />
+      </div>
+
+      {validationError && (
+        <div css={css`padding: 0 24px;`}>
+          <Spacing size={8} />
+          <span css={css`color: ${colors.red500}; font-size: 14px;`} role="alert">{validationError}</span>
+        </div>
+      )}
 
       <Spacing size={24} />
       <Border size={8} />
@@ -89,12 +121,7 @@ export function RoomBookingPage() {
 
       {isFilterComplete && (
         <div css={css`padding: 0 24px;`}>
-          <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
-            <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-              예약 가능 회의실
-            </Text>
-          </div>
-
+          <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 가능 회의실</Text>
           <Spacing size={16} />
 
           <RoomList
@@ -129,6 +156,144 @@ export function RoomBookingPage() {
       )}
 
       <Spacing size={24} />
+    </div>
+  );
+}
+
+// 지역 컴포넌트
+
+const inputStyle = css`
+  box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
+  background-color: ${colors.grey50}; border-radius: 12px; color: ${colors.grey800};
+  width: 100%; border: 1px solid ${colors.grey200}; padding: 0 16px; outline: none;
+  transition: border-color 0.15s; &:focus { border-color: ${colors.blue500}; }
+`;
+
+const fieldStyle = css`display: flex; flex-direction: column; gap: 6px; flex: 1;`;
+
+interface DateInputProps extends Omit<ComponentProps<'input'>, 'onChange' | 'type'> {
+  label: string;
+  onChange?: (value: string) => void;
+}
+
+function DateInput({ label, onChange, ...props }: DateInputProps) {
+  return (
+    <div css={fieldStyle}>
+      <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>{label}</Text>
+      <input type="date" onChange={e => onChange?.(e.target.value)} css={inputStyle} {...props} />
+    </div>
+  );
+}
+
+interface NumberInputProps extends Omit<ComponentProps<'input'>, 'onChange' | 'type'> {
+  label: string;
+  onChange?: (value: number) => void;
+}
+
+function NumberInput({ label, onChange, ...props }: NumberInputProps) {
+  return (
+    <div css={fieldStyle}>
+      <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>{label}</Text>
+      <input type="number" onChange={e => onChange?.(Number(e.target.value))} css={inputStyle} {...props} />
+    </div>
+  );
+}
+
+function TimeRangeSelect({
+  startTime,
+  endTime,
+  onStartTimeChange,
+  onEndTimeChange,
+}: {
+  startTime: string;
+  endTime: string;
+  onStartTimeChange: (value: string) => void;
+  onEndTimeChange: (value: string) => void;
+}) {
+  return (
+    <div css={css`display: flex; gap: 12px;`}>
+      <div css={fieldStyle}>
+        <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>시작 시간</Text>
+        <Select value={startTime} onChange={e => onStartTimeChange(e.target.value)} aria-label="시작 시간">
+          <option value="">선택</option>
+          {TIME_SLOTS.slice(0, -1).map(t => <option key={t} value={t}>{t}</option>)}
+        </Select>
+      </div>
+      <div css={fieldStyle}>
+        <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>종료 시간</Text>
+        <Select value={endTime} onChange={e => onEndTimeChange(e.target.value)} aria-label="종료 시간">
+          <option value="">선택</option>
+          {TIME_SLOTS.slice(1).map(t => <option key={t} value={t}>{t}</option>)}
+        </Select>
+      </div>
+    </div>
+  );
+}
+
+function FloorSelect({
+  label,
+  value,
+  onChange,
+  floors,
+}: {
+  label: string;
+  value: number | null;
+  onChange: (value: number | null) => void;
+  floors: number[];
+}) {
+  return (
+    <div css={fieldStyle}>
+      <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>{label}</Text>
+      <Select
+        value={value ?? ''}
+        onChange={e => onChange(e.target.value === '' ? null : Number(e.target.value))}
+        aria-label="선호 층"
+      >
+        <option value="">전체</option>
+        {floors.map(f => <option key={f} value={f}>{f}층</option>)}
+      </Select>
+    </div>
+  );
+}
+
+function EquipmentToggle({
+  value,
+  onChange,
+}: {
+  value: string[];
+  onChange: (value: string[]) => void;
+}) {
+  return (
+    <div>
+      <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>필요 장비</Text>
+      <Spacing size={8} />
+      <div css={css`display: flex; gap: 8px; flex-wrap: wrap;`}>
+        {ALL_EQUIPMENT.map(eq => {
+          const selected = value.includes(eq);
+          return (
+            <button
+              key={eq}
+              type="button"
+              onClick={() => {
+                const next = selected ? value.filter(e => e !== eq) : [...value, eq];
+                onChange(next);
+              }}
+              aria-label={EQUIPMENT_LABELS[eq]}
+              aria-pressed={selected}
+              css={css`
+                padding: 8px 16px; border-radius: 20px;
+                border: 1px solid ${selected ? colors.blue500 : colors.grey200};
+                background: ${selected ? colors.blue50 : colors.grey50};
+                color: ${selected ? colors.blue600 : colors.grey700};
+                font-size: 14px; font-weight: 500; cursor: pointer; transition: all 0.15s;
+                &:hover { border-color: ${selected ? colors.blue500 : colors.grey400}; }
+              `}
+            >
+              {EQUIPMENT_LABELS[eq]}
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
