@@ -1,43 +1,33 @@
 import { css } from '@emotion/react';
 import { Border, Button, Spacing, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { useEffect, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { formatDate } from 'shared/utils/reservationTime';
 import DateSelectionSection from './components/DateSelectionSection';
 import MessageBanner from './components/MessageBanner';
 import MyReservationListSection from './components/MyReservationListSection';
 import ReservationTimelineSection from './components/ReservationTimelineSection';
 import { useReservationStatusData } from './hooks/useReservationStatusData';
+import { useReservationStatusMessage } from './hooks/useReservationStatusMessage';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
-  const location = useLocation();
   const [date, setDate] = useState(formatDate(new Date()));
+  const { message, showCancelSuccess, showCancelError } = useReservationStatusMessage();
 
   const handleDateChange = (date: string) => {
     setDate(date);
   };
-
-  const locationState = location.state as { message?: string } | null;
-  const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
-    locationState?.message ? { type: 'success', text: locationState.message } : null
-  );
-
-  useEffect(() => {
-    if (locationState?.message) {
-      window.history.replaceState({}, '');
-    }
-  }, [locationState]);
 
   const { rooms, reservations, myReservationList, cancelReservationById } = useReservationStatusData(date);
 
   const handleCancel = async (id: string) => {
     try {
       await cancelReservationById(id);
-      setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
+      showCancelSuccess();
     } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+      showCancelError();
     }
   };
 
@@ -99,11 +89,7 @@ export function ReservationStatusPage() {
           padding: 0 24px;
         `}
       >
-        <MyReservationListSection
-          rooms={rooms}
-          myReservationList={myReservationList}
-          onCancel={handleCancel}
-        />
+        <MyReservationListSection rooms={rooms} myReservationList={myReservationList} onCancel={handleCancel} />
       </div>
 
       <Spacing size={24} />

@@ -11,8 +11,7 @@ type Props = {
 };
 
 const MyReservationListSection = ({ rooms, myReservationList, onCancel }: Props) => {
-  const getRoomName = (roomId: string) =>
-    rooms.find(room => room.id === roomId)?.name ?? roomId;
+  const getRoomName = (roomId: string) => rooms.find(room => room.id === roomId)?.name ?? roomId;
 
   return (
     <>
