@@ -6,6 +6,7 @@ import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { DateInput } from 'components/DateInput';
+import { MessageBanner } from 'components/MessageBanner';
 import { RoomReservationTimeline } from 'room-reservation/components/RoomReservationTimeline';
 import { EQUIPMENT_LABELS } from 'room-reservation/constants';
 
@@ -121,33 +122,7 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       {/* 메시지 배너 */}
-      {message && (
-        <div
-          css={css`
-            padding: 0 24px;
-          `}
-        >
-          <div
-            css={css`
-              padding: 10px 14px;
-              border-radius: 10px;
-              background: ${message.type === 'success' ? colors.blue50 : colors.red50};
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            `}
-          >
-            <Text
-              typography="t7"
-              fontWeight="medium"
-              color={message.type === 'success' ? colors.blue600 : colors.red500}
-            >
-              {message.text}
-            </Text>
-          </div>
-          <Spacing size={12} />
-        </div>
-      )}
+      {message && <MessageBanner type={message.type} message={message.text} />}
 
       {/* 내 예약 목록 */}
       <div
