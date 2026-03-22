@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { Spacing, Text } from '_tosslib/components';
+import { Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useQuery } from '@tanstack/react-query';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'constants/equipment';
@@ -9,6 +9,7 @@ import { roomQuery } from 'queries/room.query';
 import { InputField } from 'components/InputField';
 import { SectionTitle } from 'components/SectionTitle';
 import { ToggleGroup } from 'components/ToggleGroup';
+import { bookingFilterSchema } from 'types/booking-filter.schema';
 import type { BookingFilters } from '../hooks/useBookingFilters';
 
 const TODAY = formatDate(new Date());
@@ -24,7 +25,9 @@ export function BookingFilter({ title, filters, onFilterChange }: Props) {
 
   const floors = [...new Set(rooms.map(room => room.floor))].sort((floorA, floorB) => floorA - floorB);
 
-  const validationError = getValidationError(filters);
+  const isEmpty = filters.startTime === '' || filters.endTime === '';
+  const parseResult = bookingFilterSchema.safeParse(filters);
+  const validationError = isEmpty ? null : parseResult.error?.issues[0]?.message ?? null;
 
   return (
     <div
@@ -133,15 +136,3 @@ export function BookingFilter({ title, filters, onFilterChange }: Props) {
   );
 }
 
-function getValidationError(filters: BookingFilters): string | null {
-  const hasTimeInputs = filters.startTime !== '' && filters.endTime !== '';
-  if (!hasTimeInputs) return null;
-
-  if (filters.endTime <= filters.startTime) {
-    return '종료 시간은 시작 시간보다 늦어야 합니다.';
-  }
-  if (filters.attendees < 1) {
-    return '참석 인원은 1명 이상이어야 합니다.';
-  }
-  return null;
-}
