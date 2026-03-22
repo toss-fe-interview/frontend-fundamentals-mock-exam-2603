@@ -1,8 +1,9 @@
+import { useMemo } from 'react';
 import { RoomBookingAvailabilityInput } from '../types';
 
 export function useRoomBookingAvailability({ rooms, reservations, filters }: RoomBookingAvailabilityInput) {
-  let validationError: string | null = null;
   const hasTimeInputs = filters.startTime !== '' && filters.endTime !== '';
+  let validationError: string | null = null;
 
   if (hasTimeInputs) {
     if (filters.endTime <= filters.startTime) {
@@ -13,31 +14,58 @@ export function useRoomBookingAvailability({ rooms, reservations, filters }: Roo
   }
 
   const isFilterComplete = hasTimeInputs && !validationError;
-  const floors = [...new Set(rooms.map(room => room.floor))].sort((a, b) => a - b);
+  const floors = useMemo(() => [...new Set(rooms.map(room => room.floor))].sort((a, b) => a - b), [rooms]);
 
-  const availableRooms = isFilterComplete
-    ? rooms
-        .filter(room => {
-          if (room.capacity < filters.attendees) return false;
-          if (!filters.equipment.every(equipment => room.equipment.includes(equipment))) return false;
-          if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
+  const reservationsByRoomId = useMemo(() => {
+    const reservationsMap = new Map<string, typeof reservations>();
 
-          const hasConflict = reservations.some(
-            reservation =>
-              reservation.roomId === room.id &&
-              reservation.date === filters.date &&
-              reservation.start < filters.endTime &&
-              reservation.end > filters.startTime
-          );
+    reservations.forEach(reservation => {
+      const roomReservations = reservationsMap.get(reservation.roomId);
 
-          return !hasConflict;
-        })
-        .sort((a, b) => {
-          if (a.floor !== b.floor) return a.floor - b.floor;
+      if (roomReservations) {
+        roomReservations.push(reservation);
+        return;
+      }
 
-          return a.name.localeCompare(b.name);
-        })
-    : [];
+      reservationsMap.set(reservation.roomId, [reservation]);
+    });
+
+    return reservationsMap;
+  }, [reservations]);
+
+  const availableRooms = useMemo(() => {
+    if (!isFilterComplete) {
+      return [];
+    }
+
+    return rooms
+      .filter(room => {
+        if (room.capacity < filters.attendees) return false;
+        if (!filters.equipment.every(equipment => room.equipment.includes(equipment))) return false;
+        if (filters.preferredFloor !== null && room.floor !== filters.preferredFloor) return false;
+
+        const roomReservations = reservationsByRoomId.get(room.id) ?? [];
+        const hasConflict = roomReservations.some(
+          reservation => reservation.start < filters.endTime && reservation.end > filters.startTime
+        );
+
+        return !hasConflict;
+      })
+      .sort((a, b) => {
+        if (a.floor !== b.floor) return a.floor - b.floor;
+
+        return a.name.localeCompare(b.name);
+      });
+  }, [
+    filters.attendees,
+    filters.endTime,
+    filters.equipment,
+    filters.preferredFloor,
+    filters.startTime,
+    isFilterComplete,
+    reservationsByRoomId,
+    rooms,
+  ]);
 
   return {
     floors,
