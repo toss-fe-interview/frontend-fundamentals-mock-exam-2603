@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations, useCreateReservation } from 'pages/hooks';
+import { Room, Reservation, Equipment } from '_tosslib/server/types';
 import axios from 'axios';
 
 const EQUIPMENT_LABELS: Record<string, string> = {
@@ -13,7 +14,7 @@ const EQUIPMENT_LABELS: Record<string, string> = {
   speaker: '스피커',
 };
 
-const ALL_EQUIPMENT = ['tv', 'whiteboard', 'video', 'speaker'];
+const ALL_EQUIPMENT: Equipment[] = ['tv', 'whiteboard', 'video', 'speaker'];
 
 const TIME_SLOTS: string[] = [];
 for (let h = 9; h <= 20; h++) {
@@ -38,7 +39,7 @@ export function RoomBookingPage() {
   const startTime = searchParams.get('startTime') || '';
   const endTime = searchParams.get('endTime') || '';
   const attendees = Number(searchParams.get('attendees')) || 1;
-  const equipment = searchParams.get('equipment')?.split(',').filter(Boolean) ?? [];
+  const equipment = (searchParams.get('equipment')?.split(',').filter(Boolean) ?? []) as Equipment[];
   const preferredFloor = searchParams.get('floor') ? Number(searchParams.get('floor')) : null;
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -82,18 +83,18 @@ export function RoomBookingPage() {
 
   const availableRooms = isFilterComplete
     ? rooms
-        .filter((room: { id: string; capacity: number; equipment: string[]; floor: number }) => {
+        .filter((room: Room) => {
           if (room.capacity < attendees) return false;
           if (!equipment.every(eq => room.equipment.includes(eq))) return false;
           if (preferredFloor !== null && room.floor !== preferredFloor) return false;
           const hasConflict = reservations.some(
-            (r: { roomId: string; date: string; start: string; end: string }) =>
+            (r: Reservation) =>
               r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
           );
           if (hasConflict) return false;
           return true;
         })
-        .sort((a: { floor: number; name: string }, b: { floor: number; name: string }) => {
+        .sort((a: Room, b: Room) => {
           if (a.floor !== b.floor) return a.floor - b.floor;
           return a.name.localeCompare(b.name);
         })
@@ -338,7 +339,7 @@ export function RoomBookingPage() {
             </div>
           ) : (
             <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
-              {availableRooms.map((room: { id: string; name: string; floor: number; capacity: number; equipment: string[] }) => {
+              {availableRooms.map((room: Room) => {
                 const isSelected = selectedRoomId === room.id;
                 return (
                   <div
