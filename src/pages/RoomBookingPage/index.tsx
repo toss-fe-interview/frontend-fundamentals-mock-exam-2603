@@ -23,7 +23,13 @@ export function RoomBookingPage() {
 
   const { data: rooms = [] } = useQuery(getRoomsQueryOptions());
 
-  const createMutation = useCreateReservationMutation();
+  const createMutation = useCreateReservationMutation({
+    onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
+    onError: (msg) => {
+      setErrorMessage(msg);
+      setSelectedRoomId(null);
+    },
+  });
 
   // 입력 검증
   const hasTimeInputs = bookingParams.startTime !== '' && bookingParams.endTime !== '';
@@ -44,31 +50,14 @@ export function RoomBookingPage() {
       setErrorMessage('회의실을 선택해주세요.');
       return;
     }
-
-    createMutation.mutate(
-      {
-        roomId: selectedRoomId,
-        date: bookingParams.date,
-        start: bookingParams.startTime,
-        end: bookingParams.endTime,
-        attendees: bookingParams.attendees,
-        equipment: bookingParams.equipment,
-      },
-      {
-        onSuccess: (result) => {
-          if (result.ok) {
-            navigate('/', { state: { message: '예약이 완료되었습니다!' } });
-            return;
-          }
-          setErrorMessage(result.message ?? '예약에 실패했습니다.');
-          setSelectedRoomId(null);
-        },
-        onError: (err) => {
-          setErrorMessage(err instanceof Error ? err.message : '예약에 실패했습니다.');
-          setSelectedRoomId(null);
-        },
-      }
-    );
+    createMutation.mutate({
+      roomId: selectedRoomId,
+      date: bookingParams.date,
+      start: bookingParams.startTime,
+      end: bookingParams.endTime,
+      attendees: bookingParams.attendees,
+      equipment: bookingParams.equipment,
+    });
   };
 
   return (
