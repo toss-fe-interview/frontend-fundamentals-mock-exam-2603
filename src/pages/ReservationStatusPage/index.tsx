@@ -1,14 +1,15 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
+import { Top, Spacing, Border, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { formatDate } from 'pages/utils';
+import { extractErrorMessage, formatDate } from 'pages/utils';
 import { useMyReservations, useCancelReservation } from './queries';
 import { useReservations, useRooms } from 'pages/queries';
 import { DatePickerSection } from './DatePickerSection';
 import { ReservationTimeline } from './ReservationTimeline';
 import { MyReservationList } from './MyReservationList';
+import { MessageBanner } from 'pages/MessageBanner';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -35,8 +36,8 @@ export function ReservationStatusPage() {
     try {
       await cancelMutation.mutateAsync(id);
       setMessage({ type: 'success', text: '예약이 취소되었습니다.' });
-    } catch {
-      setMessage({ type: 'error', text: '취소에 실패했습니다.' });
+    } catch (err: unknown) {
+      setMessage({ type: 'error', text: extractErrorMessage(err, '취소에 실패했습니다.') });
     }
   };
 
@@ -70,34 +71,8 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      {/* 메시지 배너 */}
-      {message && (
-        <div
-          css={css`
-            padding: 0 24px;
-          `}
-        >
-          <div
-            css={css`
-              padding: 10px 14px;
-              border-radius: 10px;
-              background: ${message.type === 'success' ? colors.blue50 : colors.red50};
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            `}
-          >
-            <Text
-              typography="t7"
-              fontWeight="medium"
-              color={message.type === 'success' ? colors.blue600 : colors.red500}
-            >
-              {message.text}
-            </Text>
-          </div>
-          <Spacing size={12} />
-        </div>
-      )}
+      {/* 에러 메시지 */}
+      {message && <MessageBanner type={message.type} text={message.text} />}
 
       <MyReservationList reservations={myReservationList} rooms={rooms} onCancel={handleCancel} />
 

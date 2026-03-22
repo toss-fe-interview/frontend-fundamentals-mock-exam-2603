@@ -1,14 +1,15 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Top, Spacing, Border, Text } from '_tosslib/components';
+import { Top, Spacing, Border } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import axios from 'axios';
 import { useCreateReservation } from './queries';
 import { useReservations, useRooms } from 'pages/queries';
 import { BookingFilterSection } from './BookingFilterSection';
 import { AvailableRoomList } from './AvailableRoomList';
 import { useBookingFilters } from './useBookingFilters';
+import { MessageBanner } from 'pages/MessageBanner';
+import { extractErrorMessage } from 'pages/utils';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -89,12 +90,7 @@ export function RoomBookingPage() {
       setErrorMessage(errResult.message ?? '예약에 실패했습니다.');
       setSelectedRoomId(null);
     } catch (err: unknown) {
-      let serverMessage = '예약에 실패했습니다.';
-      if (axios.isAxiosError(err)) {
-        const data = err.response?.data as { message?: string } | undefined;
-        serverMessage = data?.message ?? serverMessage;
-      }
-      setErrorMessage(serverMessage);
+      setErrorMessage(extractErrorMessage(err, '예약에 실패했습니다.'));
       setSelectedRoomId(null);
     }
   };
@@ -139,29 +135,7 @@ export function RoomBookingPage() {
         예약하기
       </Top.Top03>
 
-      {errorMessage && (
-        <div
-          css={css`
-            padding: 0 24px;
-          `}
-        >
-          <Spacing size={12} />
-          <div
-            css={css`
-              padding: 10px 14px;
-              border-radius: 10px;
-              background: ${colors.red50};
-              display: flex;
-              align-items: center;
-              gap: 8px;
-            `}
-          >
-            <Text typography="t7" fontWeight="medium" color={colors.red500}>
-              {errorMessage}
-            </Text>
-          </div>
-        </div>
-      )}
+      {errorMessage && <MessageBanner type="error" text={errorMessage} />}
 
       <Spacing size={24} />
 
