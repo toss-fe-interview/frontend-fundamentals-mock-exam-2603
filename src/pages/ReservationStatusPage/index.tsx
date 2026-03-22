@@ -4,7 +4,7 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms } from '@/apis/meetingRoom';
+import { getRooms } from '@/apis/room';
 import { getReservations, getMyReservations, cancelReservation } from '@/apis/reservation';
 import { EQUIPMENT_LABELS } from '@/consts/rooms';
 import { formatDate } from '@/utils/formatDate';

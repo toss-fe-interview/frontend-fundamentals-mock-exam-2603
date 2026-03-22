@@ -1,14 +1,7 @@
 import { css } from '@emotion/react';
 import { Spacing, Button } from '_tosslib/components';
 import { AvailableRoomList } from '@/components/RoomReservationPage/AvailableRoomList';
-
-type RoomItem = {
-  id: string;
-  name: string;
-  floor: number;
-  capacity: number;
-  equipment: string[];
-};
+import { RoomItem } from '@/types/room.types';
 
 type Props = {
   rooms: RoomItem[];

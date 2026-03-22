@@ -1,14 +1,7 @@
+import { AvailableRoom } from '@/types/room.types';
 import { css } from '@emotion/react';
 import { Spacing, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-
-type AvailableRoom = {
-  id: string;
-  name: string;
-  floor: number;
-  capacity: number;
-  equipment: string[];
-};
 
 type Props = {
   rooms: AvailableRoom[];

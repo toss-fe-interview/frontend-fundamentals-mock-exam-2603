@@ -6,3 +6,19 @@ export type Room = {
   capacity: number;
   equipment: string[];
 };
+
+export type AvailableRoom = {
+  id: string;
+  name: string;
+  floor: number;
+  capacity: number;
+  equipment: string[];
+};
+
+export type RoomItem = {
+  id: string;
+  name: string;
+  floor: number;
+  capacity: number;
+  equipment: string[];
+};

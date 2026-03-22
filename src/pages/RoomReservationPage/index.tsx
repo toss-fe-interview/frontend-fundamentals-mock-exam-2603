@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { createReservation, getReservations } from '@/apis/reservation';
-import { getRooms } from '@/apis/meetingRoom';
+import { getRooms } from '@/apis/room';
 import { ReservationAvailableRoomsSection } from '@/components/RoomReservationPage/ReservationAvailableRoomsSection';
 import { ReservationConditionForm } from '@/components/RoomReservationPage/ReservationConditionForm';
 import { ReservationFormValidationAlert } from '@/components/RoomReservationPage/ReservationFormValidationAlert';
