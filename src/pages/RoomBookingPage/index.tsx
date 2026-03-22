@@ -15,10 +15,11 @@ const MIN_ATTENDEES = 1;
 export function RoomBookingPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const { date, startTime, endTime, attendees, equipment } = useBookingParams();
 
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const { date, startTime, endTime, attendees, equipment } = useBookingParams();
 
   const createMutation = useMutation({
     mutationFn: (data: {
@@ -44,9 +45,17 @@ export function RoomBookingPage() {
   const hasTimeInputs = startTime !== '' && endTime !== '';
 
   const getValidationError = (isReady: boolean): string | null => {
-    if (!isReady) return null;
-    if (endTime <= startTime) return '종료 시간은 시작 시간보다 늦어야 합니다.';
-    if (attendees < MIN_ATTENDEES) return '참석 인원은 1명 이상이어야 합니다.';
+    if (!isReady) {
+      return null;
+    }
+
+    if (endTime <= startTime) {
+      return '종료 시간은 시작 시간보다 늦어야 합니다.';
+    }
+
+    if (attendees < MIN_ATTENDEES) {
+      return `참석 인원은 ${MIN_ATTENDEES}명 이상이어야 합니다.`;
+    }
 
     return null;
   };
@@ -79,6 +88,7 @@ export function RoomBookingPage() {
 
       if ('ok' in result && result.ok) {
         navigate('/', { state: { message: '예약이 완료되었습니다!' } });
+
         return;
       }
 
@@ -217,10 +227,6 @@ export function RoomBookingPage() {
           {date && (
             <Suspense fallback={null}>
               <AvailableRoomList
-                selectedRoomId={selectedRoomId}
-                onSelect={id => {
-                  setSelectedRoomId(id);
-                }}
                 renderHeader={rooms => (
                   <div
                     css={css`
@@ -240,6 +246,10 @@ export function RoomBookingPage() {
                     )}
                   </div>
                 )}
+                selectedRoomId={selectedRoomId}
+                onSelect={id => {
+                  setSelectedRoomId(id);
+                }}
               />
             </Suspense>
           )}

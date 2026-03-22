@@ -93,6 +93,7 @@ export function MyReservationList({ renderHeader, onCancel }: MyReservationListP
                     size="small"
                     onClick={e => {
                       e.stopPropagation();
+
                       if (window.confirm('정말 취소하시겠습니까?')) {
                         onCancel(res.id);
                       }

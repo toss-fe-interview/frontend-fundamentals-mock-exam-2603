@@ -140,6 +140,7 @@ export function BookingFilterForm({ onFilterChange }: BookingFilterFormProps) {
           <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>
             참석 인원
           </Text>
+
           <input
             type="number"
             min={1}
@@ -169,6 +170,7 @@ export function BookingFilterForm({ onFilterChange }: BookingFilterFormProps) {
             `}
           />
         </div>
+
         <div
           css={css`
             display: flex;
@@ -218,12 +220,14 @@ export function BookingFilterForm({ onFilterChange }: BookingFilterFormProps) {
         >
           {ALL_EQUIPMENT.map(eq => {
             const selected = equipment.includes(eq);
+
             return (
               <button
                 key={eq}
                 type="button"
                 onClick={() => {
                   const next = selected ? equipment.filter(e => e !== eq) : [...equipment, eq];
+
                   updateParam('equipment', next.length === 0 ? null : next.join(','));
                   onFilterChange();
                 }}

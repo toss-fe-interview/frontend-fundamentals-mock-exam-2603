@@ -31,8 +31,8 @@ export function useUpdateBookingParam() {
   return (key: BookingParamKey, value: string | null) => {
     setSearchParams(
       prev => {
-        if (value == null) prev.delete(key);
-        else prev.set(key, value);
+        value === null ? prev.delete(key) : prev.set(key, value);
+
         return prev;
       },
       { replace: true }

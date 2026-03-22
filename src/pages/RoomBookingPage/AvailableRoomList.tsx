@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 import { Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations } from 'pages/remotes';
@@ -21,12 +21,12 @@ interface Room {
 }
 
 interface AvailableRoomListProps {
+  renderHeader: (rooms: Room[]) => React.ReactNode;
   selectedRoomId: string | null;
   onSelect: (id: string) => void;
-  renderHeader: (rooms: Room[]) => React.ReactNode;
 }
 
-export function AvailableRoomList({ selectedRoomId, onSelect, renderHeader }: AvailableRoomListProps) {
+export function AvailableRoomList({ renderHeader, selectedRoomId, onSelect }: AvailableRoomListProps) {
   const { date, startTime, endTime, attendees, equipment, preferredFloor } = useBookingParams();
 
   const { data: rooms } = useSuspenseQuery({ queryKey: ['rooms'], queryFn: getRooms });
@@ -37,17 +37,33 @@ export function AvailableRoomList({ selectedRoomId, onSelect, renderHeader }: Av
 
   const availableRooms = rooms
     .filter(room => {
-      if (room.capacity < attendees) return false;
-      if (!equipment.every(eq => room.equipment.includes(eq))) return false;
-      if (preferredFloor !== null && room.floor !== preferredFloor) return false;
+      if (room.capacity < attendees) {
+        return false;
+      }
+
+      if (!equipment.every(eq => room.equipment.includes(eq))) {
+        return false;
+      }
+
+      if (preferredFloor !== null && room.floor !== preferredFloor) {
+        return false;
+      }
+
       const hasConflict = reservations.some(
         r => r.roomId === room.id && r.date === date && r.start < endTime && r.end > startTime
       );
-      if (hasConflict) return false;
+
+      if (hasConflict) {
+        return false;
+      }
+
       return true;
     })
     .sort((a, b) => {
-      if (a.floor !== b.floor) return a.floor - b.floor;
+      if (a.floor !== b.floor) {
+        return a.floor - b.floor;
+      }
+
       return a.name.localeCompare(b.name);
     });
 
@@ -112,11 +128,11 @@ export function AvailableRoomList({ selectedRoomId, onSelect, renderHeader }: Av
                     />
                   }
                   right={
-                    isSelected ? (
+                    isSelected && (
                       <Text typography="t7" fontWeight="bold" color={colors.blue500}>
                         선택됨
                       </Text>
-                    ) : undefined
+                    )
                   }
                 />
               </div>

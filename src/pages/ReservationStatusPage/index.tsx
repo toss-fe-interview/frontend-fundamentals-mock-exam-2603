@@ -126,6 +126,7 @@ export function ReservationStatusPage() {
               {message.text}
             </Text>
           </div>
+
           <Spacing size={12} />
         </div>
       )}
