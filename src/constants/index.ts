@@ -1,2 +1,2 @@
-export * from './reservation';
+export * from './equipment';
 export * from './time';
