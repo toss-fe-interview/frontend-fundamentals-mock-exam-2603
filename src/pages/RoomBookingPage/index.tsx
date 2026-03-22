@@ -6,7 +6,7 @@ import { colors } from '_tosslib/constants/colors';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
 import { AvailableRoomCount, AvailableRoomList, BookingFilterForm } from './components';
-import type { FilterValues } from './components/BookingFilterForm';
+import type { FilterValues } from './components/BookingFilter/BookingFilterForm';
 
 function parseInitialFilters(): FilterValues & { isComplete: boolean } {
   const params = new URLSearchParams(window.location.search);

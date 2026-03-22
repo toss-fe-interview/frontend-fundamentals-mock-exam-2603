@@ -1,5 +1,5 @@
 import { useRooms, useReservations } from 'hooks/queries';
-import type { FilterValues } from '../components/BookingFilterForm';
+import type { FilterValues } from '../components/BookingFilter/BookingFilterForm';
 
 export function useAvailableRooms(filters: FilterValues) {
   const { data: rooms = [] } = useRooms();

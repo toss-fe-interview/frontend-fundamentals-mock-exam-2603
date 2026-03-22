@@ -5,9 +5,9 @@ import { Spacing, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
-import type { FilterValues } from './BookingFilterForm';
+import type { FilterValues } from '../BookingFilter/BookingFilterForm';
 import { RoomCard } from './RoomCard';
-import { useAvailableRooms } from '../hooks/useAvailableRooms';
+import { useAvailableRooms } from '../../hooks/useAvailableRooms';
 
 interface AvailableRoomListProps {
   filters: FilterValues;
