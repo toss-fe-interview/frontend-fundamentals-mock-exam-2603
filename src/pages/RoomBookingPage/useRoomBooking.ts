@@ -36,8 +36,8 @@ export function useRoomBooking() {
     setSearchParams(params, { replace: true });
   }, [date, startTime, endTime, attendees, equipment, preferredFloor, setSearchParams]);
 
-  const { data: rooms = [] } = useQuery(queryKeys.rooms(), getRooms, { suspense: true });
-  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), { enabled: !!date, suspense: true });
+  const { data: rooms = [] } = useQuery(queryKeys.rooms(), getRooms);
+  const { data: reservations = [] } = useQuery(queryKeys.reservations.byDate(date), () => getReservations(date), { enabled: !!date });
 
   const createMutation = useMutation(
     (data: { roomId: string; date: string; start: string; end: string; attendees: number; equipment: Equipment[] }) =>
