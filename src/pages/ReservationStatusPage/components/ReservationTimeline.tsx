@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
 import { Room } from 'models/room';
@@ -12,12 +11,6 @@ interface ReservationTimelineProps {
 }
 
 export function ReservationTimeline({ rooms, reservations }: ReservationTimelineProps) {
-  const [activeReservationId, setActiveReservationId] = useState<string | null>(null);
-
-  const handleToggle = (id: string) => {
-    setActiveReservationId(prev => (prev === id ? null : id));
-  };
-
   return (
     <div css={boxStyle}>
       <TimelineHeader />
@@ -27,8 +20,6 @@ export function ReservationTimeline({ rooms, reservations }: ReservationTimeline
           key={room.id}
           room={room}
           reservations={reservations.filter(r => r.roomId === room.id)}
-          activeReservationId={activeReservationId}
-          onToggleReservation={handleToggle}
           isFirst={index === 0}
         />
       ))}

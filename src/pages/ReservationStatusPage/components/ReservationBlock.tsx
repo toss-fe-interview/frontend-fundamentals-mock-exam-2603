@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
 import { EQUIPMENT_LABELS, TOTAL_MINUTES } from 'constants/index';
@@ -7,20 +8,34 @@ import { Reservation } from 'models/reservation';
 interface ReservationBlockProps {
   reservation: Reservation;
   roomName: string;
-  isActive: boolean;
-  onToggle: () => void;
 }
 
-export function ReservationBlock({ reservation, roomName, isActive, onToggle }: ReservationBlockProps) {
+export function ReservationBlock({ reservation, roomName }: ReservationBlockProps) {
+  const [isActive, setIsActive] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!isActive) return;
+
+    const handleClickOutside = (e: MouseEvent) => {
+      if (ref.current && !ref.current.contains(e.target as Node)) {
+        setIsActive(false);
+      }
+    };
+
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [isActive]);
+
   const left = (timeToMinutes(reservation.start) / TOTAL_MINUTES) * 100;
   const width = ((timeToMinutes(reservation.end) - timeToMinutes(reservation.start)) / TOTAL_MINUTES) * 100;
 
   return (
-    <div css={blockStyle(left, width)}>
+    <div ref={ref} css={blockStyle(left, width)}>
       <div
         role="button"
         aria-label={`${roomName} ${reservation.start}-${reservation.end} 예약 상세`}
-        onClick={onToggle}
+        onClick={() => setIsActive(prev => !prev)}
         css={buttonStyle(isActive)}
       />
       {isActive && (

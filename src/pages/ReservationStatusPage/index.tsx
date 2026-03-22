@@ -8,7 +8,7 @@ import { useCancelReservation } from 'hooks/mutations';
 import { EQUIPMENT_LABELS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector, TimelineHeader, TimelineRoomRow } from './components';
+import { DateSelector, ReservationTimeline } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -41,8 +41,6 @@ export function ReservationStatusPage() {
     }
   };
 
-  const [activeReservation, setActiveReservation] = useState<string | null>(null);
-
   const getRoomName = (roomId: string) =>
     rooms.find((r: { id: string; name: string }) => r.id === roomId)?.name ?? roomId;
 
@@ -72,23 +70,7 @@ export function ReservationStatusPage() {
         </Text>
         <Spacing size={16} />
 
-        <div css={timelineBoxStyle}>
-          <TimelineHeader />
-
-          {/* 회의실별 타임라인 */}
-          {rooms.map((room: { id: string; name: string }, index: number) => (
-            <TimelineRoomRow
-              key={room.id}
-              room={room}
-              reservations={reservations.filter((r: { roomId: string }) => r.roomId === room.id)}
-              activeReservationId={activeReservation}
-              onToggleReservation={id =>
-                setActiveReservation(activeReservation === id ? null : id)
-              }
-              isFirst={index === 0}
-            />
-          ))}
-        </div>
+        <ReservationTimeline rooms={rooms} reservations={reservations} />
       </div>
 
       <Spacing size={24} />
@@ -187,12 +169,6 @@ const topPaddingStyle = css`
 
 const sectionStyle = css`
   padding: 0 24px;
-`;
-
-const timelineBoxStyle = css`
-  background: ${colors.grey50};
-  border-radius: 14px;
-  padding: 16px;
 `;
 
 

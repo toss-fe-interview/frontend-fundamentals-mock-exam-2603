@@ -8,18 +8,10 @@ import { roomLabelColStyle } from './TimelineHeader';
 interface TimelineRoomRowProps {
   room: { id: string; name: string };
   reservations: Reservation[];
-  activeReservationId: string | null;
-  onToggleReservation: (id: string) => void;
   isFirst: boolean;
 }
 
-export function TimelineRoomRow({
-  room,
-  reservations,
-  activeReservationId,
-  onToggleReservation,
-  isFirst,
-}: TimelineRoomRowProps) {
+export function TimelineRoomRow({ room, reservations, isFirst }: TimelineRoomRowProps) {
   return (
     <div css={rowStyle(!isFirst)}>
       <div css={roomLabelColStyle}>
@@ -29,13 +21,7 @@ export function TimelineRoomRow({
       </div>
       <div css={timelineStyle}>
         {reservations.map(reservation => (
-          <ReservationBlock
-            key={reservation.id}
-            reservation={reservation}
-            roomName={room.name}
-            isActive={activeReservationId === reservation.id}
-            onToggle={() => onToggleReservation(reservation.id)}
-          />
+          <ReservationBlock key={reservation.id} reservation={reservation} roomName={room.name} />
         ))}
       </div>
     </div>
