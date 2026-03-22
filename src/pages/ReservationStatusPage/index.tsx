@@ -49,6 +49,7 @@ export function ReservationStatusPage() {
 
       <Spacing size={24} />
 
+      {/* 날짜 선택 */}
       <div
         css={css`
           padding: 0 24px;
@@ -61,6 +62,7 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
+      {/* 예약 현황 타임라인 */}
       <div
         css={css`
           padding: 0 24px;
@@ -73,6 +75,7 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
+      {/* 메시지 배너 */}
       {message && (
         <div
           css={css`
@@ -84,6 +87,7 @@ export function ReservationStatusPage() {
         </div>
       )}
 
+      {/* 내 예약 목록 */}
       <div
         css={css`
           padding: 0 24px;
@@ -96,6 +100,7 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
+      {/* 예약하기 버튼 */}
       <div
         css={css`
           padding: 0 24px;
