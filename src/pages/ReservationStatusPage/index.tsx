@@ -7,6 +7,9 @@ import { colors } from '_tosslib/constants/colors';
 import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
+import { RoomPolicy } from 'models/room.model';
+import type { Room } from 'models/room.model';
+import type { Reservation } from 'models/reservation.model';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -48,7 +51,7 @@ export function ReservationStatusPage() {
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
-  const getRoomName = (roomId: string) => rooms.find((r: { id: string; name: string }) => r.id === roomId)?.name ?? roomId;
+  const getRoomName = (roomId: string) => RoomPolicy.getRoomName(rooms as Room[], roomId);
 
   return (
     <div css={css`background: ${colors.white}; padding-bottom: 40px;`}>
