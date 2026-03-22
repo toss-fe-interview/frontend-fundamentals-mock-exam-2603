@@ -112,6 +112,33 @@ describe('예약하기 심화', () => {
     await waitFor(() => expect(spyGetReservations.mock.calls.length).toBeGreaterThanOrEqual(2));
   });
 
+  test('미래 날짜를 선택해 예약하면 같은 날짜로 돌아와 예약 현황을 다시 조회한다', async () => {
+    const spyGetReservations = vi.spyOn(remotes, 'getReservations');
+
+    renderApp();
+    await waitForPageLoad();
+
+    const dateInput = screen.getByLabelText('날짜');
+    await userEvent.clear(dateInput);
+    await userEvent.type(dateInput, '2026-03-25');
+
+    await userEvent.selectOptions(screen.getByLabelText('시작 시간'), '17:00');
+    await userEvent.selectOptions(screen.getByLabelText('종료 시간'), '18:00');
+
+    const roomButton = await screen.findByLabelText('토스홀 A');
+    await userEvent.click(roomButton);
+    await userEvent.click(screen.getByRole('button', { name: '확정' }));
+
+    await screen.findByText('예약이 완료되었습니다!');
+
+    const statusDateInput = screen.getByLabelText('날짜') as HTMLInputElement;
+    expect(statusDateInput.value).toBe('2026-03-25');
+
+    await waitFor(() =>
+      expect(spyGetReservations.mock.calls.some(([date]) => date === '2026-03-25')).toBe(true)
+    );
+  });
+
   test('전체 플로우: 조건 입력 → 회의실 선택 → 예약', async () => {
     renderApp();
     await waitForPageLoad();
