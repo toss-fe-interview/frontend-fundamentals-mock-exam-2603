@@ -3,7 +3,8 @@ import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import App from './App';
-import * as remotes from 'pages/remotes';
+import * as roomRemotes from 'remotes/room';
+import * as reservationRemotes from 'remotes/reservation';
 
 describe('예약 현황 페이지', () => {
   afterEach(() => {
@@ -23,13 +24,13 @@ describe('예약 현황 페이지', () => {
   }
 
   test('회의실 목록과 예약 현황을 불러온다', async () => {
-    const spyGetRooms = vi.spyOn(remotes, 'getRooms');
-    const spyGetReservations = vi.spyOn(remotes, 'getReservations');
+    const spyFetchRooms = vi.spyOn(roomRemotes, 'fetchRooms');
+    const spyFetchReservations = vi.spyOn(reservationRemotes, 'fetchReservations');
 
     renderApp();
 
-    await waitFor(() => expect(spyGetRooms).toHaveBeenCalled());
-    await waitFor(() => expect(spyGetReservations).toHaveBeenCalled());
+    await waitFor(() => expect(spyFetchRooms).toHaveBeenCalled());
+    await waitFor(() => expect(spyFetchReservations).toHaveBeenCalled());
 
     await screen.findByText('회의실 예약');
     await screen.findByText('예약 현황');
@@ -41,7 +42,7 @@ describe('예약 현황 페이지', () => {
   });
 
   test('날짜를 변경하면 해당 날짜의 예약 현황을 다시 불러온다', async () => {
-    const spyGetReservations = vi.spyOn(remotes, 'getReservations');
+    const spyFetchReservations = vi.spyOn(reservationRemotes, 'fetchReservations');
 
     renderApp();
     await waitForPageLoad();
@@ -51,21 +52,21 @@ describe('예약 현황 페이지', () => {
     await userEvent.type(dateInput, '2026-03-15');
 
     await waitFor(() =>
-      expect(spyGetReservations).toHaveBeenCalledWith('2026-03-15')
+      expect(spyFetchReservations).toHaveBeenCalledWith({ date: '2026-03-15' })
     );
   });
 
   test('내 예약 목록이 표시된다', async () => {
-    const spyGetMyReservations = vi.spyOn(remotes, 'getMyReservations');
+    const spyFetchMyReservations = vi.spyOn(reservationRemotes, 'fetchMyReservations');
 
     renderApp();
 
-    await waitFor(() => expect(spyGetMyReservations).toHaveBeenCalled());
+    await waitFor(() => expect(spyFetchMyReservations).toHaveBeenCalled());
     await screen.findByText('내 예약');
   });
 
   test('예약을 취소하면 확인 후 목록에서 제거된다', async () => {
-    const spyCancelReservation = vi.spyOn(remotes, 'cancelReservation');
+    const spyDeleteReservation = vi.spyOn(reservationRemotes, 'deleteReservation');
     vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     renderApp();
@@ -78,12 +79,12 @@ describe('예약 현황 페이지', () => {
     await userEvent.click(cancelButtons[0]);
 
     expect(window.confirm).toHaveBeenCalledWith('정말 취소하시겠습니까?');
-    await waitFor(() => expect(spyCancelReservation).toHaveBeenCalled());
+    await waitFor(() => expect(spyDeleteReservation).toHaveBeenCalled());
     await screen.findByText('예약이 취소되었습니다.');
   });
 
   test('예약 취소 확인 다이얼로그에서 거부하면 취소되지 않는다', async () => {
-    const spyCancelReservation = vi.spyOn(remotes, 'cancelReservation');
+    const spyDeleteReservation = vi.spyOn(reservationRemotes, 'deleteReservation');
     vi.spyOn(window, 'confirm').mockReturnValue(false);
 
     renderApp();
@@ -94,7 +95,7 @@ describe('예약 현황 페이지', () => {
     await userEvent.click(cancelButtons[0]);
 
     expect(window.confirm).toHaveBeenCalledWith('정말 취소하시겠습니까?');
-    expect(spyCancelReservation).not.toHaveBeenCalled();
+    expect(spyDeleteReservation).not.toHaveBeenCalled();
   });
 
   test('예약하기 버튼을 누르면 예약 페이지로 이동한다', async () => {
@@ -191,7 +192,7 @@ describe('예약하기 페이지', () => {
   });
 
   test('회의실을 선택하고 예약하면 성공 메시지가 표시된다', async () => {
-    const spyCreateReservation = vi.spyOn(remotes, 'createReservation');
+    const spyPostReservation = vi.spyOn(reservationRemotes, 'postReservation');
 
     renderApp();
     await waitForPageLoad();
@@ -206,7 +207,7 @@ describe('예약하기 페이지', () => {
 
     await userEvent.click(screen.getByRole('button', { name: '확정' }));
 
-    await waitFor(() => expect(spyCreateReservation).toHaveBeenCalled());
+    await waitFor(() => expect(spyPostReservation).toHaveBeenCalled());
     // 예약 성공 후 예약 현황 페이지로 이동하여 성공 메시지 표시
     await screen.findByText('예약이 완료되었습니다!');
   });

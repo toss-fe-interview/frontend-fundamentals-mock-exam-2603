@@ -25,6 +25,7 @@ export default defineConfig({
       pages: path.resolve(__dirname, 'src/pages'),
       containers: path.resolve(__dirname, 'src/containers'),
       components: path.resolve(__dirname, 'src/components'),
+      types: path.resolve(__dirname, 'src/types'),
       sections: path.resolve(__dirname, 'src/sections'),
       constants: path.resolve(__dirname, 'src/constants'),
       models: path.resolve(__dirname, 'src/models'),
@@ -33,6 +34,9 @@ export default defineConfig({
       utils: path.resolve(__dirname, 'src/utils'),
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
+      lib: path.resolve(__dirname, 'src/lib'),
+      queries: path.resolve(__dirname, 'src/queries'),
+      mutations: path.resolve(__dirname, 'src/mutations'),
     },
   },
   server: {

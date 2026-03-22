@@ -3,7 +3,7 @@ import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
 import { describe, test, expect, afterEach, vi } from 'vitest';
 import App from './App';
-import * as remotes from 'pages/remotes';
+import * as reservationRemotes from 'remotes/reservation';
 
 describe('예약 현황 심화', () => {
   afterEach(() => {
@@ -90,7 +90,7 @@ describe('예약하기 심화', () => {
   });
 
   test('예약 성공 후 예약 현황이 갱신된다', async () => {
-    const spyGetReservations = vi.spyOn(remotes, 'getReservations');
+    const spyFetchReservations = vi.spyOn(reservationRemotes, 'fetchReservations');
 
     renderApp();
     await waitForPageLoad();
@@ -109,7 +109,7 @@ describe('예약하기 심화', () => {
     await screen.findByText('예약이 완료되었습니다!');
     await screen.findByText('예약 현황');
 
-    await waitFor(() => expect(spyGetReservations.mock.calls.length).toBeGreaterThanOrEqual(2));
+    await waitFor(() => expect(spyFetchReservations.mock.calls.length).toBeGreaterThanOrEqual(2));
   });
 
   test('전체 플로우: 조건 입력 → 회의실 선택 → 예약', async () => {
