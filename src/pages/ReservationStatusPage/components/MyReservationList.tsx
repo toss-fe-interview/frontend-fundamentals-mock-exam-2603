@@ -22,8 +22,8 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
   const roomMap = useMemo(() => new Map(rooms.map(room => [room.id, room.name])), [rooms]);
 
   return (
-    <div css={styles.container}>
-      <div css={styles.header}>
+    <div css={css`padding: 0 24px;`}>
+      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
         <Text typography="t5" fontWeight="bold" color={colors.grey900}>
           {label}
         </Text>
@@ -36,22 +36,21 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
       <Spacing size={16} />
 
       {myReservationList.length === 0 ? (
-        <div css={styles.empty}>
+        <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
           <Text typography="t6" color={colors.grey500}>
             예약 내역이 없습니다.
           </Text>
         </div>
       ) : (
-        <div css={styles.list}>
+        <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
           {myReservationList.map(reservation => {
             const roomName = roomMap.get(reservation.roomId) ?? '';
             const equipmentText =
               reservation.equipment.map(equipment => EQUIPMENT_LABELS[equipment]).join(', ') || '장비 없음';
-
             const description = `${reservation.date} ${reservation.start}~${reservation.end} · ${reservation.attendees}명 · ${equipmentText}`;
 
             return (
-              <div key={reservation.id} css={styles.card}>
+              <div key={reservation.id} css={css`padding: 14px 16px; border-radius: 14px; background: ${colors.grey50}; border: 1px solid ${colors.grey200};`}>
                 <ListRow
                   contents={
                     <ListRow.Text2Rows
@@ -93,31 +92,3 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
     </div>
   );
 }
-
-const styles = {
-  container: css`
-    padding: 0 24px;
-  `,
-  header: css`
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  `,
-  empty: css`
-    padding: 40px 0;
-    text-align: center;
-    background: ${colors.grey50};
-    border-radius: 14px;
-  `,
-  list: css`
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  `,
-  card: css`
-    padding: 14px 16px;
-    border-radius: 14px;
-    background: ${colors.grey50};
-    border: 1px solid ${colors.grey200};
-  `,
-};
