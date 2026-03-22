@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { getRooms } from 'pages/remotes';
+import { DateSelect } from './components/DateSelect';
 import { MyReservation } from './components/MyReservation';
 import { ReservationTimeline } from './components/ReservationTimeline';
 
@@ -31,6 +32,7 @@ export function ReservationStatusPage() {
   const navigate = useNavigate();
   const location = useLocation();
   const [date, setDate] = useState(formatDate(new Date()));
+  const minDate = formatDate(new Date());
 
   const locationState = location.state as { message?: string } | null;
   const [message, setMessage] = useState<Message | null>(
@@ -44,6 +46,9 @@ export function ReservationStatusPage() {
   }, [locationState]);
 
   const { data: rooms = [] } = useQuery(['rooms'], getRooms);
+  const handleDateChange = (value: string) => {
+    setDate(value);
+  };
 
   return (
     <div
@@ -63,54 +68,7 @@ export function ReservationStatusPage() {
 
       <Spacing size={24} />
 
-      {/* 날짜 선택 */}
-      <div
-        css={css`
-          padding: 0 24px;
-        `}
-      >
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-          날짜 선택
-        </Text>
-        <Spacing size={16} />
-        <div
-          css={css`
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-          `}
-        >
-          <input
-            type="date"
-            value={date}
-            min={formatDate(new Date())}
-            onChange={e => setDate(e.target.value)}
-            aria-label="날짜"
-            css={css`
-              box-sizing: border-box;
-              font-size: 16px;
-              font-weight: 500;
-              line-height: 1.5;
-              height: 48px;
-              background-color: ${colors.grey50};
-              border-radius: 12px;
-              color: ${colors.grey800};
-              width: 100%;
-              border: 1px solid ${colors.grey200};
-              padding: 0 16px;
-              outline: none;
-              transition: border-color 0.15s;
-              &:focus {
-                border-color: ${colors.blue500};
-              }
-            `}
-          />
-        </div>
-      </div>
-
-      <Spacing size={24} />
-      <Border size={8} />
-      <Spacing size={24} />
+      <DateSelect value={date} min={minDate} onChange={handleDateChange} />
 
       <ReservationTimeline rooms={rooms} equipmentLabels={EQUIPMENT_LABELS} date={date} hourLabels={[]} />
 
