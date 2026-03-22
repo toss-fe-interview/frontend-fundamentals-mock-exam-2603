@@ -30,6 +30,7 @@ function Button(props: Props) {
         { disabled: disabled },
         className
       )}
+      disabled={disabled}
       {...rest}
     >
       <span className="button__content">{children}</span>
