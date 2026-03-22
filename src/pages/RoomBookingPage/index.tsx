@@ -30,9 +30,7 @@ export function RoomBookingPage() {
   const [selectedRoomId] = useSelectedRoomId();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data: rooms = [] } = useQuery(roomsQueryOptions());
   const { data: reservations = [] } = useQuery(reservationsQueryOptions(date));
-  const floors = RoomPolicy.getFloors(rooms);
 
   const createMutation = useCreateReservationMutation({
     onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
@@ -101,7 +99,7 @@ export function RoomBookingPage() {
 
         <div css={css`display: flex; gap: 12px;`}>
           <NumberInput label="참석 인원" value={attendees} onChange={v => setAttendees(Math.max(1, v))} min={1} aria-label="참석 인원" />
-          <FloorSelect label="선호 층" value={preferredFloor} onChange={setPreferredFloor} floors={floors} />
+          <FloorSelect label="선호 층" value={preferredFloor} onChange={setPreferredFloor} />
         </div>
         <Spacing size={14} />
 
@@ -160,7 +158,6 @@ export function RoomBookingPage() {
   );
 }
 
-// 지역 컴포넌트
 
 const inputStyle = css`
   box-sizing: border-box; font-size: 16px; font-weight: 500; line-height: 1.5; height: 48px;
@@ -234,13 +231,14 @@ function FloorSelect({
   label,
   value,
   onChange,
-  floors,
 }: {
   label: string;
   value: number | null;
   onChange: (value: number | null) => void;
-  floors: number[];
 }) {
+  const { data: rooms = [] } = useQuery(roomsQueryOptions());
+  const floors = RoomPolicy.getFloors(rooms);
+
   return (
     <div css={fieldStyle}>
       <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>{label}</Text>
