@@ -3,7 +3,7 @@ import { Select, Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { ALL_EQUIPMENT, EQUIPMENT_LABELS } from 'shared/constants/equipment';
 import { TIME_SLOTS } from 'shared/constants/reservation';
-import { formatDate } from 'shared/utils/reservationTime';
+import { getTodayDateString } from 'shared/utils/reservationTime';
 
 type Props = {
   attendees: number;
@@ -58,7 +58,7 @@ const BookingFiltersSection = ({
         <input
           type="date"
           value={date}
-          min={formatDate(new Date())}
+          min={getTodayDateString()}
           onChange={e => onDateChange(e.target.value)}
           aria-label="날짜"
           css={css`

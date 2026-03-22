@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { Spacing, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { formatDate } from 'shared/utils/reservationTime';
+import { getTodayDateString } from 'shared/utils/reservationTime';
 
 type Props = {
   date: string;
@@ -25,7 +25,7 @@ const DateSelectionSection = ({ date, onChange }: Props) => {
         <input
           type="date"
           value={date}
-          min={formatDate(new Date())}
+          min={getTodayDateString()}
           onChange={e => onChange(e.target.value)}
           aria-label="날짜"
           css={css`

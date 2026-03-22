@@ -7,6 +7,10 @@ export function formatDate(date: Date): string {
   return `${y}-${m}-${d}`;
 }
 
+export function getTodayDateString(): string {
+  return formatDate(new Date());
+}
+
 export function timeToMinutes(time: string): number {
   const [h, m] = time.split(':').map(Number);
   return (h - TIMELINE_START) * 60 + m;

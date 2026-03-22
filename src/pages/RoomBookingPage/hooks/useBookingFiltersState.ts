@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { formatDate } from 'shared/utils/reservationTime';
+import { getTodayDateString } from 'shared/utils/reservationTime';
 
 type BookingSearchParamsState = {
   attendees: number;
@@ -34,7 +34,7 @@ const buildBookingSearchParams = ({
 export const useBookingFiltersState = () => {
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [date, setDate] = useState(searchParams.get('date') || formatDate(new Date()));
+  const [date, setDate] = useState(searchParams.get('date') || getTodayDateString());
   const [startTime, setStartTime] = useState(searchParams.get('startTime') || '');
   const [endTime, setEndTime] = useState(searchParams.get('endTime') || '');
   const [attendees, setAttendees] = useState(Number(searchParams.get('attendees')) || 1);

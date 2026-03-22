@@ -3,7 +3,7 @@ import { Border, Button, Spacing, Top } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { formatDate } from 'shared/utils/reservationTime';
+import { getTodayDateString } from 'shared/utils/reservationTime';
 import DateSelectionSection from './components/DateSelectionSection';
 import MessageBanner from './components/MessageBanner';
 import MyReservationListSection from './components/MyReservationListSection';
@@ -13,7 +13,7 @@ import { useReservationStatusMessage } from './hooks/useReservationStatusMessage
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
-  const [date, setDate] = useState(formatDate(new Date()));
+  const [date, setDate] = useState(getTodayDateString());
   const { message, showCancelSuccess, showCancelError } = useReservationStatusMessage();
 
   const handleDateChange = (date: string) => {
