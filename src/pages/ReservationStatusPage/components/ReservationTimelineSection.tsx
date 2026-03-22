@@ -16,11 +16,7 @@ const ReservationTimelineSection = ({ rooms, reservations }: Props) => {
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
   return (
-    <div
-      css={css`
-        padding: 0 24px;
-      `}
-    >
+    <>
       <Text typography="t5" fontWeight="bold" color={colors.grey900}>
         예약 현황
       </Text>
@@ -190,7 +186,7 @@ const ReservationTimelineSection = ({ rooms, reservations }: Props) => {
           );
         })}
       </div>
-    </div>
+    </>
   );
 };
 

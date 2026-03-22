@@ -76,14 +76,26 @@ export function ReservationStatusPage() {
       <Spacing size={24} />
 
       {/* 날짜 선택 */}
-      <DateSelectionSection date={date} onChange={handleDateChange} />
+      <div
+        css={css`
+          padding: 0 24px;
+        `}
+      >
+        <DateSelectionSection date={date} onChange={handleDateChange} />
+      </div>
 
       <Spacing size={24} />
       <Border size={8} />
       <Spacing size={24} />
 
       {/* 예약 현황 타임라인 */}
-      <ReservationTimelineSection rooms={rooms} reservations={reservations} />
+      <div
+        css={css`
+          padding: 0 24px;
+        `}
+      >
+        <ReservationTimelineSection rooms={rooms} reservations={reservations} />
+      </div>
 
       <Spacing size={24} />
       <Border size={8} />

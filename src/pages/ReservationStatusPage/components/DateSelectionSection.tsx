@@ -10,11 +10,7 @@ type Props = {
 
 const DateSelectionSection = ({ date, onChange }: Props) => {
   return (
-    <div
-      css={css`
-        padding: 0 24px;
-      `}
-    >
+    <>
       <Text typography="t5" fontWeight="bold" color={colors.grey900}>
         날짜 선택
       </Text>
@@ -52,7 +48,7 @@ const DateSelectionSection = ({ date, onChange }: Props) => {
           `}
         />
       </div>
-    </div>
+    </>
   );
 };
 
