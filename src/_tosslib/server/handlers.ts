@@ -12,8 +12,6 @@ export function resetData() {
 }
 
 export function handlers() {
-  resetData();
-
   return [
     rest.get('/api/rooms', getRooms),
     rest.get('/api/reservations', getReservations),
@@ -38,7 +36,7 @@ const getReservations: Parameters<typeof rest.get>[1] = (req, res, ctx) => {
 
 const postReservation: Parameters<typeof rest.post>[1] = (req, res, ctx) => {
   const body = req.body as any;
-  const { roomId, date, start, end, attendees, equipment } = body?.data ?? body ?? {};
+  const { roomId, date, start, end, attendees, equipment } = body ?? {};
 
   const room = rooms.find(r => r.id === roomId);
   if (!room) {
