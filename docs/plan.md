@@ -30,3 +30,7 @@ model
 - 재사용되는 상수를 여러번 정의하면 변경점이 늘어나고, 컴포넌트 앞부분에 위치하면 UI 로직을 읽기가 힘들어진다.
 
   - time.ts와 equipment.ts라는 두 카테고리로 상수를 분류하여 재사용
+
+- 각 영역별로 보여줘야하는 UI가 달라 이름을 붙이는 것이 구분이 쉬울 것이다. 예를 들어 reservations query, activeReservation과 같은 로직은 예약 현황 영역에서만 사용 중이므로 컴포넌트로 분리하는 게 가독성을 올릴 것이다.
+
+  - ReservationStatusPage에서 예약 현황에 해당하는 element는 ReservationTimelineSection으로, 내 예약에 해당하는 element는 MyReservationSection으로 따로 분리한다.
