@@ -4,11 +4,12 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, Select, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, createReservation } from 'pages/remotes';
+import { getRooms } from 'apis/rooms';
+import { getReservations, createReservation } from 'apis/reservations';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
 import { type Room, filterByCapacity, filterByEquipment, filterByFloor, RoomPolicy } from 'models/room.model';
-import { type Reservation, validateTimeRange, hasTimeConflict } from 'models/reservation.model';
+import { validateTimeRange, hasTimeConflict } from 'models/reservation.model';
 import axios from 'axios';
 
 export function RoomBookingPage() {
@@ -72,7 +73,7 @@ export function RoomBookingPage() {
         (room: Room) => filterByCapacity(room, attendees),
         (room: Room) => filterByEquipment(room, equipment),
         (room: Room) => filterByFloor(room, preferredFloor),
-        (room: Room) => !hasTimeConflict(reservations as Reservation[], room.id, date, startTime, endTime),
+        (room: Room) => !hasTimeConflict(reservations, room.id, date, startTime, endTime),
       ])
     : [];
 

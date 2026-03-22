@@ -4,7 +4,8 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { getRooms, getReservations, getMyReservations, cancelReservation } from 'pages/remotes';
+import { getRooms } from 'apis/rooms';
+import { getReservations, getMyReservations, cancelReservation } from 'apis/reservations';
 import { EQUIPMENT_LABELS, HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
 import { RoomPolicy } from 'models/room.model';
@@ -51,7 +52,7 @@ export function ReservationStatusPage() {
 
   const [activeReservation, setActiveReservation] = useState<string | null>(null);
 
-  const getRoomName = (roomId: string) => RoomPolicy.getRoomName(rooms as Room[], roomId);
+  const getRoomName = (roomId: string) => RoomPolicy.getRoomName(rooms, roomId);
 
   return (
     <div css={css`background: ${colors.white}; padding-bottom: 40px;`}>
