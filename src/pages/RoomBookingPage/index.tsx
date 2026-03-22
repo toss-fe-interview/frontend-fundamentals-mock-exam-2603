@@ -245,6 +245,14 @@ export function RoomBookingPage() {
       <Spacing size={24} />
 
       {/* 예약 가능 회의실 목록 */}
+      {!isFilterComplete && !validationError && (
+        <div css={css`padding: 40px 24px; text-align: center;`}>
+          <Text typography="t6" color={colors.grey400}>
+            시작/종료 시간을 선택하면{'\n'}예약 가능한 회의실이 표시됩니다
+          </Text>
+        </div>
+      )}
+
       {isFilterComplete && (
         <div css={css`padding: 0 24px;`}>
           <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
@@ -260,8 +268,23 @@ export function RoomBookingPage() {
           {availableRooms.length === 0 ? (
             <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
               <Text typography="t6" color={colors.grey500}>
-                조건에 맞는 회의실이 없습니다.
+                조건에 맞는 회의실이 없습니다
               </Text>
+              <Spacing size={12} />
+              <div css={css`display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;`}>
+                {preferredFloor !== null && (
+                  <button type="button" onClick={() => handleFilterChange({ preferredFloor: null })}
+                    css={css`padding: 6px 14px; border-radius: 16px; border: 1px solid ${colors.grey300}; background: ${colors.white}; color: ${colors.grey600}; font-size: 13px; cursor: pointer; &:hover { border-color: ${colors.blue500}; color: ${colors.blue500}; }`}>
+                    층 전체로 보기
+                  </button>
+                )}
+                {equipment.length > 0 && (
+                  <button type="button" onClick={() => handleFilterChange({ equipment: [] })}
+                    css={css`padding: 6px 14px; border-radius: 16px; border: 1px solid ${colors.grey300}; background: ${colors.white}; color: ${colors.grey600}; font-size: 13px; cursor: pointer; &:hover { border-color: ${colors.blue500}; color: ${colors.blue500}; }`}>
+                    장비 조건 해제
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
