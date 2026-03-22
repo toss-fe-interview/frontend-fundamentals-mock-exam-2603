@@ -8,6 +8,7 @@ import { ReservationTimeline } from './components/ReservationTimeline';
 import { MyReservationList } from './components/MyReservationList';
 import { formatDate } from 'utils/format';
 import { useFlashMessage } from './hooks/useFlashMessage';
+import { Divider } from 'components/Divider';
 
 const TODAY = formatDate(new Date());
 
@@ -71,16 +72,6 @@ export function ReservationStatusPage() {
       </div>
       <Spacing size={24} />
     </div>
-  );
-}
-
-function Divider() {
-  return (
-    <>
-      <Spacing size={24} />
-      <Border size={8} />
-      <Spacing size={24} />
-    </>
   );
 }
 
