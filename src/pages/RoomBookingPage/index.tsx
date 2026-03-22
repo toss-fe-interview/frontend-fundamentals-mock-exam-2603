@@ -1,14 +1,14 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
+import { Top, Spacing, Border, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations } from 'hooks/queries';
 import { useCreateReservation } from 'hooks/mutations';
 import axios from 'axios';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { BookingFilterForm, RoomCard } from './components';
+import { AvailableRoomList, BookingFilterForm } from './components';
 
 export function RoomBookingPage() {
   const navigate = useNavigate();
@@ -173,39 +173,13 @@ export function RoomBookingPage() {
       {/* 예약 가능 회의실 목록 */}
       {isFilterComplete && (
         <div css={sectionStyle}>
-          <div css={sectionHeaderStyle}>
-            <Text typography="t5" fontWeight="bold" color={colors.grey900}>
-              예약 가능 회의실
-            </Text>
-            <Text typography="t7" fontWeight="medium" color={colors.grey500}>
-              {availableRooms.length}개
-            </Text>
-          </div>
-          <Spacing size={16} />
-
-          {availableRooms.length === 0 ? (
-            <div css={emptyStateStyle}>
-              <Text typography="t6" color={colors.grey500}>
-                조건에 맞는 회의실이 없습니다.
-              </Text>
-            </div>
-          ) : (
-            <div css={roomListStyle}>
-              {availableRooms.map(room => (
-                <RoomCard
-                  key={room.id}
-                  room={room}
-                  isSelected={selectedRoomId === room.id}
-                  onSelect={() => setSelectedRoomId(room.id)}
-                />
-              ))}
-            </div>
-          )}
-
-          <Spacing size={16} />
-          <Button display="full" onClick={handleBook} disabled={createMutation.isLoading}>
-            {createMutation.isLoading ? '예약 중...' : '확정'}
-          </Button>
+          <AvailableRoomList
+            rooms={availableRooms}
+            selectedRoomId={selectedRoomId}
+            onSelect={setSelectedRoomId}
+            onBook={handleBook}
+            isBooking={createMutation.isLoading}
+          />
         </div>
       )}
 
@@ -244,22 +218,4 @@ const sectionStyle = css`
   padding: 0 24px;
 `;
 
-const sectionHeaderStyle = css`
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-`;
-
-const emptyStateStyle = css`
-  padding: 40px 0;
-  text-align: center;
-  background: ${colors.grey50};
-  border-radius: 14px;
-`;
-
-const roomListStyle = css`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-`;
 
