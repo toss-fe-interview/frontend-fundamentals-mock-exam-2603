@@ -21,8 +21,6 @@ export function RoomBookingPage() {
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const { data: rooms = [] } = useQuery(getRoomsQueryOptions());
-
   const createMutation = useCreateReservationMutation({
     onSuccess: () => navigate('/', { state: { message: '예약이 완료되었습니다!' } }),
     onError: (msg) => {
@@ -42,8 +40,6 @@ export function RoomBookingPage() {
     }
   }
   const isFilterComplete = BookingPolicy.isFilterComplete(bookingParams);
-
-  const floors = [...new Set(rooms.map((r) => r.floor))].sort((a, b) => a - b);
 
   const handleBook = () => {
     if (!selectedRoomId) {
@@ -158,22 +154,10 @@ export function RoomBookingPage() {
               `}
             />
           </div>
-          <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
-            <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>선호 층</Text>
-            <Select
-              value={bookingParams.preferredFloor ?? ''}
-              onChange={e => {
-                const val = e.target.value;
-                setParam('floor', val === '' ? null : Number(val));
-              }}
-              aria-label="선호 층"
-            >
-              <option value="">전체</option>
-              {floors.map((f: number) => (
-                <option key={f} value={f}>{f}층</option>
-              ))}
-            </Select>
-          </div>
+          <FloorSelect
+            value={bookingParams.preferredFloor}
+            onChange={v => setParam('floor', v)}
+          />
         </div>
         <Spacing size={14} />
 
@@ -262,6 +246,30 @@ export function RoomBookingPage() {
           {createMutation.isPending ? '예약 중...' : '확정'}
         </FixedBottomCTA>
       )}
+    </div>
+  );
+}
+
+interface FloorSelectProps {
+  value: number | null;
+  onChange: (value: number | null) => void;
+} 
+
+function FloorSelect({ value, onChange }: FloorSelectProps) {
+  const { data: rooms = [] } = useQuery(getRoomsQueryOptions());
+  const floors = [...new Set(rooms.map(r => r.floor))].sort((a, b) => a - b);
+
+  return (
+    <div css={css`display: flex; flex-direction: column; gap: 6px; flex: 1;`}>
+      <Text as="label" typography="t7" fontWeight="medium" color={colors.grey600}>선호 층</Text>
+      <Select
+        value={value ?? ''}
+        onChange={e => onChange(e.target.value === '' ? null : Number(e.target.value))}
+        aria-label="선호 층"
+      >
+        <option value="">전체</option>
+        {floors.map(f => <option key={f} value={f}>{f}층</option>)}
+      </Select>
     </div>
   );
 }
