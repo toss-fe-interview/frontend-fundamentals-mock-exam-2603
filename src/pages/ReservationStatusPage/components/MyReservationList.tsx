@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
+import { Mutation } from '@suspensive/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomQuery } from 'queries/room.query';
@@ -16,18 +17,8 @@ interface Props {
 export function MyReservationList({ label, onCancelSuccess, onCancelError }: Props) {
   const { data: rooms = [] } = useQuery(roomQuery.list());
   const { data: myReservationList = [] } = useQuery(reservationQuery.myList());
-  const cancelMutation = useMutation(reservationMutation.cancel());
 
   const getRoomName = (roomId: string) => rooms.find(room => room.id === roomId)?.name ?? roomId;
-
-  const handleCancel = async (id: string) => {
-    try {
-      await cancelMutation.mutateAsync({ id });
-      onCancelSuccess();
-    } catch {
-      onCancelError();
-    }
-  };
 
   return (
     <div
@@ -98,19 +89,28 @@ export function MyReservationList({ label, onCancelSuccess, onCancelError }: Pro
                     />
                   }
                   right={
-                    <Button
-                      type="danger"
-                      style="weak"
-                      size="small"
-                      onClick={event => {
-                        event.stopPropagation();
-                        if (window.confirm('정말 취소하시겠습니까?')) {
-                          handleCancel(reservation.id);
-                        }
-                      }}
-                    >
-                      취소
-                    </Button>
+                    <Mutation {...reservationMutation.cancel()}>
+                      {({ mutateAsync }) => (
+                        <Button
+                          type="danger"
+                          style="weak"
+                          size="small"
+                          onClick={async (event) => {
+                            event.stopPropagation();
+                            if (window.confirm('정말 취소하시겠습니까?')) {
+                              try {
+                                await mutateAsync({ id: reservation.id });
+                                onCancelSuccess();
+                              } catch {
+                                onCancelError();
+                              }
+                            }
+                          }}
+                        >
+                          취소
+                        </Button>
+                      )}
+                    </Mutation>
                   }
                 />
               </div>
