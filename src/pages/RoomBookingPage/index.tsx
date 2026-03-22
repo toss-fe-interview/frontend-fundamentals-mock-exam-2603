@@ -23,9 +23,9 @@ export function RoomBookingPage() {
     setAttendees,
     toggleEquipment,
     setPreferredFloor,
-    setSelectedRoomId,
+    selectRoom,
     clearSelectedRoom,
-    setErrorMessage,
+    setSubmissionError,
   } = useRoomBookingFilters();
   const { rooms, reservations } = useRoomBookingData(filters.date);
   const { floors, validationError, isFilterComplete, availableRooms } = useRoomBookingAvailability({
@@ -38,16 +38,9 @@ export function RoomBookingPage() {
 
   const handleBook = async () => {
     await submitRoomBooking({
-      booking: {
-        roomId: selectedRoomId ?? '',
-        date: filters.date,
-        start: filters.startTime,
-        end: filters.endTime,
-        attendees: filters.attendees,
-        equipment: filters.equipment,
-      },
+      filters,
       selectedRoomId,
-      setErrorMessage,
+      setSubmissionError,
       clearSelectedRoom,
     });
   };
@@ -118,7 +111,7 @@ export function RoomBookingPage() {
           rooms={availableRooms}
           selectedRoomId={selectedRoomId}
           isSubmitting={isSubmitting}
-          onSelectRoom={setSelectedRoomId}
+          onSelectRoom={selectRoom}
           onSubmit={() => {
             void handleBook();
           }}

@@ -85,8 +85,8 @@ export function useRoomBookingFilters() {
       setPreferredFloor(nextPreferredFloor);
       resetSelectionAndError();
     },
-    setSelectedRoomId,
+    selectRoom: (roomId: string) => setSelectedRoomId(roomId),
     clearSelectedRoom: () => setSelectedRoomId(null),
-    setErrorMessage,
+    setSubmissionError: setErrorMessage,
   };
 }

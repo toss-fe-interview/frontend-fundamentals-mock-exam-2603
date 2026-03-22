@@ -19,3 +19,10 @@ export interface RoomBookingAvailabilityInput {
   reservations: Reservation[];
   filters: RoomBookingFilters;
 }
+
+export interface SubmitRoomBookingInput {
+  filters: RoomBookingFilters;
+  selectedRoomId: string | null;
+  setSubmissionError: (message: string | null) => void;
+  clearSelectedRoom: () => void;
+}
