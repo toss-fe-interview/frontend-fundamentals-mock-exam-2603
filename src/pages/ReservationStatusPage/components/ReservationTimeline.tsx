@@ -7,7 +7,7 @@ import { roomQuery } from 'queries/room.query';
 import { reservationQuery } from 'queries/reservation.query';
 import type { ReservationDto } from 'models/reservation.dto';
 import { EQUIPMENT_LABELS } from 'constants/equipment';
-import { HOUR_LABELS, TOTAL_MINUTES, timeToMinutes } from 'constants/time';
+import { TOTAL_MINUTES, timeToMinutes } from 'constants/time';
 
 interface Props {
   label: string;
@@ -36,50 +36,7 @@ export function ReservationTimeline({ label, date }: Props) {
           padding: 16px;
         `}
       >
-        {/* 시간 눈금 */}
-        <div
-          css={css`
-            display: flex;
-            align-items: flex-end;
-            margin-bottom: 8px;
-          `}
-        >
-          <div
-            css={css`
-              width: 80px;
-              flex-shrink: 0;
-              padding-right: 8px;
-            `}
-          />
-          <div
-            css={css`
-              flex: 1;
-              position: relative;
-              height: 18px;
-            `}
-          >
-            {HOUR_LABELS.map(hour => {
-              const left = (timeToMinutes(hour) / TOTAL_MINUTES) * 100;
-              return (
-                <Text
-                  key={hour}
-                  typography="t7"
-                  fontWeight="regular"
-                  color={colors.grey400}
-                  css={css`
-                    position: absolute;
-                    left: ${left}%;
-                    transform: translateX(-50%);
-                    font-size: 10px;
-                    letter-spacing: -0.3px;
-                  `}
-                >
-                  {hour.slice(0, 2)}
-                </Text>
-              );
-            })}
-          </div>
-        </div>
+        <TimelineHeader start={9} end={20} />
 
         {/* 회의실별 예약 행 */}
         {rooms.map((room, index) => (
@@ -90,6 +47,61 @@ export function ReservationTimeline({ label, date }: Props) {
             index={index}
           />
         ))}
+      </div>
+    </div>
+  );
+}
+
+interface TimelineHeaderProps {
+  start: number;
+  end: number;
+}
+
+function TimelineHeader({ start, end }: TimelineHeaderProps) {
+  const hours = Array.from({ length: end - start + 1 }, (_, index) => start + index);
+
+  return (
+    <div
+      css={css`
+        display: flex;
+        align-items: flex-end;
+        margin-bottom: 8px;
+      `}
+    >
+      <div
+        css={css`
+          width: 80px;
+          flex-shrink: 0;
+          padding-right: 8px;
+        `}
+      />
+      <div
+        css={css`
+          flex: 1;
+          position: relative;
+          height: 18px;
+        `}
+      >
+        {hours.map(hour => {
+          const hourString = `${String(hour).padStart(2, '0')}:00`;
+          return (
+            <Text
+              key={hour}
+              typography="t7"
+              fontWeight="regular"
+              color={colors.grey400}
+              css={css`
+                position: absolute;
+                left: ${toTimelinePosition(hourString)}%;
+                transform: translateX(-50%);
+                font-size: 10px;
+                letter-spacing: -0.3px;
+              `}
+            >
+              {String(hour).padStart(2, '0')}
+            </Text>
+          );
+        })}
       </div>
     </div>
   );
@@ -143,8 +155,8 @@ function ReservationRow({ roomName, reservations, index }: ReservationRowProps) 
         `}
       >
         {reservations.map(reservation => {
-          const left = (timeToMinutes(reservation.start) / TOTAL_MINUTES) * 100;
-          const width = ((timeToMinutes(reservation.end) - timeToMinutes(reservation.start)) / TOTAL_MINUTES) * 100;
+          const left = toTimelinePosition(reservation.start);
+          const width = toTimelinePosition(reservation.end) - toTimelinePosition(reservation.start);
           const isActive = activeId === reservation.id;
 
           return (
@@ -209,4 +221,15 @@ function ReservationRow({ roomName, reservations, index }: ReservationRowProps) 
       </div>
     </div>
   );
+}
+
+/**
+ * @note 타임라인(09:00~20:00) 내에서 해당 시간의 위치를 퍼센트로 반환합니다
+ * @example toTimelinePosition("09:00") → 0%  (맨 왼쪽)
+ * @example toTimelinePosition("14:30") → 50% (중앙)
+ * @example toTimelinePosition("20:00") → 100% (맨 오른쪽)
+ */
+function toTimelinePosition(time: string): number {
+  // 09:00 기준 경과 분 / 전체 분(660분) × 100
+  return (timeToMinutes(time) / TOTAL_MINUTES) * 100;
 }
