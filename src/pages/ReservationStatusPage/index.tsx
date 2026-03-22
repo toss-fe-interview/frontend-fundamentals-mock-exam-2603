@@ -7,7 +7,7 @@ import { useRooms, useReservations, useMyReservations } from 'hooks/queries';
 import { useCancelReservation } from 'hooks/mutations';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector, ReservationTimeline, MyReservationCard } from './components';
+import { DateSelector, ReservationTimeline, MyReservationList } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -39,9 +39,6 @@ export function ReservationStatusPage() {
       setMessage({ type: 'error', text: '취소에 실패했습니다.' });
     }
   };
-
-  const getRoomName = (roomId: string) =>
-    rooms.find((r: { id: string; name: string }) => r.id === roomId)?.name ?? roomId;
 
   return (
     <div css={containerStyle}>
@@ -98,24 +95,7 @@ export function ReservationStatusPage() {
         </div>
         <Spacing size={16} />
 
-        {myReservationList.length === 0 ? (
-          <div css={emptyStateStyle}>
-            <Text typography="t6" color={colors.grey500}>
-              예약 내역이 없습니다.
-            </Text>
-          </div>
-        ) : (
-          <div css={reservationListStyle}>
-            {myReservationList.map(res => (
-              <MyReservationCard
-                key={res.id}
-                reservation={res}
-                roomName={getRoomName(res.roomId)}
-                onCancel={handleCancel}
-              />
-            ))}
-          </div>
-        )}
+        <MyReservationList reservations={myReservationList} rooms={rooms} onCancel={handleCancel} />
       </div>
 
       <Spacing size={24} />
@@ -147,24 +127,9 @@ const sectionStyle = css`
   padding: 0 24px;
 `;
 
-
-
 const sectionHeaderStyle = css`
   display: flex;
   align-items: baseline;
   gap: 6px;
-`;
-
-const emptyStateStyle = css`
-  padding: 40px 0;
-  text-align: center;
-  background: ${colors.grey50};
-  border-radius: 14px;
-`;
-
-const reservationListStyle = css`
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
 `;
 
