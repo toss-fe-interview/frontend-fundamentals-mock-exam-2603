@@ -1,14 +1,13 @@
 import { css } from '@emotion/react';
 import { useEffect, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { Top, Spacing, Border, Button, Text, ListRow } from '_tosslib/components';
+import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { useRooms, useReservations, useMyReservations } from 'hooks/queries';
 import { useCancelReservation } from 'hooks/mutations';
-import { EQUIPMENT_LABELS } from 'constants/index';
 import { formatDate } from 'utils/date';
 import { MessageBanner } from 'components/MessageBanner';
-import { DateSelector, ReservationTimeline } from './components';
+import { DateSelector, ReservationTimeline, MyReservationCard } from './components';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
@@ -108,35 +107,12 @@ export function ReservationStatusPage() {
         ) : (
           <div css={reservationListStyle}>
             {myReservationList.map(res => (
-              <div key={res.id} css={reservationCardStyle}>
-                <ListRow
-                  contents={
-                    <ListRow.Text2Rows
-                      top={getRoomName(res.roomId)}
-                      topProps={{ typography: 't6', fontWeight: 'bold', color: colors.grey900 }}
-                      bottom={`${res.date} ${res.start}~${res.end} · ${res.attendees}명 · ${
-                        res.equipment.map(e => EQUIPMENT_LABELS[e]).join(', ') || '장비 없음'
-                      }`}
-                      bottomProps={{ typography: 't7', color: colors.grey600 }}
-                    />
-                  }
-                  right={
-                    <Button
-                      type="danger"
-                      style="weak"
-                      size="small"
-                      onClick={e => {
-                        e.stopPropagation();
-                        if (window.confirm('정말 취소하시겠습니까?')) {
-                          handleCancel(res.id);
-                        }
-                      }}
-                    >
-                      취소
-                    </Button>
-                  }
-                />
-              </div>
+              <MyReservationCard
+                key={res.id}
+                reservation={res}
+                roomName={getRoomName(res.roomId)}
+                onCancel={handleCancel}
+              />
             ))}
           </div>
         )}
@@ -192,9 +168,3 @@ const reservationListStyle = css`
   gap: 10px;
 `;
 
-const reservationCardStyle = css`
-  padding: 14px 16px;
-  border-radius: 14px;
-  background: ${colors.grey50};
-  border: 1px solid ${colors.grey200};
-`;
