@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest';
 import { server } from './src/_tosslib/server/node';
 import { resetData } from './src/_tosslib/server/handlers';
-import { beforeAll, afterAll, afterEach } from 'vitest';
+import { beforeAll, afterAll, afterEach, vi } from 'vitest';
+
+// Node 25 + MSW 0.35 호환성 문제로 네트워크 인터셉트가 작동하지 않아
+// pages/http 모듈을 mock하여 API 호출을 직접 처리
+vi.mock('pages/http');
 
 // Canvas mock for lottie-web
 HTMLCanvasElement.prototype.getContext = (() => {
@@ -40,9 +44,11 @@ HTMLCanvasElement.prototype.toDataURL = () => '';
 beforeAll(() => {
   server.listen({ onUnhandledRequest: 'bypass' });
 });
-afterEach(() => {
+afterEach(async () => {
   server.resetHandlers();
   resetData();
+  const { __resetMockData } = await import('./src/pages/__mocks__/http');
+  __resetMockData();
 });
 afterAll(() => {
   server.close();
