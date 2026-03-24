@@ -19,6 +19,7 @@
     /* Linting */
     "strict": true,
     "noUnusedParameters": true,
+    "types": ["vitest/globals", "@testing-library/jest-dom"],
     "noFallthroughCasesInSwitch": true,
     "forceConsistentCasingInFileNames": true,
 
@@ -27,18 +28,10 @@
     "paths": {
       "_tosslib/*": ["_tosslib/*"],
       "pages/*": ["pages/*"],
-      "containers/*": ["containers/*"],
-      "components/*": ["components/*"],
-      "sections/*": ["sections/*"],
-      "constants/*": ["constants/*"],
-      "models/*": ["models/*"],
-      "remotes/*": ["remotes/*"],
-      "styles/*": ["styles/*"],
-      "utils/*": ["utils/*"],
-      "hooks/*": ["hooks/*"],
-      "stores/*": ["stores/*"]
+      "features/*": ["features/*"],
+      "shared/*": ["shared/*"]
     }
   },
-  "include": ["src"],
+  "include": ["src", "vitest.setup.ts"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }
