@@ -1,23 +1,25 @@
 import { http } from 'pages/http';
+import type { Room, Reservation } from 'models/reservation';
+import type { Equipment } from 'models/equipment';
 
-export function getRooms() {
-  return http.get<{ id: string; name: string; floor: number; capacity: number; equipment: string[] }[]>('/api/rooms');
-}
-
-export function getReservations(date: string) {
-  return http.get<{ id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]>(
-    `/api/reservations?date=${date}`
-  );
-}
-
-export function createReservation(data: {
+interface PostReservationRequest {
   roomId: string;
   date: string;
   start: string;
   end: string;
   attendees: number;
-  equipment: string[];
-}) {
+  equipment: Equipment[];
+}
+
+export function getRooms() {
+  return http.get<Room[]>('/api/rooms');
+}
+
+export function getReservations(date: string) {
+  return http.get<Reservation[]>(`/api/reservations?date=${date}`);
+}
+
+export function createReservation(data: PostReservationRequest) {
   return http.post<typeof data, { ok: boolean; reservation?: unknown; code?: string; message?: string }>(
     '/api/reservations',
     data
@@ -25,9 +27,7 @@ export function createReservation(data: {
 }
 
 export function getMyReservations() {
-  return http.get<{ id: string; roomId: string; date: string; start: string; end: string; attendees: number; equipment: string[] }[]>(
-    '/api/my-reservations'
-  );
+  return http.get<Reservation[]>('/api/my-reservations');
 }
 
 export function cancelReservation(id: string) {
