@@ -2,6 +2,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
   css: {
@@ -12,6 +13,7 @@ export default defineConfig({
     },
   },
   plugins: [
+    tailwindcss(),
     react({
       jsxImportSource: '@emotion/react',
       babel: {
@@ -33,6 +35,7 @@ export default defineConfig({
       utils: path.resolve(__dirname, 'src/utils'),
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
+      shared: path.resolve(__dirname, 'src/shared'),
     },
   },
   server: {
