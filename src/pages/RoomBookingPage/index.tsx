@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Spacing, Button, Text, Select } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { NavigateMessage } from '@/app/provider';
+import { ToastMessage } from '@/app/provider';
 import {
   dateUtils,
   bookingFilterLogics,
@@ -20,7 +21,8 @@ import { pages } from '@/constants';
 import { useBookingFilterState } from './useBookingFilterState';
 
 export function RoomBookingPage() {
-  const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
+  const navigate = useNavigate();
+  const { updateMessage } = ToastMessage.ConsumerAction();
 
   // local state
   const [selectedRoomId, setSelectedRoomId] = useState<string | null>(null);
@@ -62,7 +64,10 @@ export function RoomBookingPage() {
       attendees: filters.attendees,
       equipment: filters.equipment,
     })
-      .then(() => navigate(pages.reservation.status, { type: 'success', text: '예약이 완료되었습니다!' }))
+      .then(() => {
+        updateMessage({ type: 'success', text: '예약이 완료되었습니다!' });
+        navigate(pages.reservation.status);
+      })
       .catch((err: Error) => updateMessage({ type: 'error', text: err.message ?? '예약에 실패했습니다.' }))
       .finally(() => setSelectedRoomId(null));
   };

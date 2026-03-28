@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { colors } from '_tosslib/constants/colors';
 import * as Top from '_tosslib/components/Top';
 import { Border, Spacing } from '_tosslib/components';
-import { NavigateMessage } from '@/app/provider';
+import { ToastMessage } from '@/app/provider';
 import { MessageBox } from '@/components';
 import { useEffect, useRef } from 'react';
 
@@ -10,8 +10,8 @@ const DISAPPEAR_TIMEOUT = 3000;
 
 function Layout({ children }: { children: React.ReactNode }) {
   const disappearTimeout = useRef<NodeJS.Timeout | null>(null);
-  const { message } = NavigateMessage.ConsumerRead();
-  const { updateMessage } = NavigateMessage.ConsumerAction();
+  const { message } = ToastMessage.ConsumerRead();
+  const { updateMessage } = ToastMessage.ConsumerAction();
 
   useEffect(() => {
     if (message) {

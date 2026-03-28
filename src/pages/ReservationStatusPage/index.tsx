@@ -1,7 +1,8 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Text, Spacing } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
-import { NavigateMessage } from '@/app/provider';
+import { ToastMessage } from '@/app/provider';
 import {
   dateUtils,
   Layout,
@@ -16,7 +17,8 @@ import { InputBox } from '@/components';
 import { pages } from '@/constants';
 
 export function ReservationStatusPage() {
-  const { navigate, updateMessage } = NavigateMessage.ConsumerAction();
+  const navigate = useNavigate();
+  const { updateMessage } = ToastMessage.ConsumerAction();
 
   // local state
   const [date, setDate] = useState(dateUtils.formatDate(new Date()));
