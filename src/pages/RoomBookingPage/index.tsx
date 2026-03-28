@@ -86,7 +86,7 @@ export function RoomBookingPage() {
       <Layout.Header>예약하기</Layout.Header>
       {/* 예약 조건 입력 */}
       <Layout.Content>
-        <BookingFormComponent filters={filters} options={formOptions} updateFilter={updateFilter} />
+        <BookingFormComponent filters={filters} options={formOptions} onChange={updateFilter} />
       </Layout.Content>
       {validateMessage && <ErrorMessage>{validateMessage}</ErrorMessage>}
       <Layout.Divider />
@@ -108,7 +108,7 @@ export function RoomBookingPage() {
 function BookingFormComponent({
   filters,
   options,
-  updateFilter,
+  onChange,
 }: {
   filters: BookingFilter;
   options: {
@@ -117,7 +117,7 @@ function BookingFormComponent({
     equipment: { label: string; key: string }[];
     preferredFloor: { label: string; key: number }[];
   };
-  updateFilter: (key: keyof BookingFilter, value: BookingFilter[keyof BookingFilter]) => void;
+  onChange: (key: keyof BookingFilter, value: BookingFilter[keyof BookingFilter]) => void;
 }) {
   return (
     <>
@@ -131,7 +131,7 @@ function BookingFormComponent({
           type="date"
           value={filters.date}
           min={dateUtils.formatDate(new Date())}
-          onChange={e => updateFilter('date', e.target.value)}
+          onChange={e => onChange('date', e.target.value)}
           aria-label="날짜"
         />
       </LabeledContainer>
@@ -147,7 +147,7 @@ function BookingFormComponent({
         <LabeledContainer label="시작 시간">
           <Select
             value={filters.startTime}
-            onChange={e => updateFilter('startTime', e.target.value)}
+            onChange={e => onChange('startTime', e.target.value)}
             aria-label="시작 시간"
           >
             <option value="">선택</option>
@@ -159,11 +159,7 @@ function BookingFormComponent({
           </Select>
         </LabeledContainer>
         <LabeledContainer label="종료 시간">
-          <Select
-            value={filters.endTime}
-            onChange={e => updateFilter('endTime', e.target.value)}
-            aria-label="종료 시간"
-          >
+          <Select value={filters.endTime} onChange={e => onChange('endTime', e.target.value)} aria-label="종료 시간">
             <option value="">선택</option>
             {options.endTime.map(t => (
               <option key={t.key} value={t.key}>
@@ -187,14 +183,14 @@ function BookingFormComponent({
             type="number"
             min={1}
             value={filters.attendees}
-            onChange={e => updateFilter('attendees', Math.max(1, Number(e.target.value)))}
+            onChange={e => onChange('attendees', Math.max(1, Number(e.target.value)))}
             aria-label="참석 인원"
           />
         </LabeledContainer>
         <LabeledContainer label="선호 층">
           <Select
             value={filters.preferredFloor ?? ''}
-            onChange={e => updateFilter('preferredFloor', e.target.value === '' ? null : Number(e.target.value))}
+            onChange={e => onChange('preferredFloor', e.target.value === '' ? null : Number(e.target.value))}
             aria-label="선호 층"
           >
             <option value="">전체</option>
@@ -210,7 +206,7 @@ function BookingFormComponent({
 
       {/* 장비 */}
       <LabeledContainer label="필요 장비">
-        <Chip selected={filters.equipment} onChange={e => updateFilter('equipment', e)} options={options.equipment} />
+        <Chip selected={filters.equipment} onChange={e => onChange('equipment', e)} options={options.equipment} />
       </LabeledContainer>
     </>
   );
