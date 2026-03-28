@@ -8,26 +8,31 @@ type ChipProps = {
 };
 
 export function Chip({ options, selected, onChange }: ChipProps) {
-  const handleClick = (key: string) => {
-    const next = selected.includes(key) ? selected.filter(k => k !== key) : [...selected, key];
-    onChange(next);
-  };
   return (
-    <div
+    <fieldset
       css={css`
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
+        border: none;
+        padding: 0;
+        margin: 0;
       `}
     >
       {options.map(option => (
         <ChipOption
           key={option.key}
-          label={option.label}
-          selected={selected.includes(option.key)}
-          onClick={() => handleClick(option.key)}
-        />
+          checked={selected.includes(option.key)}
+          onChange={() => {
+            const next = selected.includes(option.key)
+              ? selected.filter(k => k !== option.key)
+              : [...selected, option.key];
+            onChange(next);
+          }}
+        >
+          {option.label}
+        </ChipOption>
       ))}
-    </div>
+    </fieldset>
   );
 }
