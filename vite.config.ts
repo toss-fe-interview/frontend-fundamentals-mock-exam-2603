@@ -33,6 +33,7 @@ export default defineConfig({
       utils: path.resolve(__dirname, 'src/utils'),
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
+      '@': path.resolve(__dirname, 'src'), // TODO: lint로 export/import 제한하기
     },
   },
   server: {
