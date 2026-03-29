@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { createContext, useContext, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useSuspenseQueries, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Spacing, Button, Text, ListRow } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
@@ -192,6 +192,7 @@ function RoomItem({ room }: { room: Room }) {
 
 function useCreateReservationMutation() {
   const navigate = useNavigate();
+  const { search } = useLocation();
   const queryClient = useQueryClient();
   const { onError } = useBookingState();
 
@@ -203,7 +204,7 @@ function useCreateReservationMutation() {
       queryClient.invalidateQueries({ queryKey: queryKeys.myReservations.all });
 
       if (result.ok) {
-        navigate('/', { state: { message: '예약이 완료되었습니다!' } });
+        navigate(`/${search}`, { state: { message: '예약이 완료되었습니다!' } });
         return;
       }
 
