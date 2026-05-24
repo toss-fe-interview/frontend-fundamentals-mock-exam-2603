@@ -1,19 +1,16 @@
 import { css } from '@emotion/react';
-import { ComponentProps, Suspense, useState } from 'react';
+import { ComponentProps, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useQueryClient } from '@tanstack/react-query';
-import { ErrorBoundary } from 'react-error-boundary';
 import { Top, Spacing, Border, Button, Text } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { formatDateToYYYYMMDD } from 'utils/format';
 import { useNavigationMessage, type NavigationMessage } from 'hooks/use-navigation-message';
 import { Timeline } from 'components/Timeline';
 import { ReservationList } from 'components/ReservationList';
-import { queryKeys } from 'queries/query-keys';
+import { AsyncBoundary } from 'components/AsyncBoundary';
 
 export function ReservationStatusPage() {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const [date, setDate] = useState(formatDateToYYYYMMDD(new Date()));
   const [message] = useNavigationMessage();
 
@@ -51,16 +48,9 @@ export function ReservationStatusPage() {
       <Border size={8} />
       <Spacing size={24} />
 
-      <ErrorBoundary
-        FallbackComponent={Timeline.Error}
-        onReset={() => {
-          queryClient.invalidateQueries({ queryKey: queryKeys.reservations.byDate(date) });
-        }}
-      >
-        <Suspense fallback={<Timeline.Loading />}>
-          <Timeline date={date} />
-        </Suspense>
-      </ErrorBoundary>
+      <AsyncBoundary loading={<Timeline.Loading />} error={Timeline.Error}>
+        <Timeline date={date} />
+      </AsyncBoundary>
 
       <Spacing size={24} />
       <Border size={8} />
@@ -73,16 +63,9 @@ export function ReservationStatusPage() {
           padding: 0 24px;
         `}
       >
-        <ErrorBoundary
-          FallbackComponent={ReservationList.Error}
-          onReset={() => {
-            queryClient.invalidateQueries({ queryKey: queryKeys.reservations.my() });
-          }}
-        >
-          <Suspense fallback={<ReservationList.Loading />}>
-            <ReservationList />
-          </Suspense>
-        </ErrorBoundary>
+        <AsyncBoundary loading={<ReservationList.Loading />} error={ReservationList.Error}>
+          <ReservationList />
+        </AsyncBoundary>
       </div>
 
       <Spacing size={24} />
