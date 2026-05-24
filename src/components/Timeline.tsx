@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useState } from 'react';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQueries } from '@tanstack/react-query';
 import { Text, Spacing, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
@@ -16,8 +16,9 @@ interface TimelineProps {
 }
 
 export function Timeline({ date }: TimelineProps) {
-  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
-  const { data: reservations } = useSuspenseQuery(reservationsQueryOptions(date));
+  const [{ data: rooms }, { data: reservations }] = useSuspenseQueries({
+    queries: [roomsQueryOptions(), reservationsQueryOptions(date)],
+  });
 
   return (
     <div css={css`padding: 0 24px;`}>

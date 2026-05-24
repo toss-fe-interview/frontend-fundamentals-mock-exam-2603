@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useSuspenseQueries } from '@tanstack/react-query';
 import { Text, Spacing, ListRow, Button } from '_tosslib/components';
 import { colors } from '_tosslib/constants/colors';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
@@ -11,8 +11,9 @@ import { RoomPolicy } from 'models/room.model';
 import type { FallbackProps } from 'react-error-boundary';
 
 export function ReservationList() {
-  const { data: rooms } = useSuspenseQuery(roomsQueryOptions());
-  const { data: reservations } = useSuspenseQuery(myReservationsQueryOptions());
+  const [{ data: rooms }, { data: reservations }] = useSuspenseQueries({
+    queries: [roomsQueryOptions(), myReservationsQueryOptions()],
+  });
 
   if (reservations.length === 0) {
     return <ReservationList.Empty />;
