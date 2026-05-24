@@ -20,7 +20,9 @@ export default defineConfig({
     }),
   ],
   resolve: {
+    conditions: ['import', 'module', 'browser', 'default'],
     alias: {
+      'react/jsx-runtime': path.resolve(__dirname, 'node_modules/react/jsx-runtime.js'),
       _tosslib: path.resolve(__dirname, 'src/_tosslib'),
       pages: path.resolve(__dirname, 'src/pages'),
       containers: path.resolve(__dirname, 'src/containers'),
@@ -33,6 +35,8 @@ export default defineConfig({
       utils: path.resolve(__dirname, 'src/utils'),
       hooks: path.resolve(__dirname, 'src/hooks'),
       stores: path.resolve(__dirname, 'src/stores'),
+      apis: path.resolve(__dirname, 'src/apis'),
+      queries: path.resolve(__dirname, 'src/queries'),
     },
   },
   server: {
@@ -45,5 +49,10 @@ export default defineConfig({
     setupFiles: './vitest.setup.ts',
     css: true,
     testTimeout: 10000,
+    server: {
+      deps: {
+        inline: ['@tanstack/react-query'],
+      },
+    },
   },
 });
