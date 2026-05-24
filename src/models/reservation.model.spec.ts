@@ -145,13 +145,25 @@ describe('ReservationPolicy', () => {
 
   describe('findConflictingReservations', () => {
     test('충돌하는 예약 목록을 반환한다', () => {
-      const conflicts = ReservationPolicy.findConflictingReservations(reservations, 'room-1', '2026-03-22', '09:30', '10:30');
+      const conflicts = ReservationPolicy.findConflictingReservations(
+        reservations,
+        'room-1',
+        '2026-03-22',
+        '09:30',
+        '10:30'
+      );
       expect(conflicts).toHaveLength(1);
       expect(conflicts[0].id).toBe('r1');
     });
 
     test('충돌이 없으면 빈 배열을 반환한다', () => {
-      const conflicts = ReservationPolicy.findConflictingReservations(reservations, 'room-1', '2026-03-22', '11:00', '12:00');
+      const conflicts = ReservationPolicy.findConflictingReservations(
+        reservations,
+        'room-1',
+        '2026-03-22',
+        '11:00',
+        '12:00'
+      );
       expect(conflicts).toEqual([]);
     });
   });
