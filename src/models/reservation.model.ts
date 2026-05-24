@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { EquipmentSchema } from './equipment.model';
 
-// Schema
 export const ReservationSchema = z.object({
   id: z.string(),
   roomId: z.string(),
@@ -14,7 +13,6 @@ export const ReservationSchema = z.object({
 export type Reservation = z.infer<typeof ReservationSchema>;
 export const ReservationArraySchema = z.array(ReservationSchema);
 
-// Pure comparison functions
 export function isSameRoom(reservation: Reservation, roomId: string): boolean {
   return reservation.roomId === roomId;
 }
@@ -27,7 +25,6 @@ export function isTimeOverlapping(reservation: Reservation, startTime: string, e
   return reservation.start < endTime && reservation.end > startTime;
 }
 
-// Validation (atomic)
 export function isEndTimeAfterStartTime(startTime: string, endTime: string): boolean {
   return endTime > startTime;
 }
@@ -36,7 +33,6 @@ export function isValidAttendees(attendees: number): boolean {
   return attendees >= 1;
 }
 
-// Validation (composed)
 export function validateTimeRange(startTime: string, endTime: string, attendees: number): string | null {
   if (!isEndTimeAfterStartTime(startTime, endTime)) {
     return '종료 시간은 시작 시간보다 늦어야 합니다.';
@@ -47,7 +43,6 @@ export function validateTimeRange(startTime: string, endTime: string, attendees:
   return null;
 }
 
-// Composed filter
 export function hasTimeConflict(
   reservations: Reservation[],
   roomId: string,
@@ -60,7 +55,6 @@ export function hasTimeConflict(
   );
 }
 
-// Policy (Business Logic)
 export const ReservationPolicy = {
   isTimeRangeValid(startTime: string, endTime: string, attendees: number): { valid: boolean; error: string | null } {
     const error = validateTimeRange(startTime, endTime, attendees);
