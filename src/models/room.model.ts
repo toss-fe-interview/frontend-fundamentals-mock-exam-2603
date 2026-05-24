@@ -1,8 +1,6 @@
 import { z } from 'zod';
 import { EquipmentSchema, type Equipment } from './equipment.model';
 
-export { type Equipment } from './equipment.model';
-
 export const RoomSchema = z.object({
   id: z.string(),
   name: z.string(),
@@ -16,22 +14,39 @@ export const RoomArraySchema = z.array(RoomSchema);
 export type FilterRoom = (room: Room) => boolean;
 export type OrderByRoom = (a: Room, b: Room) => number;
 
-export function filterByCapacity(room: Room, attendees: number) {
+export function hasEnoughCapacity(room: Room, attendees: number): boolean {
   return room.capacity >= attendees;
 }
 
-export function filterByEquipment(room: Room, required: string[]) {
-  if (required.length === 0) {
-    return true;
-  }
-  return required.every(eq => room.equipment.includes(eq as Equipment));
+export function hasEquipment(room: Room, equipment: Equipment): boolean {
+  return room.equipment.includes(equipment);
 }
 
-export function filterByFloor(room: Room, preferredFloor: number | null) {
-  if (preferredFloor == null) {
-    return true;
-  }
-  return room.floor === preferredFloor;
+export function isOnFloor(room: Room, floor: number): boolean {
+  return room.floor === floor;
+}
+
+export function hasAllEquipment(room: Room, required: Equipment[]): boolean {
+  return required.every(eq => hasEquipment(room, eq));
+}
+
+export function matchesPreferredFloor(room: Room, preferredFloor: number | null): boolean {
+  return preferredFloor == null || isOnFloor(room, preferredFloor);
+}
+
+// Composed criteria
+export interface RoomCriteria {
+  attendees: number;
+  equipment: Equipment[];
+  preferredFloor: number | null;
+}
+
+export function matchesRoomCriteria(room: Room, criteria: RoomCriteria): boolean {
+  return (
+    hasEnoughCapacity(room, criteria.attendees) &&
+    hasAllEquipment(room, criteria.equipment) &&
+    matchesPreferredFloor(room, criteria.preferredFloor)
+  );
 }
 
 export function orderByFloorAndName(a: Room, b: Room): number {
@@ -50,9 +65,7 @@ export const RoomPolicy = {
     return [...new Set(rooms.map(r => r.floor))].sort((a, b) => a - b);
   },
 
-  getAvailableRooms(rooms: Room[], filters: FilterRoom[]): Room[] {
-    return rooms
-      .filter(room => filters.every(filter => filter(room)))
-      .sort(orderByFloorAndName);
+  findAvailableRooms(rooms: Room[], criteria: RoomCriteria): Room[] {
+    return rooms.filter(room => matchesRoomCriteria(room, criteria)).sort(orderByFloorAndName);
   },
 };

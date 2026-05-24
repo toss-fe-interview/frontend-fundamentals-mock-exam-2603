@@ -7,7 +7,8 @@ import { Top, Spacing, Border, Button, Text, Select } from '_tosslib/components'
 import { colors } from '_tosslib/constants/colors';
 import { EQUIPMENT_LABELS, ALL_EQUIPMENT, TIME_SLOTS } from 'constants/reservation';
 import { formatDateToYYYYMMDD } from 'utils/format';
-import { type Room, filterByCapacity, filterByEquipment, filterByFloor, RoomPolicy } from 'models/room.model';
+import { type Room, matchesRoomCriteria, RoomPolicy } from 'models/room.model';
+import { type Equipment } from 'models/equipment.model';
 import { validateTimeRange, hasTimeConflict } from 'models/reservation.model';
 import { roomsQueryOptions } from 'queries/rooms-query-options';
 import { reservationsQueryOptions } from 'queries/reservations-query-options';
@@ -129,9 +130,12 @@ export function RoomBookingPage() {
             <Suspense fallback={<RoomList.Loading />}>
               <RoomList
                 filters={[
-                  (room: Room) => filterByCapacity(room, attendees),
-                  (room: Room) => filterByEquipment(room, equipment),
-                  (room: Room) => filterByFloor(room, preferredFloor),
+                  (room: Room) =>
+                    matchesRoomCriteria(room, {
+                      attendees,
+                      equipment: equipment as Equipment[],
+                      preferredFloor,
+                    }),
                   (room: Room) => !hasTimeConflict(reservations, room.id, date, startTime, endTime),
                 ]}
               />
