@@ -23,12 +23,28 @@ export function RoomList({ filters, orderBy, limit }: RoomListProps) {
 
   return (
     <>
-      <div css={css`display: flex; align-items: baseline; gap: 6px;`}>
-        <Text typography="t5" fontWeight="bold" color={colors.grey900}>예약 가능 회의실</Text>
-        <Text typography="t7" fontWeight="medium" color={colors.grey500}>{data.length}개</Text>
+      <div
+        css={css`
+          display: flex;
+          align-items: baseline;
+          gap: 6px;
+        `}
+      >
+        <Text typography="t5" fontWeight="bold" color={colors.grey900}>
+          예약 가능 회의실
+        </Text>
+        <Text typography="t7" fontWeight="medium" color={colors.grey500}>
+          {data.length}개
+        </Text>
       </div>
       <Spacing size={16} />
-      <div css={css`display: flex; flex-direction: column; gap: 10px;`}>
+      <div
+        css={css`
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+        `}
+      >
         {data.map(room => (
           <RoomList.Item
             key={room.id}
@@ -59,11 +75,15 @@ RoomList.Item = function Item({ id, top, bottom }: RoomListItemProps) {
       aria-pressed={isSelected}
       aria-label={top}
       css={css`
-        cursor: pointer; padding: 14px 16px; border-radius: 14px;
+        cursor: pointer;
+        padding: 14px 16px;
+        border-radius: 14px;
         border: 2px solid ${isSelected ? colors.blue500 : colors.grey200};
         background: ${isSelected ? colors.blue50 : colors.white};
         transition: all 0.15s;
-        &:hover { border-color: ${isSelected ? colors.blue500 : colors.grey300}; }
+        &:hover {
+          border-color: ${isSelected ? colors.blue500 : colors.grey300};
+        }
       `}
     >
       <ListRow
@@ -77,7 +97,9 @@ RoomList.Item = function Item({ id, top, bottom }: RoomListItemProps) {
         }
         right={
           isSelected ? (
-            <Text typography="t7" fontWeight="bold" color={colors.blue500}>선택됨</Text>
+            <Text typography="t7" fontWeight="bold" color={colors.blue500}>
+              선택됨
+            </Text>
           ) : undefined
         }
       />
@@ -93,16 +115,36 @@ RoomList.Error = ({ error, resetErrorBoundary }: FallbackProps) => {
   const message = error instanceof Error ? error.message : '회의실을 불러오는 중 오류가 발생했습니다.';
   return (
     <ListRow
-      contents={<ListRow.Text2Rows top={message} topProps={{ typography: 't6', color: colors.red500 }} bottom="" bottomProps={{}} />}
-      right={<Button size="small" onClick={() => resetErrorBoundary()}>재시도</Button>}
+      contents={
+        <ListRow.Text2Rows
+          top={message}
+          topProps={{ typography: 't6', color: colors.red500 }}
+          bottom=""
+          bottomProps={{}}
+        />
+      }
+      right={
+        <Button size="small" onClick={() => resetErrorBoundary()}>
+          재시도
+        </Button>
+      }
     />
   );
 };
 
 function Placeholder({ text }: { text: string }) {
   return (
-    <div css={css`padding: 40px 0; text-align: center; background: ${colors.grey50}; border-radius: 14px;`}>
-      <Text typography="t6" color={colors.grey500}>{text}</Text>
+    <div
+      css={css`
+        padding: 40px 0;
+        text-align: center;
+        background: ${colors.grey50};
+        border-radius: 14px;
+      `}
+    >
+      <Text typography="t6" color={colors.grey500}>
+        {text}
+      </Text>
     </div>
   );
 }
